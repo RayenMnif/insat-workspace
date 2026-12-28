@@ -71,8 +71,42 @@
     }
   },
   { "id": "rt", "name": "RT", "nameFr": "Réseaux informatiques et télécommunications", "group": "engineering", "description": "ICT Engineering" },
-  { "id": "iia", "name": "IIA", "nameFr": "Informatique industrielle et automatique", "group": "engineering", "description": "Industrial Informatics and Automation" },
-  { "id": "imi", "name": "IMI", "nameFr": "Instrumentation et maintenance industrielle", "group": "engineering", "description": "Instrumentation and Industrial Maintenance" },
+  { "id": "iia", "name": "IIA", "nameFr": "Informatique industrielle et automatique", "group": "engineering", "description": "Industrial Informatics and Automation",
+    "libraries": {
+      "2": {
+        "drives": [
+          {"title":"Drive iia 2","url":"https://drive.google.com/drive/folders/1e54i2cqVgJAVEdWYjyYPUSnDPiq9ETu9?usp=drive_link"},
+          {"title":"IIA2 25/26 (ayari)","url":"https://drive.google.com/drive/folders/1PRqB6fhSz0szCQrQeUNf7W8i_JfIfuhn?usp=drive_link"},
+          {"title":"iia2 2022/2023","url":"https://drive.google.com/drive/folders/16vy-3xage74cb0cm9FVw68H-0qhFcnyd?usp=drive_link"},
+          {"title":"SEMESTRE2 IIA2 Manel Kchaou","url":"https://drive.google.com/drive/folders/1XZcHVNi-3cmitRG9VxrxeZT9w-x9wkUi"},
+          {"title":"Malek Ben Youssef IIA2-->IIA5","url":"https://drive.google.com/drive/folders/1TH0Ku1vlKuHG48b7VeP7FsPovtRO-UrC"},
+          {"title":"iia2 ghofrane Sedraoui","url":"https://drive.google.com/drive/folders/1a7UAFK7D_9xlLJ4eh25KbZ4llsAcImC1"},
+          {"title":"IIA2 2021-2022 Semestre 2 Amina et Dorra","url":"https://drive.google.com/drive/folders/17WIgsnHiYsAcXMYt3WXrMK_wDjEo8GiG"},
+          {"title":"IIA 2 2020-2021","url":"https://drive.google.com/drive/folders/1W-BSvvL5Hn5vQVDk_U9ELbVkF-Z2k4_q"}
+        ]
+      }
+    }
+  },
+  { "id": "imi", "name": "IMI", "nameFr": "Instrumentation et maintenance industrielle", "group": "engineering", "description": "Instrumentation and Industrial Maintenance",
+    "libraries": {
+      "2": {
+        "drives": [
+          {"title":"IMI2 2025/2026","url":"https://drive.google.com/drive/folders/1kLdgBsIXbsoy5GiZx0GzTub6CddVnH_1?usp=drive_link"},
+          {"title":"IMI2 2022/2023","url":"https://drive.google.com/drive/folders/1QK9Xa1s8jJepSEMU6p-LnZemJOOMo6_e?usp=drive_link"},
+          {"title":"Support Ds/Examens 2023-2024 (S1)","url":"https://drive.google.com/drive/folders/173U68ij8GF1IDaVSGeG7tBwnYC-KumBK?usp=drive_link"},
+          {"title":"Support DS (S1)","url":"https://drive.google.com/drive/folders/1cgYaCkEKygiGR9EYPiqsXywsMeoc2ejx?usp=drive_link"},
+          {"title":"Sem 1","url":"https://drive.google.com/drive/folders/183Y03VXdCdHZJoUtOzlbo9TX2OH2VVJt?usp=drive_link"},
+          {"title":"IMI2 2024/2025","url":"https://drive.google.com/drive/folders/102hdpB_RiEL_L95fKdvGPeGccIm0Gq5Z?usp=drive_link"},
+          {"title":"Imi 2 SUPPORT DS 1 / SA (S1)","url":"https://drive.google.com/drive/folders/1GTLpyvdESt-7GHgU-qJkqoKnrM4o_ufs?usp=drive_link"},
+          {"title":"IMI 2 2020/2021","url":"https://drive.google.com/drive/folders/1NVo82m_SBTTXbHszYmRU8-SxH5SmBRU-"},
+          {"title":"Documents IMI 2","url":"https://drive.google.com/drive/folders/0B7zIMud04yqZTzhQVkNINE5SMzg?resourcekey=0-SGJAlEfsm74RELkXoij4TA"},
+          {"title":"TP Microprocesseur (S1)","url":"https://drive.google.com/drive/folders/1HWY_07DnHlb82UAOLq_PVbsZc72KZ4-Y"},
+          {"title":"IMI2","url":"https://drive.google.com/drive/folders/1n_yUzHCGC8J5_BN_tetdp2VThikqhXKK"},
+          {"title":"Document IMI 2 Math Signal (S1)","url":"https://drive.google.com/drive/folders/19Itr1sJCM4SuxB3XKPJdXlSOGX4kyUHa"}
+        ]
+      }
+    }
+  },
   { "id": "ch", "name": "CH", "nameFr": "Chimie industrielle", "group": "engineering", "description": "Industrial Chemical Engineering" },
   { "id": "bio", "name": "BIO", "nameFr": "Biologie industrielle", "group": "engineering", "description": "Industrial Biological Engineering" }
 ]
