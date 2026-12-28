@@ -301,7 +301,7 @@ ${archiveGroups}
     </div>
   </section>
   <div class="callout">
-    <p><strong>Have a drive to add or a link to fix?</strong> Suggest it by opening an issue on GitHub.</p>
+    <p><strong>Have a drive to add or a link to fix?</strong> Open an issue on GitHub and we’ll take a look.</p>
     <div class="actions">
       <a class="btn" href="${esc(newIssueUrl(site.repoUrl, 'add-drive.yml', 'New MPI drive suggestion'))}" target="_blank" rel="noopener noreferrer">${icon('github')} Suggest a drive${NEW_TAB}</a>
       <a class="btn btn-secondary" href="${esc(newIssueUrl(site.repoUrl, 'contact.yml', 'Contact / issue'))}" target="_blank" rel="noopener noreferrer">${icon('github')} Report an issue${NEW_TAB}</a>

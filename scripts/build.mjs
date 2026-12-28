@@ -11,6 +11,7 @@ import {
   fieldSectionPath,
   fieldSectionPage,
   homePage,
+  averagePage,
   mpiPage,
   notFoundPage,
   redirectPage,
@@ -50,7 +51,7 @@ async function copyAssets() {
   await mkdir(path.join(DIST, 'assets', 'css'), { recursive: true });
   await cp(path.join(SRC, 'styles', 'main.css'), path.join(DIST, 'assets', 'css', 'main.css'));
   await mkdir(path.join(DIST, 'assets', 'js'), { recursive: true });
-  for (const name of ['site.js', 'theme.js', 'search.js', 'search-core.js', 'timer.js', 'timer-core.js']) {
+  for (const name of ['site.js', 'theme.js', 'search.js', 'search-core.js', 'timer.js', 'timer-core.js', 'average.js', 'average-core.js']) {
     await cp(path.join(SRC, 'scripts', name), path.join(DIST, 'assets', 'js', name));
   }
 }
@@ -110,6 +111,7 @@ async function build() {
   await writePage('drives.html', drivesPage({ site, drives }));
   await writePage('search.html', searchPage({ site }));
   await writePage('timer.html', timerPage({ site }));
+  await writePage('average.html', averagePage({ site, fields, mpiSubjects: subjects }));
   await writePage('404.html', notFoundPage({ site }));
 
   for (const subject of subjects) {
@@ -146,6 +148,7 @@ async function build() {
     new URL('videos.html', baseUrl).href,
     new URL('drives.html', baseUrl).href,
     new URL('timer.html', baseUrl).href,
+    new URL('average.html', baseUrl).href,
     ...subjects.map((subject) => new URL(`subjects/${subject.slug}.html`, baseUrl).href),
   ];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

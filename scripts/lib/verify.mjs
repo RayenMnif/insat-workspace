@@ -113,6 +113,7 @@ export async function verifySeo(dist, baseUrl, site, subjects, fields) {
     'videos.html',
     'drives.html',
     'timer.html',
+    'average.html',
     ...subjects.map((s) => `subjects/${s.slug}.html`),
   ];
   const expectedLocs = expectedPaths.map((p) => (p === 'index.html' ? new URL('', baseUrl).href : new URL(p, baseUrl).href));

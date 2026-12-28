@@ -5,3 +5,4 @@ export { fieldPage, fieldYearPage, fieldYears, fieldYearPath, fieldSections, fie
 export { drivesPage, resourcesPage, searchPage, subjectPage, videosPage } from './pages/library.mjs';
 export { notFoundPage, redirectPage } from './pages/system.mjs';
 export { timerPage } from './pages/timer.mjs';
+export { averagePage } from './pages/average.mjs';

@@ -54,6 +54,10 @@ The site uses the light theme by default. The header icon button toggles between
 
 `timer.html` is linked from the header and footer. It includes a Pomodoro timer (25-minute focus, 5-minute short break and 15-minute long break), a custom countdown timer, a free timer that counts up, optional completion chime, and study stats saved in local storage. Stats show today’s focus sessions, focus time, completed countdowns, total focus time and a 7-day focus chart.
 
+## Calculator
+
+`average.html` is linked from the header and footer. Pick a program, enter your marks out of 20 and their coefficients, and the page calculates your weighted average live. Subjects without a mark are ignored, coefficients are editable, and marks can be cleared per program.
+
 ## Workspaces
 
 The root `index.html` is the shared directory. MPI is at `mpi.html` and keeps its existing resource, video, drive and subject URLs. Other fields have a year selector under `fields/` and a separate workspace for each year, such as `fields/gl/year-2.html` and `fields/gl/year-5.html`. CBA has a first-year workspace. All pages use the same design system.
@@ -99,14 +103,16 @@ Based on INSAT's identity and the official logo (`insat.jpg`):
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--maroon` | `#830709` | Primary — INSAT's official site maroon, links, buttons, accents |
-| `--maroon-dark` | `#660507` | Hover state |
+| `--maroon` / `--maroon-dark` | `#830709` / `#660507` | Official INSAT maroon — header rule and primary buttons |
+| `--accent` / `--accent-strong` | `#830709` / `#660507` | Links, active states, icons and focus accents (switches to logo gold `#d8b981` / `#eed4a6` in dark mode) |
 | `--navy` | `#263a48` | Logo navy — focus rings, workspace nav, dark surfaces |
 | `--navy-dark` | `#1d2c38` | Footer background |
 | `--gold` | `#ad9261` | Logo gold — rules, eyebrow marks and small accents |
 | `--paper` / `--tint` / `--surface` | `#fbfaf8` / `#f4f0e9` / `#ffffff` | Page, tinted section and panel backgrounds |
 | `--ink` / `--muted` | `#1b2025` / `#58616b` | Text and secondary text |
 | `--border` / `--border-strong` | `#e2ddd4` / `#c9c1b5` | Hairline dividers and stronger rules |
+
+Dark mode keeps the INSAT identity: deep logo-navy surfaces (`#121a21` / `#1b2731` / `#25333d`), warm paper text (`#f5f0e7`), logo gold links and active states (`#d8b981`), and the official maroon on primary buttons (`#830709`). The choice persists across pages and survives back/forward page restores.
 
 - Typography uses the system sans stack for UI/body and Georgia/serif for page titles — no web font requests.
 - Layout is editorial and typographic: directory rows, hairline dividers, lists and a few panels instead of boxed cards; icons are kept only where they carry meaning (search, external links, arrows, file/video/folder, GitHub).

@@ -16,7 +16,7 @@
     theme = value === 'dark' ? 'dark' : 'light';
     root.setAttribute('data-theme', theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#151c22' : '#830709';
+    if (meta) meta.content = theme === 'dark' ? '#121a21' : '#830709';
     updateControl();
   }
 
@@ -41,6 +41,17 @@
     });
     window.addEventListener('storage', (event) => {
       if (event.key === key || event.key === null) applyTheme(event.newValue);
+    });
+    const resync = () => {
+      try {
+        applyTheme(localStorage.getItem(key));
+      } catch {
+        applyTheme(theme);
+      }
+    };
+    window.addEventListener('pageshow', resync);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) resync();
     });
   });
 })();

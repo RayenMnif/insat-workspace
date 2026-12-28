@@ -58,7 +58,7 @@ test('theme defaults to light and toggles with the icon button', () => {
   assert.equal(state.saved(), 'dark');
   assert.equal(state.button.attributes['aria-pressed'], 'true');
   assert.equal(state.button.attributes['aria-label'], 'Switch to light theme');
-  assert.equal(state.meta.content, '#151c22');
+  assert.equal(state.meta.content, '#121a21');
   state.events.click();
   assert.equal(state.attributes.get('data-theme'), 'light');
   assert.equal(state.saved(), 'light');
@@ -69,6 +69,17 @@ test('saved dark theme is restored', () => {
   const state = setup('dark');
   assert.equal(state.attributes.get('data-theme'), 'dark');
   assert.equal(state.button.attributes['aria-pressed'], 'true');
+});
+
+test('page restore reapplies the saved theme over stale markup', () => {
+  const state = setup('dark');
+  state.attributes.set('data-theme', 'light');
+  state.windowEvents.pageshow();
+  assert.equal(state.attributes.get('data-theme'), 'dark');
+  state.events.click();
+  state.windowEvents.pageshow();
+  assert.equal(state.attributes.get('data-theme'), 'light');
+  assert.equal(state.button.attributes['aria-pressed'], 'false');
 });
 
 test('theme works without storage and syncs across tabs', () => {

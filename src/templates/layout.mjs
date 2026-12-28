@@ -5,6 +5,7 @@ const NAV = [
   { key: 'home', label: 'Home', href: 'index.html' },
   { key: 'workspaces', label: 'Workspaces', href: 'index.html#workspaces' },
   { key: 'timer', label: 'Study timer', href: 'timer.html' },
+  { key: 'average', label: 'Calculator', href: 'average.html' },
 ];
 
 const MPI_NAV = [
@@ -18,6 +19,7 @@ const FOOTER_NAV = [
   { label: 'Home', href: 'index.html' },
   { label: 'Workspaces', href: 'index.html#workspaces' },
   { label: 'Study timer', href: 'timer.html' },
+  { label: 'Calculator', href: 'average.html' },
   { label: 'MPI resources', href: 'resources.html' },
   { label: 'Videos', href: 'videos.html' },
   { label: 'Shared drives', href: 'drives.html' },
@@ -80,7 +82,7 @@ export function layout({
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(pageTitle)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="${robots}">
