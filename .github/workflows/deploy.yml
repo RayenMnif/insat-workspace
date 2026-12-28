@@ -33,7 +33,18 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Build static site
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
         run: npm run build
+
+      - name: Verify SEO outputs
+        run: |
+          test -s dist/sitemap.xml
+          test -s dist/robots.txt
+          test -s dist/404.html
+          grep -q '<loc>https://' dist/sitemap.xml
+          grep -q '^Sitemap: https://' dist/robots.txt
+          test -z "$(grep -rl 'content="noindex' dist/index.html dist/resources.html dist/videos.html dist/drives.html dist/subjects)"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

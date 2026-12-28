@@ -1,0 +1,29 @@
+name: Suggest a shared drive
+description: Share a Google Drive, MEGA or other folder with INSAT MPI students.
+title: "[Drive] "
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for contributing! Only share links you are allowed to redistribute.
+  - type: input
+    id: year
+    attributes:
+      label: MPI cohort or year
+      placeholder: e.g. MPI 2025–2026
+    validations:
+      required: true
+  - type: input
+    id: drive-url
+    attributes:
+      label: Drive folder URL
+      placeholder: https://drive.google.com/...
+      description: Google Drive, MEGA or another public folder link.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: What is inside?
+      description: Subjects, semester or documents included, and anything else useful.
+    validations:
+      required: false

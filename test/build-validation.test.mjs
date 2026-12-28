@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { buildSearchIndex, validate } from '../scripts/build.mjs';
+import { buildSearchIndex, isValidBaseUrl, validate } from '../scripts/build.mjs';
+import { drivesPage, notFoundPage, redirectPage, resourcesPage, subjectPage } from '../src/templates.mjs';
 
 const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}`, import.meta.url), 'utf8'));
 const [site, subjectsData, links, videos, drives] = await Promise.all([
@@ -50,4 +51,56 @@ test('invalid URLs are rejected', () => {
   const brokenData = structuredClone(data);
   brokenData.links.items[0].url = 'javascript:alert(1)';
   assert.throws(() => validate(site, brokenData), /Invalid link/);
+});
+
+test('counts use singular labels for single items', () => {
+  const url = 'https://example.test/resource';
+  const drivesHtml = drivesPage({
+    site,
+    drives: {
+      groups: [{ id: 'g', title: 'Group', items: [{ title: 'Drive', url }] }],
+      archive: { title: 'Archive', note: 'Old drives', groups: [{ id: 'a', title: 'Old', items: [{ title: 'Drive', url }] }] },
+    },
+  });
+  assert.match(drivesHtml, /1 drive</);
+  assert.match(drivesHtml, /1 link</);
+  assert.match(drivesHtml, /issues\/new\?template=add-drive\.yml/);
+  assert.match(drivesHtml, /issues\/new\?template=contact\.yml/);
+
+  const resourcesHtml = resourcesPage({
+    site,
+    categories: [subjectsData.categories[0]],
+    subjects: [{ slug: 'test', title: 'Test', category: subjectsData.categories[0].id, links: [{ title: 'Link', url }] }],
+    links: { title: 'Other', items: [{ title: 'Link', url }] },
+  });
+  assert.match(resourcesHtml, /1 subject</);
+});
+
+test('production URL validation requires an absolute URL ending in a slash', () => {
+  assert.equal(isValidBaseUrl('https://rayenmnif.github.io/insat-workspace/'), true);
+  assert.equal(isValidBaseUrl('https://example.com/'), true);
+  assert.equal(isValidBaseUrl('https://example.com'), false);
+  assert.equal(isValidBaseUrl('/insat-workspace/'), false);
+  assert.equal(isValidBaseUrl('javascript:alert(1)'), false);
+});
+
+test('pages emit absolute canonicals, shared metadata and JSON-LD', () => {
+  const subjectHtml = subjectPage({
+    site,
+    subject: subjectsData.subjects[0],
+    category: subjectsData.categories[0],
+    related: [subjectsData.subjects[1]],
+  });
+  assert.match(subjectHtml, /<link rel="canonical" href="https:\/\/rayenmnif\.github\.io\/insat-workspace\/subjects\/math-s1\.html">/);
+  assert.match(subjectHtml, /property="og:image"/);
+  assert.match(subjectHtml, /application\/ld\+json/);
+  assert.match(subjectHtml, /More Mathématiques subjects/);
+
+  const notFoundHtml = notFoundPage({ site });
+  assert.match(notFoundHtml, /content="noindex, follow"/);
+  assert.match(notFoundHtml, /href="\/insat-workspace\/resources\.html"/);
+
+  const redirectHtml = redirectPage('subjects/math-s1.html', site.url);
+  assert.match(redirectHtml, /content="noindex, follow"/);
+  assert.match(redirectHtml, /rel="canonical" href="https:\/\/rayenmnif\.github\.io\/insat-workspace\/subjects\/math-s1\.html"/);
 });

@@ -1,14 +1,15 @@
 {
   "name": "MPI Workspace",
+  "url": "https://rayenmnif.github.io/insat-workspace/",
   "tagline": "INSAT · Student resource hub",
-  "description": "A student-built hub of course resources, YouTube playlists and shared drives for INSAT's MPI students.",
+  "description": "An independent, student-built hub of course resources, past exams, YouTube videos and shared drives for INSAT's MPI students.",
   "contactEmail": "rayen.mnif07@gmail.com",
   "thanks": "Great thanks to all MPI students who helped in this project.",
   "footerNote": "Built by MPI students, for MPI students. Not an official INSAT website.",
   "home": {
     "eyebrow": "INSAT · Institut National des Sciences Appliquées et de Technologie",
     "title": "Your MPI journey, all in one place.",
-    "lead": "Everything you need to succeed in INSAT's MPI program: course resources, past exams, a library of YouTube videos and drives shared by students over the years.",
+    "lead": "Everything you need to succeed in INSAT's MPI program: course resources, past exams, a library of YouTube videos and drives shared by students over the years. Independent and built by MPI students.",
     "features": [
       {
         "title": "Files, exams & resources",

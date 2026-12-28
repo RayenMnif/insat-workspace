@@ -10,8 +10,10 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
   if (!form || !input || !statusEl || !listEl) return;
 
   const TYPE_ICON = { Subject: 'book', Resource: 'file', Video: 'video', Drive: 'folder' };
+  const UNAVAILABLE = 'Search is unavailable right now. Please try again later or browse the resources pages.';
   const indexUrl = 'assets/search-index.json';
   let entries = null;
+  let loadError = false;
   let urlTimer;
 
   function updateUrl(query) {
@@ -98,14 +100,16 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
     if (clearBtn) clearBtn.hidden = !input.value;
     if (suggestionsEl) suggestionsEl.hidden = true;
     if (!query) {
-      statusEl.textContent = entries
-        ? `Search ${entries.length} subjects, resources, videos and drives.`
-        : 'Loading search…';
+      statusEl.textContent = loadError
+        ? UNAVAILABLE
+        : entries
+          ? `Search ${entries.length} subjects, resources, videos and drives.`
+          : 'Loading search…';
       if (suggestionsEl && entries) suggestionsEl.hidden = false;
       return;
     }
     if (!entries) {
-      statusEl.textContent = 'Loading search…';
+      statusEl.textContent = loadError ? UNAVAILABLE : 'Loading search…';
       return;
     }
     const matches = findMatches(entries, query);
@@ -171,6 +175,7 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
       render();
     })
     .catch(() => {
-      statusEl.textContent = 'Search is unavailable right now. Please try again later or browse the resources pages.';
+      loadError = true;
+      render();
     });
 })();

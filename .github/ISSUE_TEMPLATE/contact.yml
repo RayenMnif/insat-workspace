@@ -1,0 +1,22 @@
+name: Contact / report an issue
+description: Ask a question, report a broken link or suggest a correction.
+title: "[Contact] "
+body:
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      options:
+        - Broken or outdated link
+        - Missing resource or subject
+        - Correction or typo
+        - General question
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Include the page or subject and what should change.
+    validations:
+      required: true

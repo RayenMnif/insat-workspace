@@ -35,6 +35,14 @@ const NAV = [
 
 const EXT = icon('external');
 const NEW_TAB = '<span class="visually-hidden"> (opens in new tab)</span>';
+const pluralize = (count, singular, plural = `${singular}s`) => `${count} ${count === 1 ? singular : plural}`;
+
+function newIssueUrl(repoUrl, template, title) {
+  const url = new URL(`${repoUrl.replace(/\/$/, '')}/issues/new`);
+  if (template) url.searchParams.set('template', template);
+  if (title) url.searchParams.set('title', title);
+  return url.href;
+}
 
 export function externalLinkList(items) {
   const rows = items
@@ -46,7 +54,20 @@ export function externalLinkList(items) {
   return `<ul class="link-list">\n${rows}\n</ul>`;
 }
 
-export function layout({ site, title, description, root = '', active = '', body, scripts = '', showHeaderSearch = true }) {
+export function layout({
+  site,
+  baseUrl,
+  path,
+  title,
+  description,
+  root = '',
+  active = '',
+  body,
+  scripts = '',
+  showHeaderSearch = true,
+  noindex = false,
+  jsonLd = [],
+}) {
   const nav = NAV.map((item) => {
     const current = item.key === active ? ' aria-current="page"' : '';
     return `<li><a href="${root}${item.href}"${current}>${icon(item.icon)}<span>${item.label}</span></a></li>`;
@@ -56,7 +77,16 @@ export function layout({ site, title, description, root = '', active = '', body,
     .map((item) => `<li><a href="${root}${item.href}">${icon(item.icon)}<span>${item.label}</span></a></li>`)
     .join('');
 
-  const pageTitle = title ? `${title} · ${site.name}` : `${site.name} — INSAT MPI student resource hub`;
+  const pageTitle = title ? `${title} · ${site.name}` : `${site.name} — INSAT MPI resources, exams & videos`;
+  const canonical = path === 'index.html' ? new URL('', baseUrl).href : new URL(path, baseUrl).href;
+  const ogImage = new URL('assets/img/og-image.png', baseUrl).href;
+  const robots = noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large';
+  const jsonLdTags = jsonLd
+    .map(
+      (data) =>
+        `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`
+    )
+    .join('\n');
   const headerSearch = showHeaderSearch
     ? `<a class="search-toggle" href="${root}search.html" aria-label="Search" aria-controls="site-search-panel" aria-expanded="false" data-search-toggle>${icon('search')}</a>
     <form class="site-search" id="site-search-panel" action="${root}search.html" method="get" role="search" data-search-panel hidden>
@@ -76,8 +106,27 @@ export function layout({ site, title, description, root = '', active = '', body,
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(pageTitle)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="icon" href="${root}assets/img/favicon.png" type="image/png">
+<meta name="robots" content="${robots}">
+<meta name="theme-color" content="#830709">
+<link rel="canonical" href="${esc(canonical)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(site.name)}">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="${esc(pageTitle)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(canonical)}">
+<meta property="og:image" content="${esc(ogImage)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(site.name)} — INSAT MPI student resource hub">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(pageTitle)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${esc(ogImage)}">
+<link rel="icon" href="${root}assets/img/favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="${root}assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="${root}assets/css/main.css">
+${jsonLdTags}
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -121,6 +170,7 @@ ${body}
       <h2>Contact</h2>
       <ul>
         <li><a href="mailto:${esc(site.contactEmail)}">${icon('mail')}<span>${esc(site.contactEmail)}</span></a></li>
+        <li><a href="${esc(newIssueUrl(site.repoUrl, 'contact.yml', 'Contact / issue'))}" target="_blank" rel="noopener noreferrer">${icon('github')}<span>Open a GitHub issue</span>${NEW_TAB}</a></li>
       </ul>
     </div>
   </div>
@@ -136,7 +186,54 @@ ${scripts}
 `;
 }
 
+const siteUrl = (baseUrl) => new URL('', baseUrl).href;
+
+function websiteLd(site, baseUrl) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    url: siteUrl(baseUrl),
+    description: site.description,
+    inLanguage: 'en',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${new URL('search.html', baseUrl).href}?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
+    },
+  };
+}
+
+function collectionLd(site, baseUrl, path, name, description) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name,
+    description,
+    url: new URL(path, baseUrl).href,
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: site.name, url: siteUrl(baseUrl) },
+  };
+}
+
+function breadcrumbLd(items) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
+
 export function homePage({ site, categories, subjects, videos, stats }) {
+  const baseUrl = site.url;
   const features = site.home.features
     .map(
       (feature) => `<a class="feature" href="${esc(feature.href)}">
@@ -151,7 +248,7 @@ export function homePage({ site, categories, subjects, videos, stats }) {
   const categoryLinks = categories
     .map((cat) => {
       const count = subjects.filter((s) => s.category === cat.id).length;
-      const label = `${count} ${count === 1 ? 'subject' : 'subjects'}`;
+      const label = pluralize(count, 'subject');
       return `<a class="category-link" href="resources.html#${esc(cat.id)}"><span class="category-name">${icon(cat.icon || 'book')}<span>${esc(cat.title)}</span></span><span class="count">${label}</span></a>`;
     })
     .join('\n');
@@ -207,14 +304,21 @@ ${categoryLinks}
 
   return layout({
     site,
+    baseUrl,
+    path: 'index.html',
     title: '',
     description: site.description,
     active: 'home',
     body,
+    jsonLd: [websiteLd(site, baseUrl)],
   });
 }
 
 export function resourcesPage({ site, categories, subjects, links }) {
+  const baseUrl = site.url;
+  const path = 'resources.html';
+  const description =
+    'Browse INSAT MPI course resources by subject: exercises, past exams, courses and study links for mathematics, computer science, physics and languages.';
   const toc = categories
     .map((cat) => `<li><a href="#${esc(cat.id)}">${esc(cat.title)}</a></li>`)
     .join('\n');
@@ -228,7 +332,7 @@ export function resourcesPage({ site, categories, subjects, links }) {
           (subject) => `<li>
   <a class="subject-card" href="subjects/${esc(subject.slug)}.html">
     <h3>${esc(subject.title)}</h3>
-    <span class="meta">${subject.links.length} ${subject.links.length === 1 ? 'resource' : 'resources'}</span>
+    <span class="meta">${pluralize(subject.links.length, 'resource')}</span>
     <span class="go">Open resources ${icon('arrow-right')}</span>
   </a>
 </li>`
@@ -237,7 +341,7 @@ export function resourcesPage({ site, categories, subjects, links }) {
       return `<section class="resource-section" id="${esc(cat.id)}">
   <div class="section-title-row">
     <h2>${icon(cat.icon || 'book')} ${esc(cat.title)}</h2>
-    <span class="count-badge">${list.length} subjects</span>
+    <span class="count-badge">${pluralize(list.length, 'subject')}</span>
   </div>
   <ul class="subject-grid">
 ${cards}
@@ -247,9 +351,15 @@ ${cards}
     .join('\n');
 
   const body = `<div class="container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="index.html">Home</a></li>
+      <li aria-current="page">Resources</li>
+    </ol>
+  </nav>
   <header class="page-header">
     <p class="eyebrow">Library</p>
-    <h1>Resources</h1>
+    <h1>INSAT MPI resources</h1>
     <p class="lead">All MPI course resources in one place: exercises, past papers, courses and study links organised by subject.</p>
   </header>
 </div>
@@ -274,26 +384,50 @@ ${externalLinkList(links.items)}
 
   return layout({
     site,
-    title: 'Resources',
-    description: 'Course resources, exercises and past papers for INSAT MPI subjects.',
+    baseUrl,
+    path,
+    title: 'INSAT MPI Resources & Past Exams',
+    description,
     active: 'resources',
     body,
+    jsonLd: [
+      collectionLd(site, baseUrl, path, 'INSAT MPI resources and past exams', description),
+      breadcrumbLd([
+        { name: 'Home', url: siteUrl(baseUrl) },
+        { name: 'Resources', url: new URL(path, baseUrl).href },
+      ]),
+    ],
   });
 }
 
-export function subjectPage({ site, subject, category }) {
-  const plural = subject.links.length === 1 ? 'resource' : 'resources';
+export function subjectPage({ site, subject, category, related = [] }) {
+  const baseUrl = site.url;
+  const path = `subjects/${subject.slug}.html`;
+  const count = subject.links.length;
+  const plural = count === 1 ? 'resource' : 'resources';
+  const description = `${subject.title} (${category.title}) resources for INSAT MPI students: ${count} curated ${plural} with courses, exercises and past exams.`;
+  const relatedList = related.length
+    ? `<section class="resource-section">
+    <div class="section-title-row">
+      <h2>More ${esc(category.title)} subjects</h2>
+    </div>
+    <ul class="toc">
+${related.map((item) => `      <li><a href="../subjects/${esc(item.slug)}.html">${esc(item.title)}</a></li>`).join('\n')}
+    </ul>
+  </section>`
+    : '';
   const body = `<div class="container">
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <ol>
+      <li><a href="../index.html">Home</a></li>
       <li><a href="../resources.html">Resources</a></li>
       <li aria-current="page">${esc(subject.title)}</li>
     </ol>
   </nav>
   <header class="page-header">
-    <p class="eyebrow">${esc(category.title)}</p>
+    <p class="eyebrow"><a href="../resources.html#${esc(category.id)}">${esc(category.title)}</a></p>
     <h1>${esc(subject.title)}</h1>
-    <p class="lead">${subject.links.length} curated ${plural} for this subject.</p>
+    <p class="lead">${count} curated ${plural} for ${esc(subject.title)} in the ${esc(category.title)} category of the INSAT MPI program.</p>
   </header>
 </div>
 <div class="container page-body">
@@ -301,26 +435,40 @@ export function subjectPage({ site, subject, category }) {
 ${externalLinkList(subject.links)}
   </div>
   <p class="back-link"><a href="../resources.html">${icon('arrow-left')} Back to all resources</a></p>
+${relatedList}
 </div>`;
 
   return layout({
     site,
+    baseUrl,
+    path,
     title: subject.title,
-    description: `${subject.title} resources for INSAT MPI students: ${subject.links.length} curated links, exercises and courses.`,
+    description,
     root: '../',
     active: 'resources',
     body,
+    jsonLd: [
+      collectionLd(site, baseUrl, path, `${subject.title} resources`, description),
+      breadcrumbLd([
+        { name: 'Home', url: siteUrl(baseUrl) },
+        { name: 'Resources', url: new URL('resources.html', baseUrl).href },
+        { name: subject.title, url: new URL(path, baseUrl).href },
+      ]),
+    ],
   });
 }
 
 export function videosPage({ site, videos }) {
+  const baseUrl = site.url;
+  const path = 'videos.html';
+  const description = `A curated library of ${videos.length} YouTube videos and playlists for revising INSAT MPI subjects: algebra, analysis, algorithms, electronics, mechanics, electromagnetism and more.`;
   const cards = videos
     .map((video, index) => {
       const loading = index < 3 ? 'eager' : 'lazy';
       return `<li>
   <a class="video-card" href="${esc(video.url)}" target="_blank" rel="noopener noreferrer">
     <span class="video-media">
-      <img src="${esc(video.thumb)}" alt="" width="480" height="270" loading="${loading}" decoding="async">
+      <img src="${esc(video.thumb)}" alt="${esc(video.title)} video thumbnail" width="480" height="270" loading="${loading}" decoding="async">
       <span class="play-badge">${icon('play-fill')}</span>
     </span>
     <div class="video-body">
@@ -334,9 +482,15 @@ export function videosPage({ site, videos }) {
     .join('\n');
 
   const body = `<div class="container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="index.html">Home</a></li>
+      <li aria-current="page">Videos</li>
+    </ol>
+  </nav>
   <header class="page-header">
     <p class="eyebrow">Videos</p>
-    <h1>YouTube library</h1>
+    <h1>INSAT MPI YouTube library</h1>
     <p class="lead">${videos.length} videos and playlists collected from across the web to help you revise most MPI subjects at INSAT.</p>
   </header>
 </div>
@@ -348,15 +502,31 @@ ${cards}
 
   return layout({
     site,
-    title: 'Videos',
-    description: 'Curated YouTube videos and playlists for INSAT MPI students.',
+    baseUrl,
+    path,
+    title: 'INSAT MPI Video Library',
+    description,
     active: 'videos',
     body,
+    jsonLd: [
+      collectionLd(site, baseUrl, path, 'INSAT MPI YouTube video library', description),
+      breadcrumbLd([
+        { name: 'Home', url: siteUrl(baseUrl) },
+        { name: 'Videos', url: new URL(path, baseUrl).href },
+      ]),
+    ],
   });
 }
 
 export function searchPage({ site }) {
+  const baseUrl = site.url;
   const body = `<div class="container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="index.html">Home</a></li>
+      <li aria-current="page">Search</li>
+    </ol>
+  </nav>
   <header class="page-header">
     <p class="eyebrow">Search</p>
     <h1>Search the library</h1>
@@ -389,8 +559,11 @@ export function searchPage({ site }) {
 
   return layout({
     site,
+    baseUrl,
+    path: 'search.html',
     title: 'Search',
     description: 'Search INSAT MPI resources, subjects, videos and shared drives.',
+    noindex: true,
     body,
     scripts: '<script type="module" src="assets/js/search.js"></script>',
     showHeaderSearch: false,
@@ -398,12 +571,16 @@ export function searchPage({ site }) {
 }
 
 export function drivesPage({ site, drives }) {
+  const baseUrl = site.url;
+  const path = 'drives.html';
+  const description =
+    'Google Drive and MEGA folders shared by INSAT MPI cohorts from 2018 to 2026, including course notes, study documents and exam preparation material.';
   const groups = drives.groups
     .map(
       (group) => `<section class="drive-group" id="drives-${esc(group.id)}">
   <div class="section-title-row">
     <h2>${icon('folder')} ${esc(group.title)}</h2>
-    <span class="count-badge">${group.items.length} drives</span>
+    <span class="count-badge">${pluralize(group.items.length, 'drive')}</span>
   </div>
   <div class="panel">
 ${externalLinkList(group.items)}
@@ -417,7 +594,7 @@ ${externalLinkList(group.items)}
       (group) => `<section id="archive-${esc(group.id)}">
   <div class="section-title-row">
     <h3>${esc(group.title)}</h3>
-    <span class="count-badge">${group.items.length} ${group.items.length === 1 ? 'link' : 'links'}</span>
+    <span class="count-badge">${pluralize(group.items.length, 'link')}</span>
   </div>
   <div class="panel">
 ${externalLinkList(group.items)}
@@ -427,9 +604,15 @@ ${externalLinkList(group.items)}
     .join('\n');
 
   const body = `<div class="container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="index.html">Home</a></li>
+      <li aria-current="page">Drives</li>
+    </ol>
+  </nav>
   <header class="page-header">
     <p class="eyebrow">Cohorts &amp; archive</p>
-    <h1>Shared drives</h1>
+    <h1>INSAT MPI shared drives</h1>
     <p class="lead">Google Drive and MEGA folders shared by MPI students over the years.</p>
   </header>
 </div>
@@ -445,29 +628,72 @@ ${archiveGroups}
     </div>
   </section>
   <div class="callout">
-    <p><strong>Have a drive to add?</strong>Send it to the MPI Workspace maintainer.</p>
-    <a class="btn btn-secondary" href="mailto:${esc(site.contactEmail)}">${icon('mail')} Contact us</a>
+    <p><strong>Have a drive to add or a link to fix?</strong> Suggest it by opening an issue on GitHub or email the maintainer.</p>
+    <div class="actions">
+      <a class="btn" href="${esc(newIssueUrl(site.repoUrl, 'add-drive.yml', 'New MPI drive suggestion'))}" target="_blank" rel="noopener noreferrer">${icon('github')} Suggest a drive${NEW_TAB}</a>
+      <a class="btn btn-secondary" href="${esc(newIssueUrl(site.repoUrl, 'contact.yml', 'Contact / issue'))}" target="_blank" rel="noopener noreferrer">${icon('github')} Report an issue${NEW_TAB}</a>
+      <a class="btn btn-secondary" href="mailto:${esc(site.contactEmail)}">${icon('mail')} Email us</a>
+    </div>
   </div>
 </div>`;
 
   return layout({
     site,
-    title: 'Shared drives',
-    description: 'Google Drive and MEGA folders shared by INSAT MPI cohorts over the years.',
+    baseUrl,
+    path,
+    title: 'INSAT MPI Shared Drives',
+    description,
     active: 'drives',
+    body,
+    jsonLd: [
+      collectionLd(site, baseUrl, path, 'INSAT MPI shared drives', description),
+      breadcrumbLd([
+        { name: 'Home', url: siteUrl(baseUrl) },
+        { name: 'Drives', url: new URL(path, baseUrl).href },
+      ]),
+    ],
+  });
+}
+
+export function notFoundPage({ site }) {
+  const baseUrl = site.url;
+  const root = new URL(baseUrl).pathname;
+  const body = `<div class="container">
+  <header class="page-header">
+    <p class="eyebrow">Error 404</p>
+    <h1>Page not found</h1>
+    <p class="lead">The page you were looking for does not exist or may have moved. Try one of the library sections below.</p>
+    <div class="actions">
+      <a class="btn" href="${root}resources.html">${icon('book')} Browse resources</a>
+      <a class="btn btn-secondary" href="${root}videos.html">${icon('video')} Watch videos</a>
+      <a class="btn btn-secondary" href="${root}drives.html">${icon('folder')} Open drives</a>
+    </div>
+  </header>
+</div>`;
+
+  return layout({
+    site,
+    baseUrl,
+    path: '404.html',
+    title: 'Page not found',
+    description: 'The requested page could not be found. Browse INSAT MPI resources, videos and shared drives instead.',
+    root,
+    noindex: true,
     body,
   });
 }
 
-export function redirectPage(target) {
+export function redirectPage(target, baseUrl = 'https://example.invalid/') {
+  const canonical = new URL(target, baseUrl).href;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redirecting…</title>
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, follow">
 <meta http-equiv="refresh" content="0; url=${esc(target)}">
-<link rel="canonical" href="${esc(target)}">
+<link rel="canonical" href="${esc(canonical)}">
 </head>
 <body>
 <p>This page has moved. <a href="${esc(target)}">Continue</a>.</p>

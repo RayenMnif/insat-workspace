@@ -8,13 +8,13 @@ The site is plain HTML and CSS with **no framework, no external fonts and no npm
 
 ```text
 .
-├── .github/workflows/deploy.yml   # Build + deploy to GitHub Pages
+├── .github/workflows/deploy.yml   # Test, build + SEO check + deploy to GitHub Pages
 ├── scripts/build.mjs              # Static site generator (Node.js stdlib only)
 ├── src/
 │   ├── assets/
-│   │   ├── img/insat-logo.jpg     # Optimized INSAT logo (resized, aspect preserved)
-│   │   ├── img/favicon.png
-│   │   └── img/videos/v1..33.webp # Optimized video thumbnails
+│   │   ├── img/insat-logo.jpg     # Optimized INSAT logo (header/footer)
+│   │   ├── img/favicon.png, apple-touch-icon.png, og-image.png
+│   │   └── img/videos/*.webp      # Optimized thumbnails with descriptive names
 │   ├── data/
 │   │   ├── site.json              # Site name, home copy, contact, footer
 │   │   ├── subjects.json          # Categories, subjects and their links
@@ -57,10 +57,10 @@ The build fails with a clear error if a data file is malformed or missing requir
 All content lives in `src/data/`:
 
 - **Subjects / categories** — `subjects.json`. Each subject has `slug`, `title`, `category` (`mathematiques`, `informatique`, `physique`, `langues`) and `links` (`{ "title", "url" }`). Its page is generated at `subjects/<slug>.html`.
-- **Videos** — `videos.json`. Thumbnails are pre-optimized WebP files in `src/assets/img/videos/` (480px wide, 16:9 crop in CSS). Add a thumbnail and a matching item to the list.
-- **Drives** — `drives.json`, split into recent year groups and the archive.
+- **Videos** — `videos.json`. Thumbnails are pre-optimized WebP files in `src/assets/img/videos/` (480px wide, 16:9 crop in CSS) with descriptive filenames matching the video. Add a thumbnail and a matching item to the list.
+- **Drives** — `drives.json`, split into recent year groups and the archive. Visitors can suggest a drive or report an issue through the GitHub issue forms in `.github/ISSUE_TEMPLATE/` (linked from the drives page and footer).
 - **Other links** — `links.json`.
-- **Site copy** — `site.json` (name, home text, contact email, footer, GitHub `repoUrl` shown in the footer and home hero).
+- **Site copy** — `site.json` (name, production `url`, home text, contact email, footer, GitHub `repoUrl` shown in the footer and home hero).
 
 **Legacy URLs** from the previous site (`files.html`, `yt.html`, `old drives.html`, `algo1.html`, `math s1.html`, etc.) are generated as redirects to the new pages, so old bookmarks keep working.
 
@@ -101,4 +101,27 @@ It performs two jobs:
 4. Ensure the repository is public (or your GitHub plan supports Pages for private repositories).
 5. Push to `main`/`master` or run the workflow manually from **Actions → Deploy to GitHub Pages → Run workflow**.
 
-No base-path configuration is needed: all links, styles and images use relative paths, so the site works both at `https://<user>.github.io/<repo>/` and at a custom domain. The generated `.nojekyll` file disables Jekyll processing.
+No base-path configuration is needed for links, styles and images: they use relative paths, so the site works both at `https://<user>.github.io/<repo>/` and at a custom domain. The generated `.nojekyll` file disables Jekyll processing.
+
+## SEO
+
+The production URL lives in `src/data/site.json` (`"url": "https://rayenmnif.github.io/insat-workspace/"`). All absolute references—canonical links, Open Graph, sitemap.xml, robots.txt and JSON-LD—are derived from it. To switch to a custom domain or a renamed repository, update `site.json` or set the `SITE_URL` repository variable (environment variable) to the new URL, **including the trailing slash**.
+
+The build generates and validates:
+
+- unique titles and meta descriptions, canonicals, Open Graph/Twitter tags and JSON-LD (WebSite, CollectionPage, BreadcrumbList) on every page;
+- `sitemap.xml` containing only the indexable pages;
+- `robots.txt` allowing crawling, disallowing `search.html` and pointing to the sitemap;
+- `404.html` for GitHub Pages, plus `noindex` redirect pages for legacy URLs;
+- `noindex` on `search.html` (client-side search results are not meant to be indexed).
+
+`npm run build` fails if metadata, canonicals, structured data, the sitemap or internal links are inconsistent. GitHub Actions runs the same checks before uploading the Pages artifact.
+
+### Manual setup (one-time)
+
+1. In GitHub **Settings → Pages → Build and deployment**, keep **Source: GitHub Actions**. GitHub Pages serves `dist/404.html` automatically for missing routes.
+2. After the first deployment, verify the site in [Google Search Console](https://search.google.com/search-console) using the URL-prefix property `https://rayenmnif.github.io/insat-workspace/` (HTML tag verification can be added to `src/templates.mjs` for the `<head>`, or use the DNS/HTML-file method; never commit fabricated tokens).
+3. In Search Console, open **Sitemaps** and submit `sitemap.xml` (full URL: `https://rayenmnif.github.io/insat-workspace/sitemap.xml`), then use **URL Inspection → Request indexing** for the home page.
+4. In [Bing Webmaster Tools](https://www.bing.com/webmasters), add the same URL (or import from Google Search Console) and submit the sitemap.
+5. Note: on a GitHub Pages **project site**, Google only reads `robots.txt` from the host root (`https://rayenmnif.github.io/robots.txt`), which this repository cannot control. The generated `dist/robots.txt` is valid and included, but sitemap submission in Search Console/Bing is what makes discovery reliable. A custom domain gives the site its own root and removes this limitation.
+6. If you add a custom domain, add a `CNAME` file to `src/` copied into `dist` (or configure it in Pages settings), update `site.json` `url` / `SITE_URL`, and re-verify in Search Console.
