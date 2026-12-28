@@ -54,7 +54,6 @@ export function fieldYearPage({ site, field, year }) {
     </header>
   </div>
   <div class="container page-body">
-    <nav aria-label="Switch year"><ul class="toc">${fieldYears(field).map((item) => `<li><a href="year-${item}.html"${item === year ? ' aria-current="page"' : ''}>Year ${item}</a></li>`).join('')}</ul></nav>
     <section class="resource-section"><div class="section-title-row"><h2>Subjects</h2>
       <span class="count-badge">${subjects.length ? pluralize(subjects.length, 'subject') : 'Subject list pending'}</span>
     </div>${content}</section>

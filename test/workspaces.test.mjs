@@ -23,6 +23,7 @@ test('field selectors link to separate year workspaces', () => {
     const page = fieldYearPage({ site, field, year });
     assert.ok(page.includes(`GL Year ${year} Workspace`));
     assert.match(page, /Subjects coming soon/);
+    assert.doesNotMatch(page, /aria-label="Switch year"/);
   }
 });
 
