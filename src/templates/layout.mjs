@@ -93,6 +93,7 @@ export function layout({
 <meta name="twitter:image" content="${esc(ogImage)}">
 <link rel="icon" href="${root}assets/img/favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="${root}assets/img/apple-touch-icon.png">
+<script src="${root}assets/js/theme.js"></script>
 <link rel="stylesheet" href="${root}assets/css/main.css">
 ${jsonLdTags}
 </head>
@@ -111,7 +112,17 @@ ${ICON_SPRITE}
     <nav class="site-nav" aria-label="Primary">
       <ul>${nav}</ul>
     </nav>
-    ${headerSearch}
+    <div class="header-tools">
+      <label class="theme-control" hidden data-theme-control>
+        <span class="theme-caption">Theme</span>
+        <select data-theme-select aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      ${headerSearch}
+    </div>
   </div>
 </header>
 ${mpiNav}
