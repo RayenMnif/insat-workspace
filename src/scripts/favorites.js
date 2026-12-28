@@ -1,0 +1,117 @@
+import { FAVORITES_KEY, parseFavorites, toggleFavorite } from './favorites-core.js';
+
+(function () {
+  const rows = document.querySelectorAll('[data-favorite-url]');
+  if (!rows.length) return;
+  const section = document.querySelector('[data-favorites-section]');
+  const list = document.querySelector('[data-favorites-list]');
+  const count = document.querySelector('[data-favorites-count]');
+  let favorites = load();
+
+  function load() {
+    try {
+      return parseFavorites(localStorage.getItem(FAVORITES_KEY));
+    } catch {
+      return {};
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+    } catch {
+      // Favorites still apply for this page if storage is unavailable.
+    }
+  }
+
+  function makeIcon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', `#icon-${name}`);
+    svg.append(use);
+    return svg;
+  }
+
+  function makeStarButton(url, title, active) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'star-toggle';
+    button.dataset.favoriteToggle = '';
+    button.dataset.favoriteUrl = url;
+    button.dataset.favoriteTitle = title;
+    button.setAttribute('aria-pressed', String(active));
+    button.setAttribute('aria-label', `${active ? 'Remove' : 'Add'} ${title} ${active ? 'from' : 'to'} favorites`);
+    button.title = active ? 'Remove from favorites' : 'Add to favorites';
+    button.append(makeIcon('star'));
+    return button;
+  }
+
+  function renderRows() {
+    for (const row of rows) {
+      const button = row.querySelector('[data-favorite-toggle]');
+      if (!button) continue;
+      const url = row.dataset.favoriteUrl;
+      const title = row.dataset.favoriteTitle || 'drive';
+      const active = Boolean(favorites[url]);
+      button.hidden = false;
+      button.setAttribute('aria-pressed', String(active));
+      button.setAttribute('aria-label', `${active ? 'Remove' : 'Add'} ${title} ${active ? 'from' : 'to'} favorites`);
+      button.title = active ? 'Remove from favorites' : 'Add to favorites';
+    }
+  }
+
+  function renderList() {
+    if (!section || !list) return;
+    const entries = Object.entries(favorites);
+    section.hidden = entries.length === 0;
+    if (count) count.textContent = `${entries.length} ${entries.length === 1 ? 'drive' : 'drives'}`;
+    list.replaceChildren();
+    for (const [url, title] of entries) {
+      const li = document.createElement('li');
+      li.className = 'drive-item';
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = title;
+      li.append(link, makeStarButton(url, title, true));
+      list.append(li);
+    }
+  }
+
+  function render() {
+    renderRows();
+    renderList();
+  }
+
+  function toggle(url, title) {
+    favorites = toggleFavorite(favorites, url, title);
+    save();
+    render();
+  }
+
+  for (const row of rows) {
+    const button = row.querySelector('[data-favorite-toggle]');
+    if (!button) continue;
+    button.addEventListener('click', () => toggle(row.dataset.favoriteUrl, row.dataset.favoriteTitle || 'drive'));
+  }
+
+  if (list) {
+    list.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-favorite-toggle]');
+      if (!button) return;
+      toggle(button.dataset.favoriteUrl, button.dataset.favoriteTitle || 'drive');
+    });
+  }
+
+  window.addEventListener('storage', (event) => {
+    if (event.key !== FAVORITES_KEY && event.key !== null) return;
+    favorites = load();
+    render();
+  });
+
+  render();
+})();

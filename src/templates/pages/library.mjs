@@ -1,4 +1,4 @@
-import { breadcrumb, esc, externalLinkList, newIssueUrl, NEW_TAB, pluralize, tagList } from '../components.mjs';
+import { breadcrumb, driveLinkList, esc, externalLinkList, favoritesSection, newIssueUrl, NEW_TAB, pluralize, tagList } from '../components.mjs';
 import { icon } from '../icons.mjs';
 import { breadcrumbLd, collectionLd, layout } from '../layout.mjs';
 
@@ -261,7 +261,7 @@ export function drivesPage({ site, drives }) {
     <span class="count-badge">${pluralize(group.items.length, 'drive')}</span>
   </div>
   <div class="panel">
-${externalLinkList(group.items)}
+${driveLinkList(group.items)}
   </div>
 </section>`
     )
@@ -275,7 +275,7 @@ ${externalLinkList(group.items)}
     <span class="count-badge">${pluralize(group.items.length, 'link')}</span>
   </div>
   <div class="panel">
-${externalLinkList(group.items)}
+${driveLinkList(group.items)}
   </div>
 </section>`
     )
@@ -290,6 +290,7 @@ ${externalLinkList(group.items)}
   </header>
 </div>
 <div class="container page-body">
+${favoritesSection()}
 ${groups}
   <section class="resource-section" id="archive">
     <div class="section-title-row">
@@ -317,6 +318,7 @@ ${archiveGroups}
     description,
     active: 'drives',
     body,
+    scripts: '<script type="module" src="assets/js/favorites.js"></script>',
     jsonLd: [
       collectionLd(site, baseUrl, path, 'INSAT MPI shared drives', description),
       breadcrumbLd([

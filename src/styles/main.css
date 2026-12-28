@@ -1820,8 +1820,59 @@ ol {
 }
 
 /* Drives */
-.drive-group {
+.drive-group,
+.favorites-section {
   margin-bottom: 2.25rem;
+}
+
+.drive-item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-right: 0.35rem;
+}
+
+.drive-item > a {
+  flex: 1;
+  min-width: 0;
+}
+
+.star-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.star-toggle[aria-pressed="true"] {
+  color: var(--gold);
+}
+
+.star-toggle[aria-pressed="true"] .icon {
+  fill: currentColor;
+}
+
+@media (hover: hover) {
+  .star-toggle:hover {
+    background: var(--tint);
+    color: var(--accent);
+  }
+
+  .star-toggle[aria-pressed="true"]:hover {
+    color: var(--gold);
+  }
+}
+
+.star-toggle:active {
+  transform: scale(0.92);
 }
 
 .archive-note {

@@ -26,6 +26,28 @@ export function externalLinkList(items) {
   return `<ul class="link-list">\n${rows}\n</ul>`;
 }
 
+export function driveLinkList(items) {
+  const rows = items
+    .map(
+      (item) =>
+        `<li class="drive-item" data-favorite-url="${esc(item.url)}" data-favorite-title="${esc(item.title)}"><a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(item.title)}</span>${EXT}${NEW_TAB}</a><button class="star-toggle" type="button" aria-pressed="false" hidden data-favorite-toggle>${icon('star')}</button></li>`
+    )
+    .join('\n');
+  return `<ul class="link-list">\n${rows}\n</ul>`;
+}
+
+export function favoritesSection() {
+  return `<section class="favorites-section" data-favorites-section hidden aria-labelledby="favorites-title">
+  <div class="section-title-row">
+    <h2 id="favorites-title">Favorites</h2>
+    <span class="count-badge" data-favorites-count></span>
+  </div>
+  <div class="panel">
+    <ul class="link-list" data-favorites-list></ul>
+  </div>
+</section>`;
+}
+
 export function tagList(tags, className = '') {
   if (!Array.isArray(tags) || tags.length === 0) return '';
   const items = tags.map((tag) => `<li class="tag">${esc(tag)}</li>`).join('');

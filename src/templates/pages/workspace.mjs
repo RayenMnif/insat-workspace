@@ -1,4 +1,4 @@
-import { breadcrumb, esc, externalLinkList, pluralize, tagList } from '../components.mjs';
+import { breadcrumb, driveLinkList, esc, externalLinkList, favoritesSection, pluralize, tagList } from '../components.mjs';
 import { icon } from '../icons.mjs';
 import { layout, websiteLd } from '../layout.mjs';
 
@@ -114,7 +114,9 @@ export function fieldSectionPage({ site, field, year, section }) {
       <div class="panel">${subject.links?.length ? externalLinkList(subject.links) : '<p class="meta">Resources coming soon.</p>'}</div>
     </section>`).join('\n'), 2);  } else {
     const items = field.libraries?.[year]?.[section] || [];
-    const renderLibrary = (entries) => `<div class="panel">${externalLinkList(entries)}</div>`;
+    const renderLibrary = (entries) => section === 'drives'
+      ? `<div class="panel">${driveLinkList(entries)}</div>`
+      : `<div class="panel">${externalLinkList(entries)}</div>`;
     content = items.length ? renderSemesterGroups(items, renderLibrary, 2) : `<div class="placeholder-panel">
       <div><h2>Coming soon</h2><p>${esc(detail.title)} for ${esc(field.name)} year ${year} will appear here when added.</p></div>
     </div>`;
@@ -127,12 +129,13 @@ export function fieldSectionPage({ site, field, year, section }) {
       <h1>${esc(detail.title)}</h1><p class="lead">${esc(detail.text)}</p>
     </header>
   </div>
-  <div class="container page-body">${content}
+  <div class="container page-body">${section === 'drives' ? favoritesSection() : ''}${content}
     <p class="back-link"><a href="../year-${year}.html">${icon('arrow-left')} Back to ${esc(field.name)} year ${year}</a></p>
   </div>`;
   return layout({ site, baseUrl: site.url, path, root: '../../../', title: `${field.name} Year ${year} · ${detail.title}`,
     description: `Explore ${detail.title.toLowerCase()} for INSAT ${field.name} year ${year}, including study materials shared by students.`,
-    active: 'workspaces', body });
+    active: 'workspaces', body,
+    scripts: section === 'drives' ? '<script type="module" src="../../../assets/js/favorites.js"></script>' : '' });
 }
 export function mpiPage({ site, categories, subjects, videos, stats }) {
   const baseUrl = site.url;
