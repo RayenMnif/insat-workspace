@@ -8,9 +8,10 @@ export function normalize(value) {
 }
 
 export function indexEntry(entry) {
+  const tags = Array.isArray(entry.tags) ? entry.tags.join(' ') : '';
   return {
     ...entry,
-    haystack: normalize(`${entry.title} ${entry.meta} ${entry.type}`),
+    haystack: normalize(`${entry.title} ${entry.meta} ${entry.type} ${tags}`),
   };
 }
 

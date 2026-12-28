@@ -1,4 +1,4 @@
-import { breadcrumb, esc, externalLinkList, pluralize } from '../components.mjs';
+import { breadcrumb, esc, externalLinkList, pluralize, tagList } from '../components.mjs';
 import { icon } from '../icons.mjs';
 import { layout, websiteLd } from '../layout.mjs';
 
@@ -71,6 +71,7 @@ export function fieldYearPage({ site, field, year }) {
   const renderCards = (items) => `<ul class="subject-grid">${items.map((subject) => `<li>
     <a class="subject-card" id="subject-${subject.id}" href="year-${year}/resources.html#subject-${subject.id}">
       <h4>${esc(subject.title)}</h4><span class="meta">${pluralize(subject.links?.length || 0, 'resource')}</span>
+      ${tagList(subject.tags)}
       <span class="go">Open resources ${icon('arrow-right')}</span>
     </a>
   </li>`).join('\n')}</ul>`;
@@ -109,6 +110,7 @@ export function fieldSectionPage({ site, field, year, section }) {
   if (section === 'resources' && subjects.length) {
     content = renderSemesterGroups(subjects, (items, grouped) => items.map((subject) => `<section class="resource-section" id="subject-${subject.id}">
       <div class="section-title-row"><h${grouped ? 3 : 2}>${esc(subject.title)}</h${grouped ? 3 : 2}></div>
+      ${tagList(subject.tags)}
       <div class="panel">${subject.links?.length ? externalLinkList(subject.links) : '<p class="meta">Resources coming soon.</p>'}</div>
     </section>`).join('\n'), 2);  } else {
     const items = field.libraries?.[year]?.[section] || [];

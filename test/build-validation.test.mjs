@@ -55,6 +55,20 @@ test('invalid URLs are rejected', () => {
   assert.throws(() => validate(site, brokenData), /Invalid link/);
 });
 
+test('subject tags must be unique non-empty strings', () => {
+  const valid = structuredClone(data);
+  valid.subjects[0].tags = ['mathematics', 'semester 1'];
+  assert.doesNotThrow(() => validate(site, valid));
+
+  const duplicate = structuredClone(data);
+  duplicate.subjects[0].tags = ['Physics', 'physics'];
+  assert.throws(() => validate(site, duplicate), /duplicate tag/);
+
+  const malformed = structuredClone(data);
+  malformed.subjects[0].tags = ['ok', ''];
+  assert.throws(() => validate(site, malformed), /invalid tags/);
+});
+
 test('counts use singular labels for single items', () => {
   const url = 'https://example.test/resource';
   const drivesHtml = drivesPage({

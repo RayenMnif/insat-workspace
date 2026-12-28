@@ -1,4 +1,4 @@
-import { breadcrumb, esc, externalLinkList, newIssueUrl, NEW_TAB, pluralize } from '../components.mjs';
+import { breadcrumb, esc, externalLinkList, newIssueUrl, NEW_TAB, pluralize, tagList } from '../components.mjs';
 import { icon } from '../icons.mjs';
 import { breadcrumbLd, collectionLd, layout } from '../layout.mjs';
 
@@ -23,6 +23,7 @@ export function resourcesPage({ site, categories, subjects, links }) {
   <a class="subject-card" href="subjects/${esc(subject.slug)}.html">
     <h3>${esc(subject.title)}</h3>
     <span class="meta">${pluralize(subject.links.length, 'resource')}</span>
+    ${tagList(subject.tags)}
     <span class="go">Open resources ${icon('arrow-right')}</span>
   </a>
 </li>`
@@ -107,6 +108,7 @@ ${related.map((item) => `      <li><a href="../subjects/${esc(item.slug)}.html">
     <p class="eyebrow"><a href="../resources.html#${esc(category.id)}">${esc(category.title)}</a></p>
     <h1>${esc(subject.title)}</h1>
     <p class="lead">${count} curated ${plural} for ${esc(subject.title)} in the ${esc(category.title)} category of the INSAT MPI program.</p>
+    ${tagList(subject.tags)}
   </header>
 </div>
 <div class="container page-body">
@@ -222,6 +224,13 @@ export function searchPage({ site }) {
     <button type="button" class="search-suggestion" data-search-suggestion="électrostatique">électrostatique</button>
     <button type="button" class="search-suggestion" data-search-suggestion="2025">2025</button>
     <button type="button" class="search-suggestion" data-search-suggestion="Gauss">Gauss</button>
+  </div>
+  <div class="search-filters" role="group" aria-label="Filter results by type" data-search-filters hidden>
+    <button type="button" class="search-filter" data-search-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="search-filter" data-search-filter="Subject" aria-pressed="false">Subjects</button>
+    <button type="button" class="search-filter" data-search-filter="Resource" aria-pressed="false">Resources</button>
+    <button type="button" class="search-filter" data-search-filter="Video" aria-pressed="false">Videos</button>
+    <button type="button" class="search-filter" data-search-filter="Drive" aria-pressed="false">Drives</button>
   </div>
   <ul class="search-results" data-search-results></ul>
 </div>`;

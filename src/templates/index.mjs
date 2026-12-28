@@ -4,3 +4,4 @@ export { homePage } from './pages/home.mjs';
 export { fieldPage, fieldYearPage, fieldYears, fieldYearPath, fieldSections, fieldSectionPath, fieldSectionPage, mpiPage } from './pages/workspace.mjs';
 export { drivesPage, resourcesPage, searchPage, subjectPage, videosPage } from './pages/library.mjs';
 export { notFoundPage, redirectPage } from './pages/system.mjs';
+export { timerPage } from './pages/timer.mjs';

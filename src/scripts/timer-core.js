@@ -1,0 +1,105 @@
+export const STATS_KEY = 'insat-study-stats';
+
+export const POMODORO_MODES = {
+  work: { label: 'Focus session', seconds: 25 * 60 },
+  short: { label: 'Short break', seconds: 5 * 60 },
+  long: { label: 'Long break', seconds: 15 * 60 },
+};
+
+export function formatTime(totalSeconds, forceHours = false) {
+  const safe = Math.max(0, Math.ceil(Number(totalSeconds) || 0));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
+  const mm = String(minutes).padStart(2, '0');
+  const ss = String(seconds).padStart(2, '0');
+  return hours > 0 || forceHours ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+export function formatDuration(totalSeconds) {
+  const safe = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  if (hours > 0) return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+  if (minutes > 0) return `${minutes}m`;
+  return `${safe}s`;
+}
+
+export function dateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function emptyStats() {
+  return { days: {} };
+}
+
+const count = (value) => (Number.isFinite(Number(value)) && Number(value) > 0 ? Math.floor(Number(value)) : 0);
+
+export function normalizeStats(raw) {
+  const stats = emptyStats();
+  if (!raw || typeof raw !== 'object' || !raw.days || typeof raw.days !== 'object') return stats;
+  for (const [key, day] of Object.entries(raw.days)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || !day || typeof day !== 'object') continue;
+    stats.days[key] = {
+      sessions: count(day.sessions),
+      focusSeconds: count(day.focusSeconds),
+      countdowns: count(day.countdowns),
+      countdownSeconds: count(day.countdownSeconds),
+    };
+  }
+  return stats;
+}
+
+export function dayStats(stats, date = new Date()) {
+  return stats.days[dateKey(date)] || { sessions: 0, focusSeconds: 0, countdowns: 0, countdownSeconds: 0 };
+}
+
+export function addStudyTime(stats, { date = new Date(), sessions = 0, focusSeconds = 0, countdowns = 0, countdownSeconds = 0 } = {}) {
+  const key = dateKey(date);
+  const current = dayStats(stats, date);
+  stats.days[key] = {
+    sessions: current.sessions + count(sessions),
+    focusSeconds: current.focusSeconds + count(focusSeconds),
+    countdowns: current.countdowns + count(countdowns),
+    countdownSeconds: current.countdownSeconds + count(countdownSeconds),
+  };
+  return stats;
+}
+
+export function totalStats(stats) {
+  return Object.values(stats.days).reduce(
+    (sum, day) => ({
+      sessions: sum.sessions + day.sessions,
+      focusSeconds: sum.focusSeconds + day.focusSeconds,
+      countdowns: sum.countdowns + day.countdowns,
+      countdownSeconds: sum.countdownSeconds + day.countdownSeconds,
+    }),
+    { sessions: 0, focusSeconds: 0, countdowns: 0, countdownSeconds: 0 }
+  );
+}
+
+const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+export function recentDays(stats, count = 7, now = new Date()) {
+  const days = [];
+  for (let offset = count - 1; offset >= 0; offset -= 1) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    days.push({
+      key: dateKey(date),
+      label: DAY_LABELS[date.getDay()],
+      isToday: offset === 0,
+      ...dayStats(stats, date),
+    });
+  }
+  return days;
+}
+
+export function countdownSeconds(hours, minutes, seconds) {
+  const h = Math.min(99, Math.max(0, Math.floor(Number(hours) || 0)));
+  const m = Math.min(59, Math.max(0, Math.floor(Number(minutes) || 0)));
+  const s = Math.min(59, Math.max(0, Math.floor(Number(seconds) || 0)));
+  return h * 3600 + m * 60 + s;
+}

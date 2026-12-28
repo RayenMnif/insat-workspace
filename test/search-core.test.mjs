@@ -46,6 +46,11 @@ test('findMatches requires every word and handles empty or missing queries', () 
   assert.equal(findMatches(entries, '   ').length, 0);
 });
 
+test('findMatches searches subject tags', () => {
+  const tagged = [indexEntry({ type: 'Subject', title: 'Algèbre 2', meta: 'Mathématiques', tags: ['semester 2'], url: 'subjects/algebre2.html' })];
+  assert.equal(findMatches(tagged, 'semester 2').length, 1);
+});
+
 test('highlightSegments marks accent-insensitive query words', () => {
   assert.deepEqual(highlightSegments('Théorème de Gauss', 'theoreme gauss'), [
     { text: 'Théorème', match: true },

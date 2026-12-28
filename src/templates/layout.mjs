@@ -4,6 +4,7 @@ import { ICON_SPRITE, icon } from './icons.mjs';
 const NAV = [
   { key: 'home', label: 'Home', href: 'index.html' },
   { key: 'workspaces', label: 'Workspaces', href: 'index.html#workspaces' },
+  { key: 'timer', label: 'Study timer', href: 'timer.html' },
 ];
 
 const MPI_NAV = [
@@ -16,6 +17,7 @@ const MPI_NAV = [
 const FOOTER_NAV = [
   { label: 'Home', href: 'index.html' },
   { label: 'Workspaces', href: 'index.html#workspaces' },
+  { label: 'Study timer', href: 'timer.html' },
   { label: 'MPI resources', href: 'resources.html' },
   { label: 'Videos', href: 'videos.html' },
   { label: 'Shared drives', href: 'drives.html' },
@@ -57,13 +59,20 @@ export function layout({
     .join('\n');
   const headerSearch = showHeaderSearch
     ? `<a class="search-toggle" href="${root}search.html" aria-label="Search" aria-controls="site-search-panel" aria-expanded="false" data-search-toggle>${icon('search')}</a>
-    <form class="site-search" id="site-search-panel" action="${root}search.html" method="get" role="search" data-search-panel hidden>
-      <label class="visually-hidden" for="site-search">Search subjects, resources, videos and drives</label>
-      <span class="search-field">
-        ${icon('search')}
-        <input id="site-search" type="search" name="q" placeholder="Search the library…" autocomplete="off">
-      </span>
-      <button type="submit">${icon('search')}<span>Search</span></button>
+    <form class="site-search" id="site-search-panel" action="${root}search.html" method="get" role="search" data-search-panel data-search-root="${root}" hidden>
+      <div class="site-search-bar">
+        <label class="visually-hidden" for="site-search">Search subjects, resources, videos and drives</label>
+        <span class="search-field">
+          ${icon('search')}
+          <input id="site-search" type="search" name="q" placeholder="Search the library…" autocomplete="off" data-site-search-input>
+        </span>
+        <button type="submit">${icon('search')}<span>Search</span></button>
+      </div>
+      <div class="site-search-results" data-site-search-results hidden>
+        <p class="site-search-status" role="status" aria-live="polite" data-site-search-status></p>
+        <ul class="site-search-list" data-site-search-list></ul>
+        <a class="site-search-more" href="${root}search.html" data-site-search-more hidden></a>
+      </div>
     </form>`
     : '';
 
@@ -113,14 +122,10 @@ ${ICON_SPRITE}
       <ul>${nav}</ul>
     </nav>
     <div class="header-tools">
-      <label class="theme-control" hidden data-theme-control>
-        <span class="theme-caption">Theme</span>
-        <select data-theme-select aria-label="Color theme">
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
-      </label>
+      <button class="theme-toggle" type="button" hidden data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-icon theme-icon-sun">${icon('sun')}</span>
+        <span class="theme-icon theme-icon-moon">${icon('moon')}</span>
+      </button>
       ${headerSearch}
     </div>
   </div>
@@ -157,7 +162,7 @@ ${body}
     <p>${esc(site.footerNote)}</p>
   </div>
 </footer>
-<script src="${root}assets/js/site.js" defer></script>
+<script type="module" src="${root}assets/js/site.js"></script>
 ${scripts}
 </body>
 </html>

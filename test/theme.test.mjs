@@ -9,8 +9,14 @@ function setup(saved = null, storageBlocked = false) {
   const attributes = new Map();
   const events = {};
   const windowEvents = {};
-  const select = { value: '', addEventListener: (name, handler) => { events[name] = handler; } };
-  const control = { hidden: true };
+  const button = {
+    hidden: true,
+    title: '',
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; },
+    addEventListener: (name, handler) => { events[name] = handler; },
+  };
+  const meta = { content: '' };
   const storage = {
     getItem: () => saved,
     setItem: (key, value) => { saved = value; },
@@ -22,7 +28,11 @@ function setup(saved = null, storageBlocked = false) {
       removeAttribute: (key) => attributes.delete(key),
     },
     addEventListener: (name, handler) => { events[name] = handler; },
-    querySelector: (selector) => selector === '[data-theme-control]' ? control : select,
+    querySelector: (selector) => {
+      if (selector === '[data-theme-toggle]') return button;
+      if (selector === 'meta[name="theme-color"]') return meta;
+      return null;
+    },
   };
   const context = {
     document,
@@ -34,30 +44,38 @@ function setup(saved = null, storageBlocked = false) {
   };
   runInNewContext(script, context);
   events.DOMContentLoaded();
-  return { attributes, events, windowEvents, select, control, saved: () => saved };
+  return { attributes, events, windowEvents, button, meta, saved: () => saved };
 }
 
-test('theme preference is restored and changes persist', () => {
-  const state = setup('dark');
+test('theme defaults to light and toggles with the icon button', () => {
+  const state = setup();
+  assert.equal(state.attributes.get('data-theme'), 'light');
+  assert.equal(state.button.hidden, false);
+  assert.equal(state.button.attributes['aria-pressed'], 'false');
+  assert.equal(state.button.attributes['aria-label'], 'Switch to dark theme');
+  state.events.click();
   assert.equal(state.attributes.get('data-theme'), 'dark');
-  assert.equal(state.select.value, 'dark');
-  assert.equal(state.control.hidden, false);
-  state.select.value = 'light';
-  state.events.change();
+  assert.equal(state.saved(), 'dark');
+  assert.equal(state.button.attributes['aria-pressed'], 'true');
+  assert.equal(state.button.attributes['aria-label'], 'Switch to light theme');
+  assert.equal(state.meta.content, '#151c22');
+  state.events.click();
   assert.equal(state.attributes.get('data-theme'), 'light');
   assert.equal(state.saved(), 'light');
-  state.select.value = 'system';
-  state.events.change();
-  assert.equal(state.attributes.has('data-theme'), false);
-  assert.equal(state.saved(), null);
+  assert.equal(state.meta.content, '#830709');
+});
+
+test('saved dark theme is restored', () => {
+  const state = setup('dark');
+  assert.equal(state.attributes.get('data-theme'), 'dark');
+  assert.equal(state.button.attributes['aria-pressed'], 'true');
 });
 
 test('theme works without storage and syncs across tabs', () => {
   const state = setup(null, true);
-  state.select.value = 'dark';
-  state.events.change();
+  state.events.click();
   assert.equal(state.attributes.get('data-theme'), 'dark');
   state.windowEvents.storage({ key: 'insat-color-theme', newValue: 'light' });
-  assert.equal(state.select.value, 'light');
   assert.equal(state.attributes.get('data-theme'), 'light');
+  assert.equal(state.button.attributes['aria-pressed'], 'false');
 });

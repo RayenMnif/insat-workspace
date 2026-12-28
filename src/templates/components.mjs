@@ -26,6 +26,12 @@ export function externalLinkList(items) {
   return `<ul class="link-list">\n${rows}\n</ul>`;
 }
 
+export function tagList(tags, className = '') {
+  if (!Array.isArray(tags) || tags.length === 0) return '';
+  const items = tags.map((tag) => `<li class="tag">${esc(tag)}</li>`).join('');
+  return `<ul class="tag-list${className ? ` ${className}` : ''}" aria-label="Subject tags">${items}</ul>`;
+}
+
 export function breadcrumb(root, items) {
   const rows = items
     .map((item) =>

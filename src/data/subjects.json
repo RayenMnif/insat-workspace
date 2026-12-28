@@ -22,6 +22,10 @@
       "slug": "math-s1",
       "title": "Math Semester 1",
       "category": "mathematiques",
+      "tags": [
+        "mathematics",
+        "semester 1"
+      ],
       "links": [
         {
           "title": "Exo7 - FIC00007",
@@ -149,6 +153,11 @@
       "slug": "algebre2",
       "title": "Algèbre 2",
       "category": "mathematiques",
+      "tags": [
+        "mathematics",
+        "algebra",
+        "semester 2"
+      ],
       "links": [
         {
           "title": "Deux Espaces Vectoriels en Sommation Directe - Google Search",
@@ -296,6 +305,11 @@
       "slug": "analyse2",
       "title": "Analyse 2",
       "category": "mathematiques",
+      "tags": [
+        "mathematics",
+        "analysis",
+        "semester 2"
+      ],
       "links": [
         {
           "title": "Intégration et dérivée",
@@ -415,6 +429,11 @@
       "slug": "algo1",
       "title": "Algo 1",
       "category": "informatique",
+      "tags": [
+        "computer science",
+        "algorithms",
+        "semester 1"
+      ],
       "links": [
         {
           "title": "Google Search - Exercices Algorithme Chaines de Caractères en C",
@@ -458,6 +477,11 @@
       "slug": "algo2",
       "title": "Algo 2",
       "category": "informatique",
+      "tags": [
+        "computer science",
+        "algorithms",
+        "semester 2"
+      ],
       "links": [
         {
           "title": "Google Drive Folder 1",
@@ -585,6 +609,11 @@
       "slug": "prog1",
       "title": "Prog 1",
       "category": "informatique",
+      "tags": [
+        "computer science",
+        "programming",
+        "semester 1"
+      ],
       "links": [
         {
           "title": "Google Drive Folder",
@@ -620,6 +649,11 @@
       "slug": "sl",
       "title": "Systèmes logiques",
       "category": "informatique",
+      "tags": [
+        "computer science",
+        "electronics",
+        "semester 1"
+      ],
       "links": [
         {
           "title": "Google Drive Folder 1",
@@ -687,6 +721,11 @@
       "slug": "electrostat",
       "title": "Électrostatique",
       "category": "physique",
+      "tags": [
+        "physics",
+        "electromagnetism",
+        "semester 1"
+      ],
       "links": [
         {
           "title": "Matériel du cours d'électrostatique",
@@ -710,6 +749,11 @@
       "slug": "circuit",
       "title": "Circuits électriques",
       "category": "physique",
+      "tags": [
+        "physics",
+        "electronics",
+        "semester 1"
+      ],
       "links": [
         {
           "title": "Electrokinetics Exercises - High Pass and Low Pass Filters",
@@ -781,6 +825,11 @@
       "slug": "meca",
       "title": "Mécanique",
       "category": "physique",
+      "tags": [
+        "physics",
+        "mechanics",
+        "semester 1"
+      ],
       "links": [
         {
           "title": "Mechanics of Solids - Reference Change Exercises",
@@ -844,6 +893,11 @@
       "slug": "optique",
       "title": "Optique",
       "category": "physique",
+      "tags": [
+        "physics",
+        "optics",
+        "semester 2"
+      ],
       "links": [
         {
           "title": "Exercices sur les dioptres sphériques",
@@ -883,6 +937,11 @@
       "slug": "electromag",
       "title": "Électromagnétisme",
       "category": "physique",
+      "tags": [
+        "physics",
+        "electromagnetism",
+        "semester 2"
+      ],
       "links": [
         {
           "title": "Dossier Mega 1",
@@ -898,6 +957,11 @@
       "slug": "electronique",
       "title": "Électronique",
       "category": "physique",
+      "tags": [
+        "physics",
+        "electronics",
+        "semester 2"
+      ],
       "links": [
         {
           "title": "Scribd Document: Diode à jonction PN",
@@ -913,6 +977,11 @@
       "slug": "thermo",
       "title": "Thermodynamique",
       "category": "physique",
+      "tags": [
+        "physics",
+        "thermodynamics",
+        "semester 2"
+      ],
       "links": [
         {
           "title": "Mega Folder",
@@ -944,6 +1013,11 @@
       "slug": "fr1",
       "title": "Français 1",
       "category": "langues",
+      "tags": [
+        "languages",
+        "french",
+        "semester 1"
+      ],
       "links": [
         {
           "title": "Podcast Français Facile - Les pronoms compléments en lui/leur",
@@ -963,6 +1037,11 @@
       "slug": "eng1",
       "title": "Anglais 1",
       "category": "langues",
+      "tags": [
+        "languages",
+        "english",
+        "semester 1"
+      ],
       "links": [
         {
           "title": "Dictionary.com",
@@ -978,6 +1057,11 @@
       "slug": "droit",
       "title": "Droit",
       "category": "langues",
+      "tags": [
+        "humanities",
+        "law",
+        "semester 2"
+      ],
       "links": [
         {
           "title": "Jurisite Tunisie",
@@ -989,6 +1073,11 @@
       "slug": "eco",
       "title": "Économie",
       "category": "langues",
+      "tags": [
+        "humanities",
+        "economics",
+        "semester 2"
+      ],
       "links": [
         {
           "title": "Google Drive Folder 1",

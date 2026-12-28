@@ -7,6 +7,7 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
   const listEl = document.querySelector('[data-search-results]');
   const clearBtn = document.querySelector('[data-search-clear]');
   const suggestionsEl = document.querySelector('[data-search-suggestions]');
+  const filtersEl = document.querySelector('[data-search-filters]');
   if (!form || !input || !statusEl || !listEl) return;
 
   const TYPE_ICON = { Workspace: 'folder', Subject: 'book', Resource: 'file', Video: 'video', Drive: 'folder' };
@@ -14,6 +15,7 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
   const indexUrl = 'assets/search-index.json';
   let entries = null;
   let loadError = false;
+  let activeFilter = 'all';
   let urlTimer;
 
   function updateUrl(query) {
@@ -99,6 +101,7 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
     listEl.replaceChildren();
     if (clearBtn) clearBtn.hidden = !input.value;
     if (suggestionsEl) suggestionsEl.hidden = true;
+    if (filtersEl) filtersEl.hidden = true;
     if (!query) {
       statusEl.textContent = loadError
         ? UNAVAILABLE
@@ -112,13 +115,23 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
       statusEl.textContent = loadError ? UNAVAILABLE : 'Loading search…';
       return;
     }
-    const matches = findMatches(entries, query);
+    if (filtersEl) {
+      filtersEl.hidden = false;
+      for (const button of filtersEl.querySelectorAll('[data-search-filter]')) {
+        button.setAttribute('aria-pressed', String(button.dataset.searchFilter === activeFilter));
+      }
+    }
+    const allMatches = findMatches(entries, query);
+    const matches = activeFilter === 'all' ? allMatches : allMatches.filter(({ entry }) => entry.type === activeFilter);
     if (matches.length === 0) {
-      statusEl.textContent = `No results for “${query}”. Try a simpler word or one of these:`;
-      if (suggestionsEl) suggestionsEl.hidden = false;
+      statusEl.textContent =
+        allMatches.length > 0
+          ? `No ${activeFilter.toLowerCase()} results for “${query}”. Choose All to see ${allMatches.length} ${allMatches.length === 1 ? 'result' : 'results'}.`
+          : `No results for “${query}”. Try a simpler word or one of these:`;
+      if (allMatches.length === 0 && suggestionsEl) suggestionsEl.hidden = false;
       return;
     }
-    statusEl.textContent = `${matches.length} ${matches.length === 1 ? 'result' : 'results'} for “${query}”`;
+    statusEl.textContent = `${matches.length} ${matches.length === 1 ? 'result' : 'results'} for “${query}”${activeFilter === 'all' ? '' : ` in ${activeFilter.toLowerCase()}s`}`;
     const fragment = document.createDocumentFragment();
     for (const { entry } of matches) fragment.append(addResult(entry, query));
     listEl.append(fragment);
@@ -156,8 +169,18 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
       const button = event.target.closest('[data-search-suggestion]');
       if (!button) return;
       clearTimeout(urlTimer);
+      activeFilter = 'all';
       runQuery(button.dataset.searchSuggestion);
       input.focus();
+    });
+  }
+
+  if (filtersEl) {
+    filtersEl.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-search-filter]');
+      if (!button) return;
+      activeFilter = button.dataset.searchFilter;
+      render();
     });
   }
 

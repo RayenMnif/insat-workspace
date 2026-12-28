@@ -2,7 +2,7 @@
 
 A student-built static resource hub for **INSAT** (Institut National des Sciences Appliquées et de Technologie). The shared homepage links to first-year MPI and CBA and the engineering fields GL, RT, IIA, IMI, CH and BIO. MPI currently has a library of 18 subjects, videos and shared drives. The other workspaces have placeholders organized by year.
 
-The site is plain HTML and CSS with **no framework, no external fonts and no npm dependencies**. Pages are generated from JSON data by a small Node.js build script so the header, footer and layout live in one place. The only JavaScript is small vanilla code: `site.js` for the header search toggle, `search.js` for `search.html`, and its pure matching helpers in `search-core.js` (the search index, about 60 KB, loads only on that page). Inline SVG icons are defined once per page as a sprite.
+The site is plain HTML and CSS with **no framework, no external fonts and no npm dependencies**. Pages are generated from JSON data by a small Node.js build script so the header, footer and layout live in one place. The only JavaScript is small vanilla code: `site.js` for the header search toggle and live results, `search.js` for `search.html`, `search-core.js` for pure matching helpers (the search index, about 60 KB, loads only when needed), and `timer.js`/`timer-core.js` for the study timer and local stats. Inline SVG icons are defined once per page as a sprite.
 
 ## Project structure
 
@@ -48,7 +48,11 @@ The site is plain HTML and CSS with **no framework, no external fonts and no npm
 
 ## Color themes
 
-The header theme selector offers System, Light and Dark. System follows the browser’s color preference. Explicit choices are saved in local storage and shared across tabs. Without JavaScript, the site follows the system preference.
+The site uses the light theme by default. The header icon button toggles between light and dark; the choice is saved in local storage and shared across tabs. Without JavaScript, the site stays in light mode.
+
+## Study timer
+
+`timer.html` is linked from the header and footer. It includes a Pomodoro timer (25-minute focus, 5-minute short break and 15-minute long break), a custom countdown timer, a free timer that counts up, optional completion chime, and study stats saved in local storage. Stats show today’s focus sessions, focus time, completed countdowns, total focus time and a 7-day focus chart.
 
 ## Workspaces
 
@@ -61,7 +65,7 @@ MPI content remains in `subjects.json`, `links.json`, `videos.json` and `drives.
 
 ## Search
 
-Every page other than `search.html` has a search icon button in the header that opens a compact search box (Escape or clicking outside closes it; without JavaScript it links to the search page). Submitting goes to `search.html?q=…`, where a larger search box loads `assets/search-index.json` (generated at build time) to filter subjects, resources, videos and drives in the browser. Matching ignores accents and case, supports multiple words and updates the `?q=` URL so results can be shared. Without JavaScript the header search icon links to `search.html`, which offers links to browse the library.
+Every page other than `search.html` has a search icon button in the header that opens a compact search box with live results as you type (Escape or clicking outside closes it; `/` or Ctrl/Cmd+K opens it; without JavaScript it links to the search page). Submitting or choosing “View all” goes to `search.html?q=…`, where a larger search box filters results live, offers type filters (subjects, resources, videos, drives) and loads `assets/search-index.json` (generated at build time). Matching ignores accents and case, supports multiple words and updates the `?q=` URL so results can be shared.
 
 ## Local development
 
@@ -81,7 +85,7 @@ The build fails with a clear error if a data file is malformed or missing requir
 
 All content lives in `src/data/`:
 
-- **Subjects / categories** — `subjects.json`. Each subject has `slug`, `title`, `category` (`mathematiques`, `informatique`, `physique`, `langues`) and `links` (`{ "title", "url" }`). Its page is generated at `subjects/<slug>.html`.
+- **Subjects / categories** — `subjects.json`. Each subject has `slug`, `title`, `category` (`mathematiques`, `informatique`, `physique`, `langues`), optional `tags` (an array of unique non-empty strings) and `links` (`{ "title", "url" }`). Tags appear on subject cards and pages and are searchable. Its page is generated at `subjects/<slug>.html`.
 - **Videos** — `videos.json`. Thumbnails are pre-optimized WebP files in `src/assets/img/videos/` (480px wide, 16:9 crop in CSS) with descriptive filenames matching the video. Add a thumbnail and a matching item to the list.
 - **Drives** — `drives.json`, split into recent year groups and the archive. Visitors can suggest a drive or report an issue through the GitHub issue forms in `.github/ISSUE_TEMPLATE/` (linked from the drives page and footer).
 - **Other links** — `links.json`.

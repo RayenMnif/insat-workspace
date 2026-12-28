@@ -1,0 +1,448 @@
+import {
+  POMODORO_MODES,
+  STATS_KEY,
+  addStudyTime,
+  countdownSeconds,
+  dayStats,
+  emptyStats,
+  formatDuration,
+  formatTime,
+  normalizeStats,
+  recentDays,
+  totalStats,
+} from './timer-core.js';
+
+const tabs = [...document.querySelectorAll('[data-timer-tab]')];
+const panels = [...document.querySelectorAll('[data-timer-panel]')];
+
+const pomoTime = document.querySelector('[data-pomodoro-time]');
+const pomoProgress = document.querySelector('[data-pomodoro-progress]');
+const pomoLabel = document.querySelector('[data-pomodoro-label]');
+const pomoStart = document.querySelector('[data-pomodoro-start]');
+const pomoReset = document.querySelector('[data-pomodoro-reset]');
+const pomoMessage = document.querySelector('[data-pomodoro-message]');
+const pomoModeButtons = [...document.querySelectorAll('[data-pomodoro-mode]')];
+
+const countdownHours = document.querySelector('[data-countdown-hours]');
+const countdownMinutes = document.querySelector('[data-countdown-minutes]');
+const countdownSecondsInput = document.querySelector('[data-countdown-seconds]');
+const countdownInputs = [countdownHours, countdownMinutes, countdownSecondsInput];
+const countdownTime = document.querySelector('[data-countdown-time]');
+const countdownProgress = document.querySelector('[data-countdown-progress]');
+const countdownLabel = document.querySelector('[data-countdown-label]');
+const countdownStart = document.querySelector('[data-countdown-start]');
+const countdownReset = document.querySelector('[data-countdown-reset]');
+const countdownMessage = document.querySelector('[data-countdown-message]');
+
+const freeTime = document.querySelector('[data-free-time]');
+const freeLabel = document.querySelector('[data-free-label]');
+const freeStart = document.querySelector('[data-free-start]');
+const freeReset = document.querySelector('[data-free-reset]');
+
+const statTodaySessions = document.querySelector('[data-stat-today-sessions]');
+const statTodayFocus = document.querySelector('[data-stat-today-focus]');
+const statTodayCountdowns = document.querySelector('[data-stat-today-countdowns]');
+const statTotalFocus = document.querySelector('[data-stat-total-focus]');
+const statsChart = document.querySelector('[data-stats-chart]');
+
+const baseTitle = document.title;
+
+if (pomoTime && countdownTime) initTimer();
+
+function initTimer() {
+  let stats = loadStats();
+
+  function loadStats() {
+    try {
+      const raw = localStorage.getItem(STATS_KEY);
+      return raw ? normalizeStats(JSON.parse(raw)) : emptyStats();
+    } catch {
+      return emptyStats();
+    }
+  }
+
+  function saveStats() {
+    try {
+      localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    } catch {
+      // Stats still display for this session if storage is unavailable.
+    }
+  }
+
+  function record(entry) {
+    addStudyTime(stats, entry);
+    saveStats();
+    renderStats();
+  }
+  function flash(el) {
+    el.classList.remove('is-complete');
+    void el.offsetWidth;
+    el.classList.add('is-complete');
+  }
+
+  function updateTitle() {
+    if (pomoRunning) {
+      const seconds = Math.ceil(Math.max(0, pomoEndAt - Date.now()) / 1000);
+      document.title = `${formatTime(seconds)} · ${POMODORO_MODES[pomoMode].label} · ${baseTitle}`;
+    } else if (countdownRunning) {
+      const seconds = Math.ceil(Math.max(0, countdownEndAt - Date.now()) / 1000);
+      document.title = `${formatTime(seconds, Number(countdownHours?.value) > 0)} · Countdown · ${baseTitle}`;
+    } else if (freeRunning) {
+      const seconds = Math.floor((freeElapsedMs + Date.now() - freeStartAt) / 1000);
+      document.title = `${formatTime(seconds)} · Free timer · ${baseTitle}`;
+    } else {
+      document.title = baseTitle;
+    }
+  }
+
+  function renderStats() {
+    const now = new Date();
+    const today = dayStats(stats, now);
+    const total = totalStats(stats);
+    statTodaySessions.textContent = String(today.sessions);
+    statTodayFocus.textContent = formatDuration(today.focusSeconds);
+    statTodayCountdowns.textContent = String(today.countdowns);
+    statTotalFocus.textContent = formatDuration(total.focusSeconds);
+
+    const days = recentDays(stats, 7, now);
+    const max = Math.max(1, ...days.map((day) => day.focusSeconds));
+    const fragment = document.createDocumentFragment();
+    for (const day of days) {
+      const column = document.createElement('div');
+      column.className = `stats-day${day.isToday ? ' is-today' : ''}`;
+      column.title = `${day.label}: ${day.sessions} focus ${day.sessions === 1 ? 'session' : 'sessions'} · ${formatDuration(day.focusSeconds)} · ${day.countdowns} ${day.countdowns === 1 ? 'countdown' : 'countdowns'}`;
+      column.setAttribute('aria-label', column.title);
+      const bar = document.createElement('span');
+      bar.className = 'stats-bar';
+      const fill = document.createElement('span');
+      fill.style.height = day.focusSeconds > 0 ? `${Math.max(6, Math.round((day.focusSeconds / max) * 100))}%` : '0%';
+      bar.append(fill);
+      const label = document.createElement('span');
+      label.className = 'stats-day-label';
+      label.textContent = day.label.slice(0, 1);
+      column.append(bar, label);
+      fragment.append(column);
+    }
+    statsChart.replaceChildren(fragment);
+  }
+
+  function playChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 660;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.55);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.6);
+      setTimeout(() => ctx.close(), 800);
+    } catch {
+      // Sound is optional.
+    }
+  }
+
+  // Tabs
+  function selectTab(name) {
+    for (const tab of tabs) {
+      const selected = tab.dataset.timerTab === name;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    }
+    for (const panel of panels) panel.hidden = panel.dataset.timerPanel !== name;
+  }
+
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => selectTab(tab.dataset.timerTab));
+    tab.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const index = tabs.indexOf(tab);
+      const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      next.focus();
+      selectTab(next.dataset.timerTab);
+    });
+  }
+
+  // Pomodoro
+  let pomoMode = 'work';
+  let pomoRemaining = POMODORO_MODES.work.seconds;
+  let pomoRunning = false;
+  let pomoEndAt = 0;
+  let pomoInterval = null;
+
+  function stopPomoInterval() {
+    clearInterval(pomoInterval);
+    pomoInterval = null;
+  }
+
+  function renderPomodoro() {
+    const total = POMODORO_MODES[pomoMode].seconds;
+    const ms = pomoRunning ? Math.max(0, pomoEndAt - Date.now()) : pomoRemaining * 1000;
+    const seconds = Math.ceil(ms / 1000);
+    pomoTime.textContent = formatTime(seconds);
+    const ratio = Math.max(0, Math.min(1, 1 - ms / (total * 1000)));
+    pomoProgress.style.transform = `scaleX(${ratio})`;
+    pomoLabel.textContent = POMODORO_MODES[pomoMode].label;
+    pomoStart.textContent = pomoRunning
+      ? 'Pause'
+      : seconds < total
+        ? 'Resume'
+        : pomoMode === 'work'
+          ? 'Start focus'
+          : 'Start break';
+    for (const button of pomoModeButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.pomodoroMode === pomoMode));
+    }
+    updateTitle();
+  }
+
+  function pausePomodoro() {
+    if (!pomoRunning) return;
+    pomoRemaining = Math.max(0, (pomoEndAt - Date.now()) / 1000);
+    pomoRunning = false;
+    stopPomoInterval();
+    renderPomodoro();
+  }
+
+  function selectPomodoroMode(mode) {
+    stopPomoInterval();
+    pomoRunning = false;
+    pomoMode = mode;
+    pomoRemaining = POMODORO_MODES[mode].seconds;
+    pomoMessage.textContent = '';
+    flashCleanup(pomoTime);
+    renderPomodoro();
+    renderPomodoro();
+  }
+
+  function flashCleanup(el) {
+    el.classList.remove('is-complete');
+  }
+
+  function completePomodoro() {
+    stopPomoInterval();
+    pomoRunning = false;
+    const finishedMode = pomoMode;
+    if (finishedMode === 'work') {
+      record({ date: new Date(), sessions: 1, focusSeconds: POMODORO_MODES.work.seconds });
+      pomoMessage.textContent = 'Focus session complete! Time for a short break.';
+      pomoMode = 'short';
+    } else {
+      pomoMessage.textContent = finishedMode === 'long' ? 'Long break over — ready for another focus session?' : 'Break over — ready for another focus session?';
+      pomoMode = 'work';
+    }
+    pomoRemaining = POMODORO_MODES[pomoMode].seconds;
+    flash(pomoTime);
+    playChime();
+    renderPomodoro();
+  }
+
+  function pomoTick() {
+    if (pomoEndAt - Date.now() <= 0) {
+      completePomodoro();
+      return;
+    }
+    renderPomodoro();
+  }
+
+  pomoStart.addEventListener('click', () => {
+    if (pomoRunning) {
+      pausePomodoro();
+      return;
+    }
+    if (pomoRemaining <= 0) pomoRemaining = POMODORO_MODES[pomoMode].seconds;
+    pauseCountdown();
+    pauseFree();
+    pomoEndAt = Date.now() + pomoRemaining * 1000;
+    pomoRunning = true;
+    pomoMessage.textContent = '';
+    flashCleanup(pomoTime);
+    pomoInterval = setInterval(pomoTick, 250);
+    renderPomodoro();
+  });
+
+  pomoReset.addEventListener('click', () => selectPomodoroMode(pomoMode));
+
+  for (const button of pomoModeButtons) {
+    button.addEventListener('click', () => selectPomodoroMode(button.dataset.pomodoroMode));
+  }
+
+  // Countdown
+  let countdownTotal = countdownSeconds(countdownHours.value, countdownMinutes.value, countdownSecondsInput.value);
+  let countdownRemaining = countdownTotal;
+  let countdownRunning = false;
+  let countdownEndAt = 0;
+  let countdownInterval = null;
+
+  function stopCountdownInterval() {
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+  }
+
+  function readCountdownInputs() {
+    countdownTotal = countdownSeconds(countdownHours.value, countdownMinutes.value, countdownSecondsInput.value);
+    return countdownTotal;
+  }
+
+  function renderCountdown() {
+    const ms = countdownRunning ? Math.max(0, countdownEndAt - Date.now()) : countdownRemaining * 1000;
+    const seconds = Math.ceil(ms / 1000);
+    const showHours = countdownTotal >= 3600 || Number(countdownHours.value) > 0;
+    countdownTime.textContent = formatTime(seconds, showHours);
+    const ratio = countdownTotal > 0 ? Math.max(0, Math.min(1, 1 - ms / (countdownTotal * 1000))) : 0;
+    countdownProgress.style.transform = `scaleX(${ratio})`;
+    countdownLabel.textContent = countdownRunning
+      ? 'Counting down'
+      : countdownTotal > 0 && seconds === 0
+        ? 'Countdown complete'
+        : 'Countdown timer';
+    countdownStart.textContent = countdownRunning
+      ? 'Pause'
+      : countdownRemaining > 0 && countdownRemaining < countdownTotal
+        ? 'Resume'
+        : 'Start countdown';
+    for (const input of countdownInputs) input.disabled = countdownRunning;
+    updateTitle();
+  }
+
+  function pauseCountdown() {
+    if (!countdownRunning) return;
+    countdownRemaining = Math.max(0, (countdownEndAt - Date.now()) / 1000);
+    countdownRunning = false;
+    stopCountdownInterval();
+    renderCountdown();
+  }
+
+  function completeCountdown() {
+    stopCountdownInterval();
+    countdownRunning = false;
+    countdownRemaining = 0;
+    record({ date: new Date(), countdowns: 1, countdownSeconds: countdownTotal });
+    countdownMessage.textContent = 'Time’s up!';
+    flash(countdownTime);
+    playChime();
+    renderCountdown();
+  }
+
+  function countdownTick() {
+    if (countdownEndAt - Date.now() <= 0) {
+      completeCountdown();
+      return;
+    }
+    renderCountdown();
+  }
+
+  for (const input of countdownInputs) {
+    input.addEventListener('input', () => {
+      if (countdownRunning) return;
+      readCountdownInputs();
+      countdownRemaining = countdownTotal;
+      countdownMessage.textContent = '';
+      flashCleanup(countdownTime);
+      renderCountdown();
+    });
+  }
+
+  countdownStart.addEventListener('click', () => {
+    if (countdownRunning) {
+      pauseCountdown();
+      return;
+    }
+    if (countdownRemaining <= 0) {
+      readCountdownInputs();
+      countdownRemaining = countdownTotal;
+    }
+    if (countdownTotal <= 0) {
+      countdownMessage.textContent = 'Set a duration greater than zero.';
+      return;
+    }
+    pausePomodoro();
+    pauseFree();
+    countdownEndAt = Date.now() + countdownRemaining * 1000;
+    countdownRunning = true;
+    countdownMessage.textContent = '';
+    flashCleanup(countdownTime);
+    countdownInterval = setInterval(countdownTick, 250);
+    renderCountdown();
+  });
+
+  countdownReset.addEventListener('click', () => {
+    stopCountdownInterval();
+    countdownRunning = false;
+    readCountdownInputs();
+    countdownRemaining = countdownTotal;
+    countdownMessage.textContent = '';
+    flashCleanup(countdownTime);
+    renderCountdown();
+  });
+
+  // Free timer (counts up)
+  let freeElapsedMs = 0;
+  let freeRunning = false;
+  let freeStartAt = 0;
+  let freeInterval = null;
+
+  function renderFree() {
+    const ms = freeElapsedMs + (freeRunning ? Date.now() - freeStartAt : 0);
+    freeTime.textContent = formatTime(Math.floor(ms / 1000));
+    freeLabel.textContent = freeRunning ? 'Counting up' : ms > 0 ? 'Paused' : 'Free timer';
+    freeStart.textContent = freeRunning ? 'Pause' : ms > 0 ? 'Resume' : 'Start timer';
+    updateTitle();
+  }
+
+  function stopFreeInterval() {
+    clearInterval(freeInterval);
+    freeInterval = null;
+  }
+
+  function pauseFree() {
+    if (!freeRunning) return;
+    freeElapsedMs += Date.now() - freeStartAt;
+    freeRunning = false;
+    stopFreeInterval();
+    renderFree();
+  }
+
+  function freeTick() {
+    renderFree();
+  }
+
+  if (freeTime && freeLabel && freeStart && freeReset) {
+    freeStart.addEventListener('click', () => {
+      if (freeRunning) {
+        pauseFree();
+        return;
+      }
+      pausePomodoro();
+      pauseCountdown();
+      freeStartAt = Date.now();
+      freeRunning = true;
+      freeInterval = setInterval(freeTick, 250);
+      renderFree();
+    });
+
+    freeReset.addEventListener('click', () => {
+      stopFreeInterval();
+      freeRunning = false;
+      freeElapsedMs = 0;
+      renderFree();
+    });
+  }
+
+  window.addEventListener('storage', (event) => {
+    if (event.key !== STATS_KEY && event.key !== null) return;
+    stats = loadStats();
+    renderStats();
+  });
+
+  renderPomodoro();
+  renderCountdown();
+  renderFree();
+  renderStats();
+}

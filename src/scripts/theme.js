@@ -1,40 +1,46 @@
 (function () {
   const key = 'insat-color-theme';
   const root = document.documentElement;
-  let preference = 'system';
+  let theme = 'light';
+  let button;
+
+  function updateControl() {
+    if (!button) return;
+    const label = `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`;
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.setAttribute('aria-pressed', String(theme === 'dark'));
+  }
 
   function applyTheme(value) {
-    preference = ['light', 'dark'].includes(value) ? value : 'system';
-    if (preference === 'system') root.removeAttribute('data-theme');
-    else root.setAttribute('data-theme', preference);
+    theme = value === 'dark' ? 'dark' : 'light';
+    root.setAttribute('data-theme', theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = theme === 'dark' ? '#151c22' : '#830709';
+    updateControl();
   }
 
   try {
     applyTheme(localStorage.getItem(key));
   } catch {
-    applyTheme('system');
+    applyTheme('light');
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const control = document.querySelector('[data-theme-control]');
-    const select = document.querySelector('[data-theme-select]');
-    if (!control || !select) return;
-    select.value = preference;
-    control.hidden = false;
-    select.addEventListener('change', () => {
-      applyTheme(select.value);
+    button = document.querySelector('[data-theme-toggle]');
+    if (!button) return;
+    button.hidden = false;
+    updateControl();
+    button.addEventListener('click', () => {
+      applyTheme(theme === 'dark' ? 'light' : 'dark');
       try {
-        if (preference === 'system') localStorage.removeItem(key);
-        else localStorage.setItem(key, preference);
+        localStorage.setItem(key, theme);
       } catch {
         // The selected theme still applies for this page if storage is unavailable.
       }
     });
     window.addEventListener('storage', (event) => {
-      if (event.key === key || event.key === null) {
-        applyTheme(event.newValue);
-        select.value = preference;
-      }
+      if (event.key === key || event.key === null) applyTheme(event.newValue);
     });
   });
 })();

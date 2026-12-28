@@ -15,6 +15,19 @@ export async function readJson(srcDir, relPath) {
 
 const isHttpUrl = (value) => typeof value === 'string' && /^https?:\/\//.test(value);
 
+const checkTags = (tags, label) => {
+  if (tags === undefined) return;
+  if (!Array.isArray(tags) || tags.some((tag) => typeof tag !== 'string' || !tag.trim())) {
+    throw new Error(`${label} has invalid tags (expected an array of non-empty strings)`);
+  }
+  const seen = new Set();
+  for (const tag of tags) {
+    const key = tag.trim().toLowerCase();
+    if (seen.has(key)) throw new Error(`${label} has duplicate tag "${tag}"`);
+    seen.add(key);
+  }
+};
+
 export function validate(site, data) {
   if (!site || typeof site !== 'object' || Array.isArray(site)) {
     throw new Error('src/data/site.json must contain a JSON object');
@@ -85,6 +98,7 @@ export function validate(site, data) {
       throw new Error(`Subject ${subject.slug} has no links`);
     }
     checkItems(subject.links, `subject ${subject.slug}`);
+    checkTags(subject.tags, `Subject ${subject.slug}`);
   }
   if (!data.links || typeof data.links !== 'object' || !data.links.title) {
     throw new Error('src/data/links.json is missing "title"');
@@ -177,6 +191,7 @@ export function validateFields(fields) {
       ) {
         throw new Error(`Invalid subject in ${field.id}: ${JSON.stringify(subject)}`);
       }
+      checkTags(subject.tags, `Subject ${subject.title} in ${field.id}`);
     }
   }
 }
