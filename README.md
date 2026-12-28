@@ -9,14 +9,20 @@ The site is plain HTML and CSS with **no framework, no external fonts and no npm
 ```text
 .
 ├── .github/workflows/deploy.yml   # Test, build + SEO check + deploy to GitHub Pages
-├── scripts/build.mjs              # Static site generator (Node.js stdlib only)
+├── scripts/
+│   ├── build.mjs                  # Build orchestrator (pages, redirects, sitemap, assets)
+│   └── lib/
+│       ├── data.mjs               # JSON loading + schema validation
+│       ├── url.mjs                # Production URL validation (SITE_URL / site.json)
+│       ├── search-index.mjs       # Build-time search index generator
+│       └── verify.mjs             # Internal link + SEO metadata verification
 ├── src/
 │   ├── assets/
 │   │   ├── img/insat-logo.jpg     # Optimized INSAT logo (header/footer)
 │   │   ├── img/favicon.png, apple-touch-icon.png, og-image.png
 │   │   └── img/videos/*.webp      # Optimized thumbnails with descriptive names
 │   ├── data/
-│   │   ├── site.json              # Site name, home copy, contact, footer
+│   │   ├── site.json              # Site name, home copy, footer, repo URL
 │   │   ├── fields.json            # Workspace directory and non-MPI subjects
 │   │   ├── subjects.json          # Categories, subjects and their links
 │   │   ├── links.json             # "Useful websites & other resources"
@@ -26,7 +32,12 @@ The site is plain HTML and CSS with **no framework, no external fonts and no npm
 │   ├── scripts/search.js          # Client-side search for search.html
 │   ├── scripts/search-core.js     # Search matching/ranking helpers (tested)
 │   ├── styles/main.css            # INSAT-based design system (mobile-first)
-│   └── templates.mjs              # HTML layout and page templates
+│   └── templates/
+│       ├── index.mjs              # Public template exports
+│       ├── layout.mjs             # Head, header, nav, footer + JSON-LD helpers
+│       ├── components.mjs         # Shared escaping/link/breadcrumb helpers
+│       ├── icons.mjs              # Inline SVG sprite (functional icons only)
+│       └── pages/                 # Home, workspace, library and system pages
 ├── design/insat-logo-original.png # High-resolution source logo (not deployed)
 ├── test/                          # Node built-in tests (search + validation)
 ├── package.json
@@ -39,7 +50,7 @@ The site is plain HTML and CSS with **no framework, no external fonts and no npm
 
 The root `index.html` is the shared directory. MPI is at `mpi.html` and keeps its existing resource, video, drive and subject URLs. Other field pages are generated under `fields/` using the same design system.
 
-Edit `src/data/fields.json` to update field names, descriptions, icons and the `available` status shown on the homepage. For a non-MPI field, add a `subjects` array to its entry when the curriculum is known. Each subject has a `title`, a numeric `year` (1 for CBA, 2–5 for engineering fields), and an optional `links` array of objects with `title` and an absolute HTTP(S) `url`. An empty or omitted links array displays a resource placeholder. Empty years display a subject-list placeholder. New subjects and links are included in search on the next build.
+Edit `src/data/fields.json` to update field names, descriptions and the `available` status shown on the homepage. For a non-MPI field, add a `subjects` array to its entry when the curriculum is known. Each subject has a `title`, a numeric `year` (1 for CBA, 2–5 for engineering fields), and an optional `links` array of objects with `title` and an absolute HTTP(S) `url`. An empty or omitted links array displays a resource placeholder. Empty years display a subject-list placeholder. New subjects and links are included in search on the next build.
 
 MPI content remains in `subjects.json`, `links.json`, `videos.json` and `drives.json`.
 
@@ -69,7 +80,7 @@ All content lives in `src/data/`:
 - **Videos** — `videos.json`. Thumbnails are pre-optimized WebP files in `src/assets/img/videos/` (480px wide, 16:9 crop in CSS) with descriptive filenames matching the video. Add a thumbnail and a matching item to the list.
 - **Drives** — `drives.json`, split into recent year groups and the archive. Visitors can suggest a drive or report an issue through the GitHub issue forms in `.github/ISSUE_TEMPLATE/` (linked from the drives page and footer).
 - **Other links** — `links.json`.
-- **Site copy** — `site.json` (name, production `url`, home text, contact email, footer, GitHub `repoUrl` shown in the footer and home hero).
+- **Site copy** — `site.json` (name, production `url`, home text, footer, GitHub `repoUrl` shown in the footer and home hero and used for issue links).
 
 **Legacy URLs** from the previous site (`files.html`, `yt.html`, `old drives.html`, `algo1.html`, `math s1.html`, etc.) are generated as redirects to the new pages, so old bookmarks keep working.
 
@@ -80,18 +91,20 @@ Based on INSAT's identity and the official logo (`insat.jpg`):
 | Token | Value | Use |
 | --- | --- | --- |
 | `--maroon` | `#830709` | Primary — INSAT's official site maroon, links, buttons, accents |
-| `--maroon-dark` | `#670507` | Hover state |
-| `--navy` | `#2a3a49` | Logo navy — focus rings, dark surfaces |
-| `--navy-dark` | `#1e2a36` | Footer background |
-| `--gold` | `#aa926c` | Logo gold — rules and small accents |
-| `--paper` / `--tint` | `#fbfaf8` / `#f5f0ea` | Page and hero backgrounds |
-| `--ink` / `--muted` | `#1d2228` / `#59616b` | Text and secondary text |
+| `--maroon-dark` | `#660507` | Hover state |
+| `--navy` | `#263a48` | Logo navy — focus rings, workspace nav, dark surfaces |
+| `--navy-dark` | `#1d2c38` | Footer background |
+| `--gold` | `#ad9261` | Logo gold — rules, eyebrow marks and small accents |
+| `--paper` / `--tint` / `--surface` | `#fbfaf8` / `#f4f0e9` / `#ffffff` | Page, tinted section and panel backgrounds |
+| `--ink` / `--muted` | `#1b2025` / `#58616b` | Text and secondary text |
+| `--border` / `--border-strong` | `#e2ddd4` / `#c9c1b5` | Hairline dividers and stronger rules |
 
 - Typography uses the system sans stack for UI/body and Georgia/serif for page titles — no web font requests.
+- Layout is editorial and typographic: directory rows, hairline dividers, lists and a few panels instead of boxed cards; icons are kept only where they carry meaning (search, external links, arrows, file/video/folder, GitHub).
 - The official logo is only resized (`src/assets/img/insat-logo.jpg`, 256×256, aspect ratio preserved) and used in the header and footer. It is not redrawn or distorted. The full-resolution source (1994×1994, from the official INSAT website) is kept outside the built site at `design/insat-logo-original.png`.
-- Mobile-first CSS with breakpoints at 560px, 600px, 720px, 760px, 800px, 900px and 940px; no horizontal scrolling at 360px.
+- Mobile-first CSS with breakpoints at 480px, 560px, 600px, 640px, 720px, 760px, 800px, 900px and 940px; no horizontal scrolling at 320px.
 - Accessibility: skip link, landmarks, one `h1` per page, visible focus styles, 44px touch targets, decorative images hidden from screen readers, new-tab links announced, `prefers-reduced-motion` support.
-- Performance: static HTML/CSS, ~800 KB total deployed site (mostly pre-resized WebP video thumbnails, lazy-loaded), explicit image dimensions/aspect ratios to avoid layout shifts. Search JS and its index load only on `search.html`.
+- Performance: static HTML/CSS, ~1.3 MB total deployed site (mostly pre-resized WebP video thumbnails, lazy-loaded), explicit image dimensions/aspect ratios to avoid layout shifts, one 25 KB stylesheet and one small script. Search JS and its index load only on `search.html`.
 
 ## Deployment (GitHub Pages + GitHub Actions)
 
@@ -108,9 +121,10 @@ It performs two jobs:
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 4. Ensure the repository is public (or your GitHub plan supports Pages for private repositories).
-5. Push to `main`/`master` or run the workflow manually from **Actions → Deploy to GitHub Pages → Run workflow**.
+5. Optional: set a repository variable `SITE_URL` under **Settings → Secrets and variables → Actions → Variables** if you deploy to a different URL (it overrides `site.json`'s `url`).
+6. Push to `main`/`master` or run the workflow manually from **Actions → Deploy to GitHub Pages → Run workflow**.
 
-No base-path configuration is needed for links, styles and images: they use relative paths, so the site works both at `https://<user>.github.io/<repo>/` and at a custom domain. The generated `.nojekyll` file disables Jekyll processing.
+Regular pages use relative links, styles and images, so the site works both at `https://<user>.github.io/<repo>/` and at a custom domain without extra base-path configuration; the generated 404 page and absolute SEO URLs derive their base path from `site.json`/`SITE_URL`. The generated `.nojekyll` file disables Jekyll processing.
 
 ## SEO
 
@@ -129,7 +143,7 @@ The build generates and validates:
 ### Manual setup (one-time)
 
 1. In GitHub **Settings → Pages → Build and deployment**, keep **Source: GitHub Actions**. GitHub Pages serves `dist/404.html` automatically for missing routes.
-2. After the first deployment, verify the site in [Google Search Console](https://search.google.com/search-console) using the URL-prefix property `https://rayenmnif.github.io/insat-workspace/` (HTML tag verification can be added to `src/templates.mjs` for the `<head>`, or use the DNS/HTML-file method; never commit fabricated tokens).
+2. After the first deployment, verify the site in [Google Search Console](https://search.google.com/search-console) using the URL-prefix property `https://rayenmnif.github.io/insat-workspace/` (HTML tag verification can be added to `src/templates/layout.mjs` for the `<head>`, or use the DNS/HTML-file method; never commit fabricated tokens).
 3. In Search Console, open **Sitemaps** and submit `sitemap.xml` (full URL: `https://rayenmnif.github.io/insat-workspace/sitemap.xml`), then use **URL Inspection → Request indexing** for the home page.
 4. In [Bing Webmaster Tools](https://www.bing.com/webmasters), add the same URL (or import from Google Search Console) and submit the sitemap.
 5. Note: on a GitHub Pages **project site**, Google only reads `robots.txt` from the host root (`https://rayenmnif.github.io/robots.txt`), which this repository cannot control. The generated `dist/robots.txt` is valid and included, but sitemap submission in Search Console/Bing is what makes discovery reliable. A custom domain gives the site its own root and removes this limitation.
