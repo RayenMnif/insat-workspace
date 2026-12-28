@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { homePage, fieldPage, fieldYearPage, fieldYears, fieldSectionPage } from '../src/templates/index.mjs';
+import { contentYears, yearSections, homePage, fieldPage, fieldYearPage, fieldYears, fieldSectionPage } from '../src/templates/index.mjs';
 
 const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
-const [site, fields] = await Promise.all([read('site'), read('fields')]);
+const [site, fields, drives] = await Promise.all([read('site'), read('fields'), read('drives')]);
 
 test('directory links to every requested workspace', () => {
-  const html = homePage({ site, fields });
+  const html = homePage({ site, fields, drives });
   assert.deepEqual(fields.map((field) => field.id), ['mpi', 'cba', 'gl', 'rt', 'iia', 'imi', 'ch', 'bio']);
   assert.match(html, /href="mpi\.html"/);
   for (const field of fields.slice(1)) assert.ok(html.includes(`href="fields/${field.id}.html"`));
@@ -65,4 +65,28 @@ test('GL year 2 subjects are grouped by semester', () => {
     assert.match(html, /Semester 1/);
     assert.match(html, /Semester 2/);
   }
+});
+
+test('pages without content are not indexed', () => {
+  const gl = fields.find((item) => item.id === 'gl');
+  const rt = fields.find((item) => item.id === 'rt');
+  assert.deepEqual(contentYears(gl), [2]);
+  assert.deepEqual(yearSections(gl, 2), ['drives', 'videos']);
+  assert.deepEqual(contentYears(rt), []);
+  const indexed = /content="index, follow/;
+  const hidden = /content="noindex, follow"/;
+  assert.match(fieldPage({ site, field: gl }), indexed);
+  assert.match(fieldYearPage({ site, field: gl, year: 2 }), indexed);
+  assert.match(fieldSectionPage({ site, field: gl, year: 2, section: 'drives' }), indexed);
+  assert.match(fieldPage({ site, field: rt }), hidden);
+  assert.match(fieldYearPage({ site, field: gl, year: 3 }), hidden);
+  assert.match(fieldSectionPage({ site, field: gl, year: 2, section: 'resources' }), hidden);
+});
+
+test('drives belong to each program, not the homepage', () => {
+  const html = homePage({ site, fields, drives });
+  assert.doesNotMatch(html, /href="[^"]*drives/);
+  assert.match(html, /34 drives/);
+  assert.match(html, /11 drives/);
+  assert.match(fieldPage({ site, field: fields.find((item) => item.id === 'gl') }), /11 drives/);
 });

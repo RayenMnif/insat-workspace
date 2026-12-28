@@ -8,7 +8,7 @@ export function resourcesPage({ site, categories, subjects, links }) {
   const baseUrl = site.url;
   const path = 'resources.html';
   const description =
-    'Browse INSAT MPI course resources by subject: exercises, past exams, courses and study links for mathematics, computer science, physics and languages.';
+    'Courses, exercises (TD) and past exams (examens) for each first-year MPI subject at INSAT: maths, computer science, physics, languages and law.';
   const toc = categories
     .map((cat) => `<li><a href="#${esc(cat.id)}">${esc(cat.title)}</a></li>`)
     .join('\n');
@@ -42,7 +42,7 @@ ${cards}
     .join('\n');
 
   const body = `<div class="container">
-  ${breadcrumb('', [{ label: 'Home', href: 'index.html' }, { label: 'Resources' }])}
+  ${breadcrumb('', [{ label: 'Home', href: 'index.html' }, { label: 'MPI', href: 'mpi.html' }, { label: 'Resources' }])}
   <header class="page-header">
     <p class="eyebrow">Library</p>
     <h1>INSAT MPI resources</h1>
@@ -72,7 +72,7 @@ ${externalLinkList(links.items)}
     site,
     baseUrl,
     path,
-    title: 'INSAT MPI Resources & Past Exams',
+    title: 'MPI subjects: courses, TD and past exams',
     description,
     active: 'resources',
     body,
@@ -80,6 +80,7 @@ ${externalLinkList(links.items)}
       collectionLd(site, baseUrl, path, 'INSAT MPI resources and past exams', description),
       breadcrumbLd([
         { name: 'Home', url: siteUrl(baseUrl) },
+        { name: 'MPI', url: new URL('mpi.html', baseUrl).href },
         { name: 'Resources', url: new URL(path, baseUrl).href },
       ]),
     ],
@@ -89,9 +90,8 @@ ${externalLinkList(links.items)}
 export function subjectPage({ site, subject, category, related = [] }) {
   const baseUrl = site.url;
   const path = `subjects/${subject.slug}.html`;
-  const count = subject.links.length;
-  const plural = count === 1 ? 'resource' : 'resources';
-  const description = `${subject.title} (${category.title}) resources for INSAT MPI students: ${count} curated ${plural} with courses, exercises and past exams.`;
+  const semester = subject.tags?.find((tag) => tag.startsWith('semester ') && !subject.title.toLowerCase().includes(tag));
+  const description = `${subject.title}, MPI at INSAT. ${subject.summary}`;
   const relatedList = related.length
     ? `<section class="resource-section">
     <div class="section-title-row">
@@ -103,11 +103,11 @@ ${related.map((item) => `      <li><a href="../subjects/${esc(item.slug)}.html">
   </section>`
     : '';
   const body = `<div class="container">
-  ${breadcrumb('../', [{ label: 'Home', href: 'index.html' }, { label: 'Resources', href: 'resources.html' }, { label: subject.title }])}
+  ${breadcrumb('../', [{ label: 'Home', href: 'index.html' }, { label: 'MPI', href: 'mpi.html' }, { label: 'Resources', href: 'resources.html' }, { label: subject.title }])}
   <header class="page-header">
     <p class="eyebrow"><a href="../resources.html#${esc(category.id)}">${esc(category.title)}</a></p>
-    <h1>${esc(subject.title)}</h1>
-    <p class="lead">${count} curated ${plural} for ${esc(subject.title)} in the ${esc(category.title)} category of the INSAT MPI program.</p>
+    <h1 lang="fr">${esc(subject.title)}</h1>
+    <p class="lead">${esc(subject.summary)}</p>
     ${tagList(subject.tags)}
   </header>
 </div>
@@ -123,7 +123,7 @@ ${relatedList}
     site,
     baseUrl,
     path,
-    title: subject.title,
+    title: `${subject.title} – MPI${semester ? ` ${semester}` : ''}`,
     description,
     root: '../',
     active: 'resources',
@@ -132,6 +132,7 @@ ${relatedList}
       collectionLd(site, baseUrl, path, `${subject.title} resources`, description),
       breadcrumbLd([
         { name: 'Home', url: siteUrl(baseUrl) },
+        { name: 'MPI', url: new URL('mpi.html', baseUrl).href },
         { name: 'Resources', url: new URL('resources.html', baseUrl).href },
         { name: subject.title, url: new URL(path, baseUrl).href },
       ]),
@@ -142,14 +143,14 @@ ${relatedList}
 export function videosPage({ site, videos }) {
   const baseUrl = site.url;
   const path = 'videos.html';
-  const description = `A curated library of ${videos.length} YouTube videos and playlists for revising INSAT MPI subjects: algebra, analysis, algorithms, electronics, mechanics, electromagnetism and more.`;
+  const description = `${videos.length} YouTube videos and playlists for first-year MPI subjects at INSAT, including algebra, analysis, algorithms, electronics, mechanics and electromagnetism.`;
   const cards = videos
     .map((video, index) => {
       const loading = index < 3 ? 'eager' : 'lazy';
       return `<li>
   <a class="video-card" href="${esc(video.url)}" target="_blank" rel="noopener noreferrer">
     <span class="video-media">
-      <img src="${esc(video.thumb)}" alt="${esc(video.title)} video thumbnail" width="480" height="270" loading="${loading}" decoding="async" draggable="false">
+      <img src="${esc(video.thumb)}" alt="" width="480" height="270" loading="${loading}" decoding="async" draggable="false">
       <span class="play-badge">${icon('play-fill')}</span>
     </span>
     <div class="video-body">
@@ -163,7 +164,7 @@ export function videosPage({ site, videos }) {
     .join('\n');
 
   const body = `<div class="container">
-  ${breadcrumb('', [{ label: 'Home', href: 'index.html' }, { label: 'Videos' }])}
+  ${breadcrumb('', [{ label: 'Home', href: 'index.html' }, { label: 'MPI', href: 'mpi.html' }, { label: 'Videos' }])}
   <header class="page-header">
     <p class="eyebrow">Videos</p>
     <h1>INSAT MPI YouTube library</h1>
@@ -180,7 +181,7 @@ ${cards}
     site,
     baseUrl,
     path,
-    title: 'INSAT MPI Video Library',
+    title: 'MPI videos and playlists by subject',
     description,
     active: 'videos',
     body,
@@ -188,6 +189,7 @@ ${cards}
       collectionLd(site, baseUrl, path, 'INSAT MPI YouTube video library', description),
       breadcrumbLd([
         { name: 'Home', url: siteUrl(baseUrl) },
+        { name: 'MPI', url: new URL('mpi.html', baseUrl).href },
         { name: 'Videos', url: new URL(path, baseUrl).href },
       ]),
     ],
@@ -282,7 +284,7 @@ ${driveLinkList(group.items)}
     .join('\n');
 
   const body = `<div class="container">
-  ${breadcrumb('', [{ label: 'Home', href: 'index.html' }, { label: 'Drives' }])}
+  ${breadcrumb('', [{ label: 'Home', href: 'index.html' }, { label: 'MPI', href: 'mpi.html' }, { label: 'Drives' }])}
   <header class="page-header">
     <p class="eyebrow">Cohorts &amp; archive</p>
     <h1>INSAT MPI shared drives</h1>
@@ -314,7 +316,7 @@ ${archiveGroups}
     site,
     baseUrl,
     path,
-    title: 'INSAT MPI Shared Drives',
+    title: 'MPI shared drives, 2018 to 2026',
     description,
     active: 'drives',
     body,
@@ -323,6 +325,7 @@ ${archiveGroups}
       collectionLd(site, baseUrl, path, 'INSAT MPI shared drives', description),
       breadcrumbLd([
         { name: 'Home', url: siteUrl(baseUrl) },
+        { name: 'MPI', url: new URL('mpi.html', baseUrl).href },
         { name: 'Drives', url: new URL(path, baseUrl).href },
       ]),
     ],

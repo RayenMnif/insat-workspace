@@ -10,9 +10,9 @@ const NAV = [
 
 const MPI_NAV = [
   { key: 'mpi', label: 'MPI workspace', href: 'mpi.html' },
+  { key: 'drives', label: 'Drives', href: 'drives.html' },
   { key: 'resources', label: 'Resources', href: 'resources.html' },
   { key: 'videos', label: 'Videos', href: 'videos.html' },
-  { key: 'drives', label: 'Drives', href: 'drives.html' },
 ];
 
 export function layout({
@@ -34,7 +34,7 @@ export function layout({
     return `<li><a href="${root}${item.href}"${current}>${item.label}</a></li>`;
   }).join('');
 
-  const pageTitle = title ? `${title} · ${site.name}` : `${site.name} — Student resource hub`;
+  const pageTitle = `${title} · ${site.name}`;
   const canonical = path === 'index.html' ? new URL('', baseUrl).href : new URL(path, baseUrl).href;
   const ogImage = new URL('assets/img/og-image.png', baseUrl).href;
   const robots = noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large';
@@ -85,7 +85,7 @@ export function layout({
 <meta property="og:image" content="${esc(ogImage)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(site.name)} — INSAT student resource hub">
+<meta property="og:image:alt" content="INSAT logo and the words INSAT Workspace: courses, past exams, videos and shared drives">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(pageTitle)}">
 <meta name="twitter:description" content="${esc(description)}">
@@ -125,16 +125,16 @@ ${mpiNav}
 ${body}
 </main>
 <footer class="site-footer">
-  <div class="container footer-brand">
+  <div class="container"><div class="footer-brand">
     <img src="${root}assets/img/insat-logo.jpg" alt="" width="48" height="48" loading="lazy" draggable="false">
     <div>
       <strong>${esc(site.name)}</strong>
       <p>${esc(site.description)}</p>
     </div>
   </div>
-  <div class="container footer-bottom">
+  <div class="footer-bottom">
     <p>${esc(site.footerNote)}</p>
-  </div>
+  </div></div>
 </footer>
 <script type="module" src="${root}assets/js/site.js"></script>
 ${scripts}
@@ -153,13 +153,11 @@ export function websiteLd(site, baseUrl) {
     url: siteUrl(baseUrl),
     description: site.description,
     inLanguage: 'en',
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${new URL('search.html', baseUrl).href}?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
+    about: {
+      '@type': 'CollegeOrUniversity',
+      name: 'Institut National des Sciences Appliquées et de Technologie',
+      alternateName: ['INSAT', 'المعهد الوطني للعلوم التطبيقية والتكنولوجيا'],
+      address: { '@type': 'PostalAddress', addressLocality: 'Tunis', addressCountry: 'TN' },
     },
   };
 }

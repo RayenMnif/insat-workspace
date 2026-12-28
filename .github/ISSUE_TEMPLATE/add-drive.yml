@@ -1,5 +1,5 @@
 name: Suggest a shared drive
-description: Share a Google Drive, MEGA or other folder with INSAT MPI students.
+description: Share a Google Drive, MEGA or other folder with INSAT students.
 title: "[Drive] "
 body:
   - type: markdown
@@ -8,8 +8,8 @@ body:
   - type: input
     id: year
     attributes:
-      label: MPI cohort or year
-      placeholder: e.g. MPI 2025–2026
+      label: Program and year
+      placeholder: e.g. MPI 2025–2026 or RT year 3
     validations:
       required: true
   - type: input

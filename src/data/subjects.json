@@ -21,6 +21,7 @@
     {
       "slug": "math-s1",
       "title": "Math Semester 1",
+      "summary": "Algebra and analysis exercises for semester 1: groups, rings, polynomials and functions, mostly from DDMaths, Exo7 and BibMath.",
       "category": "mathematiques",
       "tags": [
         "mathematics",
@@ -152,6 +153,7 @@
     {
       "slug": "algebre2",
       "title": "Algèbre 2",
+      "summary": "Vector spaces (espaces vectoriels) and matrices: course notes, worksheets and exercises from DDMaths and Exo7, plus student folders.",
       "category": "mathematiques",
       "tags": [
         "mathematics",
@@ -304,6 +306,7 @@
     {
       "slug": "analyse2",
       "title": "Analyse 2",
+      "summary": "Primitives, integrals, improper integrals (intégrales impropres) and differential equations: courses, methods and exercise sheets.",
       "category": "mathematiques",
       "tags": [
         "mathematics",
@@ -428,6 +431,7 @@
     {
       "slug": "algo1",
       "title": "Algo 1",
+      "summary": "Algorithm exercises in C on arrays, strings and records, with an INSAT MPI algorithms exam hosted on GitHub.",
       "category": "informatique",
       "tags": [
         "computer science",
@@ -476,6 +480,7 @@
     {
       "slug": "algo2",
       "title": "Algo 2",
+      "summary": "Linked lists, stacks, recursion and dynamic programming: LeetCode problems, Bacweb papers and folders shared by students.",
       "category": "informatique",
       "tags": [
         "computer science",
@@ -608,6 +613,7 @@
     {
       "slug": "prog1",
       "title": "Prog 1",
+      "summary": "C programming exercises from W3Resource on arrays, structures and pointers, plus a shared Google Drive folder.",
       "category": "informatique",
       "tags": [
         "computer science",
@@ -648,6 +654,7 @@
     {
       "slug": "sl",
       "title": "Systèmes logiques",
+      "summary": "Number systems, Boolean algebra and combinational logic: corrected TDs, courses, video playlists and shared folders.",
       "category": "informatique",
       "tags": [
         "computer science",
@@ -720,6 +727,7 @@
     {
       "slug": "electrostat",
       "title": "Électrostatique",
+      "summary": "Electrostatics courses and exercises (cours et exercices d'électrostatique), including PDFs with theory and problems.",
       "category": "physique",
       "tags": [
         "physics",
@@ -748,6 +756,7 @@
     {
       "slug": "circuit",
       "title": "Circuits électriques",
+      "summary": "Electrokinetics exercises, many with solutions: complex impedance, high-pass and low-pass filters, and variable-regime circuits.",
       "category": "physique",
       "tags": [
         "physics",
@@ -824,6 +833,7 @@
     {
       "slug": "meca",
       "title": "Mécanique",
+      "summary": "Point and solid mechanics (mécanique du point et du solide): exercises, notes in PDF, a video playlist and shared folders.",
       "category": "physique",
       "tags": [
         "physics",
@@ -892,6 +902,7 @@
     {
       "slug": "optique",
       "title": "Optique",
+      "summary": "Geometrical optics (optique géométrique): a course and exercises on spherical mirrors, dioptres and thin lenses.",
       "category": "physique",
       "tags": [
         "physics",
@@ -936,6 +947,7 @@
     {
       "slug": "electromag",
       "title": "Électromagnétisme",
+      "summary": "Two MEGA folders of electromagnetism documents for the second semester.",
       "category": "physique",
       "tags": [
         "physics",
@@ -956,6 +968,7 @@
     {
       "slug": "electronique",
       "title": "Électronique",
+      "summary": "A document on the PN junction diode (diode à jonction PN) and a Google Drive folder for the second semester.",
       "category": "physique",
       "tags": [
         "physics",
@@ -976,6 +989,7 @@
     {
       "slug": "thermo",
       "title": "Thermodynamique",
+      "summary": "Thermodynamics exercises with solutions (exercices corrigés), a TD sheet and two shared folders.",
       "category": "physique",
       "tags": [
         "physics",
@@ -1012,6 +1026,7 @@
     {
       "slug": "fr1",
       "title": "Français 1",
+      "summary": "French grammar practice on personal pronouns (pronoms personnels), with exercises and a podcast.",
       "category": "langues",
       "tags": [
         "languages",
@@ -1036,6 +1051,7 @@
     {
       "slug": "eng1",
       "title": "Anglais 1",
+      "summary": "An online dictionary and a thesaurus for vocabulary work in the semester 1 English course.",
       "category": "langues",
       "tags": [
         "languages",
@@ -1056,6 +1072,7 @@
     {
       "slug": "droit",
       "title": "Droit",
+      "summary": "A link to Jurisite Tunisie, a reference site for Tunisian law, for the semester 2 law course.",
       "category": "langues",
       "tags": [
         "humanities",
@@ -1072,6 +1089,7 @@
     {
       "slug": "eco",
       "title": "Économie",
+      "summary": "Interactive practice on supply and demand curves, two Google Drive folders and a video for the economics course.",
       "category": "langues",
       "tags": [
         "humanities",

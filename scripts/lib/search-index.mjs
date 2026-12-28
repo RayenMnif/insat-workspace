@@ -1,4 +1,4 @@
-import { fieldYears, fieldYearPath } from '../../src/templates/index.mjs';
+import { contentYears, fieldYearPath } from '../../src/templates/index.mjs';
 export function buildSearchIndex({ categories, subjects, links, videos, drives, fields = [] }) {
   const categoryTitle = new Map(categories.map((category) => [category.id, category.title]));
   const entries = [];
@@ -7,13 +7,13 @@ export function buildSearchIndex({ categories, subjects, links, videos, drives, 
     entries.push({
       type: 'Workspace',
       title: `${field.name} Workspace`,
-      meta: field.group === 'preparatory' ? 'First year' : 'Engineering cycle',
+      meta: field.nameFr,
       url,
       external: false,
     });
     if (field.id !== 'mpi') {
-      for (const year of fieldYears(field)) {
-        entries.push({ type: 'Workspace', title: `${field.name} Year ${year} Workspace`, meta: `${field.name} · Year ${year}`, url: fieldYearPath(field, year), external: false });
+      for (const year of contentYears(field)) {
+        entries.push({ type: 'Workspace', title: `${field.name} Year ${year} Workspace`, meta: field.nameFr, url: fieldYearPath(field, year), external: false });
       }
       for (const [year, library] of Object.entries(field.libraries || {})) {
         for (const item of library.videos || []) entries.push({ type: 'Video', title: item.title, meta: `${field.name} · Year ${year}${item.semester ? ` · Semester ${item.semester}` : ''}`, url: item.url, external: true });

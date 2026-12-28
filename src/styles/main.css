@@ -294,7 +294,7 @@ ol {
   flex: none;
   width: 46px;
   height: 46px;
-  border-radius: 2px;
+  border-radius: 50%;
 }
 
 .brand-text {
@@ -780,7 +780,6 @@ ol {
 }
 
 .portal-hero-inner {
-  max-width: 48rem;
   padding-block: clamp(2.5rem, 6vw, 4.5rem);
 }
 
@@ -893,6 +892,11 @@ ol {
   margin: 0.3rem 0 0.8rem;
   color: var(--muted);
   font-size: 0.925rem;
+}
+
+.field-name-fr {
+  display: block;
+  color: var(--ink);
 }
 
 .field-action {
@@ -1079,6 +1083,10 @@ ol {
   .category-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .category-grid .category-link:nth-last-child(2):nth-child(odd) {
+    border-bottom: 1px solid var(--border);
+  }
 }
 
 .stats {
@@ -1249,7 +1257,7 @@ ol {
 .subject-grid {
   display: grid;
   grid-template-columns: 1fr;
-  column-gap: 2rem;
+  gap: 1rem;
   list-style: none;
 }
 
@@ -1953,7 +1961,7 @@ ol {
   flex: none;
   width: 48px;
   height: 48px;
-  border-radius: 2px;
+  border-radius: 50%;
   background: #fff;
 }
 

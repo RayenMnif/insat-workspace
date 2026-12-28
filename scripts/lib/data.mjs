@@ -91,6 +91,9 @@ export function validate(site, data) {
     if (slugs.has(subject.slug)) throw new Error(`Duplicate subject slug: ${subject.slug}`);
     slugs.add(subject.slug);
     if (!subject.title) throw new Error(`Subject ${subject.slug} has no title`);
+    if (typeof subject.summary !== 'string' || !subject.summary.trim()) {
+      throw new Error(`Subject ${subject.slug} has no summary`);
+    }
     if (!categoryIds.has(subject.category)) {
       throw new Error(`Subject ${subject.slug} has unknown category ${subject.category}`);
     }
@@ -149,9 +152,9 @@ export function validateFields(fields) {
       !SLUG.test(field.id) ||
       fieldIds.has(field.id) ||
       !field.name ||
+      !field.nameFr ||
       !field.description ||
-      !['preparatory', 'engineering'].includes(field.group) ||
-      typeof field.available !== 'boolean'
+      !['preparatory', 'engineering'].includes(field.group)
     ) {
       throw new Error(`Invalid field in fields.json: ${JSON.stringify(field)}`);
     }

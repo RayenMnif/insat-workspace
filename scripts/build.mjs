@@ -5,9 +5,11 @@ import {
   drivesPage,
   fieldPage,
   fieldYearPage,
+  contentYears,
   fieldYears,
-  fieldYearPath,
   fieldSections,
+  fieldYearPath,
+  yearSections,
   fieldSectionPath,
   fieldSectionPage,
   homePage,
@@ -86,17 +88,10 @@ async function build() {
     drives.groups.reduce((sum, group) => sum + group.items.length, 0) +
     drives.archive.groups.reduce((sum, group) => sum + group.items.length, 0);
 
-  await writePage('index.html', homePage({ site, fields }));
-  await writePage(
-    'mpi.html',
-    mpiPage({
-      site,
-      categories,
-      subjects,
-      videos,
-      stats: { subjects: subjects.length, links: subjectLinks + links.items.length, drives: driveCount },
-    })
-  );
+  const stats = { subjects: subjects.length, links: subjectLinks + links.items.length, drives: driveCount };
+
+  await writePage('index.html', homePage({ site, fields, drives }));
+  await writePage('mpi.html', mpiPage({ site, categories, subjects, videos, stats }));
   for (const field of fields.filter((f) => f.id !== 'mpi')) {
     await writePage(`fields/${field.id}.html`, fieldPage({ site, field }));
     for (const year of fieldYears(field)) {
@@ -135,22 +130,27 @@ async function build() {
   }
   await writePage('math s1.html', redirectPage('subjects/math-s1.html', baseUrl));
 
-  const baseRoot = new URL(baseUrl);
-  const sitemapLocs = [
-    new URL('', baseUrl).href,
-    new URL('mpi.html', baseUrl).href,
-    ...fields.filter((field) => field.id !== 'mpi').map((field) => new URL(`fields/${field.id}.html`, baseUrl).href),
-    ...fields.filter((field) => field.id !== 'mpi').flatMap((field) => fieldYears(field).map((year) => new URL(fieldYearPath(field, year), baseUrl).href)),
-    ...fields.filter((field) => field.id !== 'mpi').flatMap((field) =>
-      fieldYears(field).flatMap((year) => fieldSections.map((section) => new URL(fieldSectionPath(field, year, section), baseUrl).href))
-    ),
-    new URL('resources.html', baseUrl).href,
-    new URL('videos.html', baseUrl).href,
-    new URL('drives.html', baseUrl).href,
-    new URL('timer.html', baseUrl).href,
-    new URL('average.html', baseUrl).href,
-    ...subjects.map((subject) => new URL(`subjects/${subject.slug}.html`, baseUrl).href),
+  // Pages with nothing shared yet are noindex and stay out of the sitemap.
+  const indexablePaths = [
+    'index.html',
+    'mpi.html',
+    ...fields
+      .filter((field) => field.id !== 'mpi' && contentYears(field).length)
+      .flatMap((field) => [
+        `fields/${field.id}.html`,
+        ...contentYears(field).flatMap((year) => [
+          fieldYearPath(field, year),
+          ...yearSections(field, year).map((section) => fieldSectionPath(field, year, section)),
+        ]),
+      ]),
+    'resources.html',
+    'videos.html',
+    'drives.html',
+    'timer.html',
+    'average.html',
+    ...subjects.map((subject) => `subjects/${subject.slug}.html`),
   ];
+  const sitemapLocs = indexablePaths.map((p) => new URL(p === 'index.html' ? '' : p, baseUrl).href);
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemapLocs.map((loc) => `  <url>\n    <loc>${escapeXml(loc)}</loc>\n  </url>`).join('\n')}
@@ -159,14 +159,13 @@ ${sitemapLocs.map((loc) => `  <url>\n    <loc>${escapeXml(loc)}</loc>\n  </url>`
   await writePage('sitemap.xml', sitemap);
   const robots = `User-agent: *
 Allow: /
-Disallow: ${baseRoot.pathname}search.html
 
 Sitemap: ${new URL('sitemap.xml', baseUrl).href}
 `;
   await writePage('robots.txt', robots);
 
   await verifyInternalLinks(DIST, baseUrl);
-  await verifySeo(DIST, baseUrl, site, subjects, fields);
+  await verifySeo(DIST, baseUrl, sitemapLocs);
 
   const html = await listHtmlFiles(DIST);
   console.log(

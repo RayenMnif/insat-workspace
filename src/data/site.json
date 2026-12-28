@@ -2,14 +2,21 @@
   "name": "INSAT Workspace",
   "url": "https://rayenmnif.github.io/insat-workspace/",
   "tagline": "INSAT · Student resource hub",
-  "description": "An independent, student-built hub for INSAT programs, bringing together subject resources, past exams, videos and shared drives.",
+  "description": "Google Drive and MEGA folders shared by INSAT students, with courses, exercises, past exams and videos sorted by program and subject.",
   "thanks": "Thanks to the INSAT students who contribute to this project.",
   "footerNote": "Built by students, for students. Not an official INSAT website.",
   "home": {
     "eyebrow": "INSAT · Institut National des Sciences Appliquées et de Technologie",
     "title": "Your MPI journey, all in one place.",
-    "lead": "Everything you need to succeed in INSAT's MPI program: course resources, past exams, a library of YouTube videos and drives shared by students over the years. Independent and built by MPI students.",
+    "lead": "Drives shared by MPI students since 2018, with exercises, past exams and YouTube videos sorted by subject. Independent and built by MPI students.",
     "features": [
+      {
+        "title": "Shared drives",
+        "text": "Google Drive and MEGA folders shared by MPI cohorts, bringing together years of study documents in one archive.",
+        "href": "drives.html",
+        "cta": "Open drives",
+        "icon": "folder"
+      },
       {
         "title": "Files, exams & resources",
         "text": "Exercises, exams and helpful links for 18 MPI subjects, from mathematics and computer science to physics, languages and law.",
@@ -23,13 +30,6 @@
         "href": "videos.html",
         "cta": "Watch videos",
         "icon": "video"
-      },
-      {
-        "title": "Shared drives",
-        "text": "Google Drive and MEGA folders shared by MPI cohorts, bringing together years of study documents in one archive.",
-        "href": "drives.html",
-        "cta": "Open drives",
-        "icon": "folder"
       }
     ]
   },

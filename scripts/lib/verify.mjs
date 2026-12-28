@@ -1,9 +1,5 @@
-import { fieldYears, fieldYearPath, fieldSections, fieldSectionPath } from '../../src/templates/index.mjs';
 import { access, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
-
-const escapeXml = (value) =>
-  String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[ch]);
 
 export async function listHtmlFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -87,7 +83,7 @@ export async function verifyInternalLinks(dist, baseUrl) {
   }
 }
 
-export async function verifySeo(dist, baseUrl, site, subjects, fields) {
+export async function verifySeo(dist, baseUrl, expectedLocs) {
   const errors = [];
   const sitemapPath = path.join(dist, 'sitemap.xml');
   const robotsPath = path.join(dist, 'robots.txt');
@@ -101,22 +97,6 @@ export async function verifySeo(dist, baseUrl, site, subjects, fields) {
   }
 
   const sitemapLocs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  const expectedPaths = [
-    'index.html',
-    'mpi.html',
-    ...fields.filter((f) => f.id !== 'mpi').map((f) => `fields/${f.id}.html`),
-    ...fields.filter((f) => f.id !== 'mpi').flatMap((f) => fieldYears(f).map((year) => fieldYearPath(f, year))),
-    ...fields.filter((f) => f.id !== 'mpi').flatMap((f) =>
-      fieldYears(f).flatMap((year) => fieldSections.map((section) => fieldSectionPath(f, year, section)))
-    ),
-    'resources.html',
-    'videos.html',
-    'drives.html',
-    'timer.html',
-    'average.html',
-    ...subjects.map((s) => `subjects/${s.slug}.html`),
-  ];
-  const expectedLocs = expectedPaths.map((p) => (p === 'index.html' ? new URL('', baseUrl).href : new URL(p, baseUrl).href));
   const locSet = new Set(sitemapLocs);
   for (const loc of expectedLocs) {
     if (!locSet.has(loc)) errors.push(`sitemap.xml is missing ${loc}`);
@@ -127,8 +107,8 @@ export async function verifySeo(dist, baseUrl, site, subjects, fields) {
   if (!sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>')) errors.push('sitemap.xml is missing its XML declaration');
   const sitemapUrl = new URL('sitemap.xml', baseUrl).href;
   if (!robots.includes(`Sitemap: ${sitemapUrl}`)) errors.push('robots.txt does not reference the sitemap');
-  const searchPath = `${new URL(baseUrl).pathname}search.html`;
-  if (!robots.includes(`Disallow: ${searchPath}`)) errors.push('robots.txt does not disallow search.html');
+  // A crawler blocked by robots.txt never sees a page's noindex, so nothing may be disallowed.
+  if (robots.includes('Disallow')) errors.push('robots.txt must not disallow pages; use noindex instead');
   if (!robots.includes('Allow: /')) errors.push('robots.txt is missing Allow: /');
 
   const htmlFiles = await listHtmlFiles(dist);
@@ -189,8 +169,8 @@ export async function verifySeo(dist, baseUrl, site, subjects, fields) {
       }
     }
   }
-  if (indexable !== expectedPaths.length) {
-    errors.push(`Expected ${expectedPaths.length} indexable pages, found ${indexable}`);
+  if (indexable !== expectedLocs.length) {
+    errors.push(`Expected ${expectedLocs.length} indexable pages, found ${indexable}`);
   }
   if (!/noindex/.test(await readFile(path.join(dist, '404.html'), 'utf8'))) errors.push('404.html must be noindex');
   if (!/noindex/.test(await readFile(path.join(dist, 'search.html'), 'utf8'))) errors.push('search.html must be noindex');
