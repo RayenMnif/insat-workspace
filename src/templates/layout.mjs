@@ -102,7 +102,7 @@ ${ICON_SPRITE}
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="${root}index.html">
-      <img src="${root}assets/img/insat-logo.jpg" alt="" width="46" height="46">
+      <img src="${root}assets/img/insat-logo.jpg" alt="" width="46" height="46" draggable="false">
       <span class="brand-text">
         <span class="brand-name">${esc(site.name)}</span>
         <span class="brand-tag">${esc(site.tagline)}</span>
@@ -126,7 +126,7 @@ ${body}
 </main>
 <footer class="site-footer">
   <div class="container footer-brand">
-    <img src="${root}assets/img/insat-logo.jpg" alt="" width="48" height="48" loading="lazy">
+    <img src="${root}assets/img/insat-logo.jpg" alt="" width="48" height="48" loading="lazy" draggable="false">
     <div>
       <strong>${esc(site.name)}</strong>
       <p>${esc(site.description)}</p>

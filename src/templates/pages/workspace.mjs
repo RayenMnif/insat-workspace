@@ -10,8 +10,8 @@ export const fieldYearPath = (field, year) => `fields/${field.id}/year-${year}.h
 export function fieldPage({ site, field }) {
   const cards = fieldYears(field).map((year) => {
     const count = (field.subjects || []).filter((subject) => subject.year === year).length;
-    return `<li><a class="field-card" href="${esc(field.id)}/year-${year}.html">
-      <span class="field-icon">${icon('book')}</span>
+    return `<li><a class="field-link" href="${esc(field.id)}/year-${year}.html">
+      <span class="feature-icon">${icon('book')}</span>
       <h3>Year ${year}</h3>
       <p>${count ? pluralize(count, 'subject') : 'Subject list coming soon'}</p>
       <span class="field-action">Open Year ${year} workspace ${icon('arrow-right')}</span>

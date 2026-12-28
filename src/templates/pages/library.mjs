@@ -149,7 +149,7 @@ export function videosPage({ site, videos }) {
       return `<li>
   <a class="video-card" href="${esc(video.url)}" target="_blank" rel="noopener noreferrer">
     <span class="video-media">
-      <img src="${esc(video.thumb)}" alt="${esc(video.title)} video thumbnail" width="480" height="270" loading="${loading}" decoding="async">
+      <img src="${esc(video.thumb)}" alt="${esc(video.title)} video thumbnail" width="480" height="270" loading="${loading}" decoding="async" draggable="false">
       <span class="play-badge">${icon('play-fill')}</span>
     </span>
     <div class="video-body">
