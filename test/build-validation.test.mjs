@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { buildSearchIndex, isValidBaseUrl, validate } from '../scripts/build.mjs';
-import { drivesPage, notFoundPage, redirectPage, resourcesPage, subjectPage } from '../src/templates.mjs';
+import { buildSearchIndex } from '../scripts/lib/search-index.mjs';
+import { validate } from '../scripts/lib/data.mjs';
+import { isValidBaseUrl } from '../scripts/lib/url.mjs';
+import { drivesPage, notFoundPage, redirectPage, resourcesPage, subjectPage } from '../src/templates/index.mjs';
 
 const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}`, import.meta.url), 'utf8'));
 const [site, subjectsData, links, videos, drives] = await Promise.all([

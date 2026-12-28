@@ -1,0 +1,38 @@
+import { icon } from './icons.mjs';
+
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+export const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ESC[ch]);
+
+export const EXT = icon('external');
+export const NEW_TAB = '<span class="visually-hidden"> (opens in new tab)</span>';
+
+export const pluralize = (count, singular, plural = `${singular}s`) => `${count} ${count === 1 ? singular : plural}`;
+
+export function newIssueUrl(repoUrl, template, title) {
+  const url = new URL(`${repoUrl.replace(/\/$/, '')}/issues/new`);
+  if (template) url.searchParams.set('template', template);
+  if (title) url.searchParams.set('title', title);
+  return url.href;
+}
+
+export function externalLinkList(items) {
+  const rows = items
+    .map(
+      (item) =>
+        `<li><a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(item.title)}</span>${EXT}${NEW_TAB}</a></li>`
+    )
+    .join('\n');
+  return `<ul class="link-list">\n${rows}\n</ul>`;
+}
+
+export function breadcrumb(root, items) {
+  const rows = items
+    .map((item) =>
+      item.href
+        ? `<li><a href="${esc(root + item.href)}">${esc(item.label)}</a></li>`
+        : `<li aria-current="page">${esc(item.label)}</li>`
+    )
+    .join('');
+  return `<nav class="breadcrumb" aria-label="Breadcrumb"><ol>${rows}</ol></nav>`;
+}

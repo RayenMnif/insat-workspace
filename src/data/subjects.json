@@ -2,23 +2,19 @@
   "categories": [
     {
       "id": "mathematiques",
-      "title": "Mathématiques",
-      "icon": "sigma"
+      "title": "Mathématiques"
     },
     {
       "id": "informatique",
-      "title": "Informatique",
-      "icon": "code"
+      "title": "Informatique"
     },
     {
       "id": "physique",
-      "title": "Physique",
-      "icon": "atom"
+      "title": "Physique"
     },
     {
       "id": "langues",
-      "title": "Langues & sciences humaines",
-      "icon": "globe"
+      "title": "Langues & sciences humaines"
     }
   ],
   "subjects": [
