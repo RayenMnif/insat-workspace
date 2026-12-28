@@ -48,7 +48,7 @@ The site is plain HTML and CSS with **no framework, no external fonts and no npm
 
 ## Workspaces
 
-The root `index.html` is the shared directory. MPI is at `mpi.html` and keeps its existing resource, video, drive and subject URLs. Other field pages are generated under `fields/` using the same design system.
+The root `index.html` is the shared directory. MPI is at `mpi.html` and keeps its existing resource, video, drive and subject URLs. Other fields have a year selector under `fields/` and a separate workspace for each year, such as `fields/gl/year-2.html` and `fields/gl/year-5.html`. CBA has a first-year workspace. All pages use the same design system.
 
 Edit `src/data/fields.json` to update field names, descriptions and the `available` status shown on the homepage. For a non-MPI field, add a `subjects` array to its entry when the curriculum is known. Each subject has a `title`, a numeric `year` (1 for CBA, 2–5 for engineering fields), and an optional `links` array of objects with `title` and an absolute HTTP(S) `url`. An empty or omitted links array displays a resource placeholder. Empty years display a subject-list placeholder. New subjects and links are included in search on the next build.
 

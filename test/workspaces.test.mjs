@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { homePage, fieldPage } from '../src/templates/index.mjs';
+import { homePage, fieldPage, fieldYearPage, fieldYears } from '../src/templates/index.mjs';
 
 const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
 const [site, fields] = await Promise.all([read('site'), read('fields')]);
@@ -13,16 +13,27 @@ test('directory links to every requested workspace', () => {
   for (const field of fields.slice(1)) assert.ok(html.includes(`href="fields/${field.id}.html"`));
 });
 
-test('field pages show year placeholders and render supplied subjects', () => {
+test('field selectors link to separate year workspaces', () => {
   const field = fields.find((item) => item.id === 'gl');
-  const empty = fieldPage({ site, field });
-  assert.match(empty, /id="year-2"/);
-  assert.match(empty, /id="year-5"/);
-  assert.match(empty, /Subjects coming soon/);
-  const populated = fieldPage({ site, field: { ...field, subjects: [
+  const selector = fieldPage({ site, field });
+  assert.deepEqual(fieldYears(field), [2, 3, 4, 5]);
+  assert.deepEqual(fieldYears(fields.find((item) => item.id === 'cba')), [1]);
+  for (const year of fieldYears(field)) {
+    assert.ok(selector.includes(`href="gl/year-${year}.html"`));
+    const page = fieldYearPage({ site, field, year });
+    assert.ok(page.includes(`GL Year ${year} Workspace`));
+    assert.match(page, /Subjects coming soon/);
+  }
+});
+
+test('year workspaces only render subjects for their year', () => {
+  const field = { ...fields.find((item) => item.id === 'gl'), subjects: [
     { title: 'Example subject', year: 3, links: [{ title: 'Course', url: 'https://example.test/course' }] },
-  ] } });
-  assert.match(populated, /id="subject-0"/);
-  assert.match(populated, /Example subject/);
-  assert.match(populated, /https:\/\/example\.test\/course/);
+    { title: 'Other subject', year: 4 },
+  ] };
+  const page = fieldYearPage({ site, field, year: 3 });
+  assert.match(page, /id="subject-0"/);
+  assert.match(page, /Example subject/);
+  assert.match(page, /https:\/\/example\.test\/course/);
+  assert.doesNotMatch(page, /Other subject/);
 });

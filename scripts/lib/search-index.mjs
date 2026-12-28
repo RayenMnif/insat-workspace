@@ -1,3 +1,4 @@
+import { fieldYears, fieldYearPath } from '../../src/templates/index.mjs';
 export function buildSearchIndex({ categories, subjects, links, videos, drives, fields = [] }) {
   const categoryTitle = new Map(categories.map((category) => [category.id, category.title]));
   const entries = [];
@@ -11,12 +12,15 @@ export function buildSearchIndex({ categories, subjects, links, videos, drives, 
       external: false,
     });
     if (field.id !== 'mpi') {
+      for (const year of fieldYears(field)) {
+        entries.push({ type: 'Workspace', title: `${field.name} Year ${year} Workspace`, meta: `${field.name} · Year ${year}`, url: fieldYearPath(field, year), external: false });
+      }
       for (const [index, subject] of (field.subjects || []).entries()) {
         entries.push({
           type: 'Subject',
           title: subject.title,
           meta: `${field.name} · Year ${subject.year}`,
-          url: `${url}#subject-${index}`,
+          url: `fields/${field.id}/year-${subject.year}.html#subject-${index}`,
           external: false,
         });
         for (const link of subject.links || []) {

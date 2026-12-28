@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url';
 import {
   drivesPage,
   fieldPage,
+  fieldYearPage,
+  fieldYears,
+  fieldYearPath,
   homePage,
   mpiPage,
   notFoundPage,
@@ -91,6 +94,9 @@ async function build() {
   );
   for (const field of fields.filter((f) => f.id !== 'mpi')) {
     await writePage(`fields/${field.id}.html`, fieldPage({ site, field }));
+    for (const year of fieldYears(field)) {
+      await writePage(fieldYearPath(field, year), fieldYearPage({ site, field, year }));
+    }
   }
   await writePage('resources.html', resourcesPage({ site, categories, subjects, links }));
   await writePage('videos.html', videosPage({ site, videos }));
@@ -124,6 +130,7 @@ async function build() {
     new URL('', baseUrl).href,
     new URL('mpi.html', baseUrl).href,
     ...fields.filter((field) => field.id !== 'mpi').map((field) => new URL(`fields/${field.id}.html`, baseUrl).href),
+    ...fields.filter((field) => field.id !== 'mpi').flatMap((field) => fieldYears(field).map((year) => new URL(fieldYearPath(field, year), baseUrl).href)),
     new URL('resources.html', baseUrl).href,
     new URL('videos.html', baseUrl).href,
     new URL('drives.html', baseUrl).href,
