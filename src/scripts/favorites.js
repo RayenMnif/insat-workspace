@@ -1,4 +1,4 @@
-import { FAVORITES_KEY, parseFavorites, refreshTitles, toggleFavorite } from './favorites-core.js';
+import { FAVORITES_KEY, parseFavorites, refreshTitles, sourceName, toggleFavorite } from './favorites-core.js';
 import { makeIcon } from './search-ui.js';
 
 (function () {
@@ -67,7 +67,15 @@ import { makeIcon } from './search-ui.js';
       link.href = url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = title;
+      const text = document.createElement('span');
+      text.textContent = title;
+      const source = document.createElement('span');
+      source.className = 'link-source';
+      source.textContent = sourceName(url);
+      const hint = document.createElement('span');
+      hint.className = 'visually-hidden';
+      hint.textContent = ' (opens in new tab)';
+      link.append(text, source, hint);
       li.append(link, makeStarButton(url, title, true));
       list.append(li);
     }

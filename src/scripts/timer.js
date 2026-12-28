@@ -14,6 +14,7 @@ import {
   recentDays,
   totalStats,
 } from './timer-core.js';
+import { makeIcon } from './search-ui.js';
 
 const tabs = [...document.querySelectorAll('[data-timer-tab]')];
 const panels = [...document.querySelectorAll('[data-timer-panel]')];
@@ -47,6 +48,7 @@ const statTodayFocus = document.querySelector('[data-stat-today-focus]');
 const statTodayCountdowns = document.querySelector('[data-stat-today-countdowns]');
 const statTotalFocus = document.querySelector('[data-stat-total-focus]');
 const statsChart = document.querySelector('[data-stats-chart]');
+const statsEmpty = document.querySelector('[data-stats-empty]');
 
 const baseTitle = document.title;
 
@@ -169,6 +171,12 @@ function initTimer() {
     }
   }
 
+  // Runs on every tick, so the button is only touched when its label changes.
+  function setStart(button, running, label) {
+    if (button.textContent === label) return;
+    button.replaceChildren(makeIcon(running ? 'pause' : 'play-fill'), label);
+  }
+
   function renderStats() {
     const now = new Date();
     const today = dayStats(stats, now);
@@ -184,7 +192,7 @@ function initTimer() {
     for (const day of days) {
       const column = document.createElement('li');
       column.className = `stats-day${day.isToday ? ' is-today' : ''}`;
-      column.title = `${day.label}: ${day.sessions} focus ${day.sessions === 1 ? 'session' : 'sessions'} · ${formatDuration(day.focusSeconds)} · ${day.countdowns} ${day.countdowns === 1 ? 'countdown' : 'countdowns'}`;
+      column.title = `${day.label}: ${day.sessions} focus ${day.sessions === 1 ? 'session' : 'sessions'}, ${formatDuration(day.focusSeconds)}, ${day.countdowns} ${day.countdowns === 1 ? 'countdown' : 'countdowns'}`;
       const text = document.createElement('span');
       text.className = 'visually-hidden';
       text.textContent = column.title;
@@ -197,11 +205,14 @@ function initTimer() {
       const label = document.createElement('span');
       label.className = 'stats-day-label';
       label.setAttribute('aria-hidden', 'true');
-      label.textContent = day.label.slice(0, 1);
+      label.textContent = day.label.slice(0, 3);
       column.append(text, bar, label);
       fragment.append(column);
     }
     statsChart.replaceChildren(fragment);
+    const hasHistory = days.some((day) => day.focusSeconds > 0);
+    statsChart.hidden = !hasHistory;
+    statsEmpty.hidden = hasHistory;
   }
 
   function playChime(endedAt) {
@@ -273,13 +284,13 @@ function initTimer() {
     const ratio = Math.max(0, Math.min(1, 1 - ms / (total * 1000)));
     pomoProgress.style.transform = `scaleX(${ratio})`;
     pomoLabel.textContent = POMODORO_MODES[pomoMode].label;
-    pomoStart.textContent = pomoRunning
+    setStart(pomoStart, pomoRunning, pomoRunning
       ? 'Pause'
       : seconds < total
         ? 'Resume'
         : pomoMode === 'work'
           ? 'Start focus'
-          : 'Start break';
+          : 'Start break');
     for (const button of pomoModeButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.pomodoroMode === pomoMode));
     }
@@ -320,7 +331,7 @@ function initTimer() {
       pomoMode = nextPomodoroMode(finishedMode, dayStats(stats, date).sessions + 1);
       pomoMessage.textContent = `Focus session complete! Time for a ${POMODORO_MODES[pomoMode].label.toLowerCase()}.`;
     } else {
-      pomoMessage.textContent = finishedMode === 'long' ? 'Long break over — ready for another focus session?' : 'Break over — ready for another focus session?';
+      pomoMessage.textContent = finishedMode === 'long' ? 'Long break over. Ready for another focus session?' : 'Break over. Ready for another focus session?';
       pomoMode = nextPomodoroMode(finishedMode);
     }
     pomoRemaining = POMODORO_MODES[pomoMode].seconds;
@@ -391,11 +402,11 @@ function initTimer() {
       : countdownTotal > 0 && seconds === 0
         ? 'Countdown complete'
         : 'Countdown timer';
-    countdownStart.textContent = countdownRunning
+    setStart(countdownStart, countdownRunning, countdownRunning
       ? 'Pause'
       : countdownRemaining > 0 && countdownRemaining < countdownTotal
         ? 'Resume'
-        : 'Start countdown';
+        : 'Start countdown');
     for (const input of countdownInputs) input.disabled = countdownRunning;
     updateTitle();
   }
@@ -487,7 +498,7 @@ function initTimer() {
     const ms = freeElapsedMs + (freeRunning ? Date.now() - freeStartAt : 0);
     freeTime.textContent = formatTime(Math.floor(ms / 1000));
     freeLabel.textContent = freeRunning ? 'Counting up' : ms > 0 ? 'Paused' : 'Free timer';
-    freeStart.textContent = freeRunning ? 'Pause' : ms > 0 ? 'Resume' : 'Start timer';
+    setStart(freeStart, freeRunning, freeRunning ? 'Pause' : ms > 0 ? 'Resume' : 'Start timer');
     updateTitle();
   }
 

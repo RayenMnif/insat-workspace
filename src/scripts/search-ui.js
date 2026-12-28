@@ -1,7 +1,5 @@
 import { highlightSegments, indexEntry } from './search-core.js';
 
-const TYPE_ICON = { Workspace: 'folder', Subject: 'book', Resource: 'file', Video: 'video', Drive: 'folder' };
-
 export function loadIndex(root = '') {
   return fetch(`${root}assets/search-index.json`)
     .then((response) => {
@@ -40,10 +38,6 @@ export function resultItem(entry, query, root = '') {
   link.className = 'search-result';
   link.href = entry.external ? entry.url : `${root}${entry.url}`;
 
-  const icon = document.createElement('span');
-  icon.className = 'result-icon';
-  icon.append(makeIcon(TYPE_ICON[entry.type] || 'file'));
-
   const content = document.createElement('span');
   content.className = 'result-content';
   const title = document.createElement('span');
@@ -61,7 +55,7 @@ export function resultItem(entry, query, root = '') {
 
   const arrow = makeIcon(entry.external ? 'external' : 'arrow-right');
   arrow.classList.add('result-arrow');
-  link.append(icon, content, arrow);
+  link.append(content, arrow);
 
   if (entry.external) {
     link.target = '_blank';

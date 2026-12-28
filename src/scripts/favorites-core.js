@@ -25,3 +25,22 @@ export function toggleFavorite(favorites, url, title) {
   else next[url] = title;
   return next;
 }
+
+const SOURCES = {
+  'drive.google.com': 'Google Drive',
+  'docs.google.com': 'Google Docs',
+  'mega.nz': 'MEGA',
+  'www.youtube.com': 'YouTube',
+  'youtu.be': 'YouTube',
+};
+
+// Where a link leads, in words. Favorites come from localStorage, so the address may be broken.
+export function sourceName(url) {
+  try {
+    const { hostname } = new URL(url);
+    if (hostname.endsWith('.notion.site')) return 'Notion';
+    return SOURCES[hostname] || hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}

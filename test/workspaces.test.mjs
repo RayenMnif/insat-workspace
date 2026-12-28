@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { contentYears, yearSections, homePage, fieldPage, fieldYearPage, fieldYears, fieldSectionPage } from '../src/templates/index.mjs';
+import { averagePage, contentYears, yearSections, homePage, fieldPage, fieldYearPage, fieldYears, fieldSectionPage } from '../src/templates/index.mjs';
 
 const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
 const [site, fields, drives] = await Promise.all([read('site'), read('fields'), read('drives')]);
@@ -21,11 +21,12 @@ test('field selectors link to separate year workspaces', () => {
   for (const year of fieldYears(field)) {
     assert.ok(selector.includes(`href="gl/year-${year}.html"`));
     const page = fieldYearPage({ site, field, year });
-    assert.ok(page.includes(`GL Year ${year} Workspace`));
+    assert.ok(page.includes(`GL${year} Workspace`));
     if ((field.subjects || []).some((subject) => subject.year === year)) {
-      assert.match(page, /Browse GL subjects/);
+      assert.ok(page.includes(`GL${year} subjects`));
     } else {
-      assert.match(page, /Subjects coming soon/);
+      assert.ok(page.includes(`Nothing shared for GL${year} yet`));
+      assert.match(page, /issues\/new\?template=add-drive\.yml/);
     }
     assert.doesNotMatch(page, /aria-label="Switch year"/);
   }
@@ -42,9 +43,8 @@ test('year workspaces only render subjects for their year', () => {
   const resources = fieldSectionPage({ site, field, year: 3, section: 'resources' });
   assert.match(resources, /https:\/\/example\.test\/course/);
   assert.match(page, /href="year-3\/resources.html#subject-0"/);
-  assert.match(page, /href="year-3\/videos.html"/);
-  assert.match(page, /href="year-3\/drives.html"/);
-  assert.match(page, /Everything for your semester/);
+  assert.match(page, /href="[^"]*year-3\/videos.html"/);
+  assert.match(page, /href="[^"]*year-3\/drives.html"/);
   assert.doesNotMatch(page, /Other subject/);
 });
 test('year libraries display their own videos and drives', () => {
@@ -53,10 +53,11 @@ test('year libraries display their own videos and drives', () => {
   } };
   assert.match(fieldSectionPage({ site, field, year: 3, section: 'videos' }), /https:\/\/example\.test\/video/);
   assert.match(fieldSectionPage({ site, field, year: 3, section: 'drives' }), /https:\/\/example\.test\/drive/);
-  assert.match(fieldSectionPage({ site, field, year: 4, section: 'videos' }), /Coming soon/);
+  assert.match(fieldSectionPage({ site, field, year: 4, section: 'videos' }), /No GL4 videos yet/);
 });
-test('GL year 2 subjects are grouped by semester', () => {
-  const field = fields.find((item) => item.id === 'gl');
+test('GL2 subjects are grouped by semester', () => {
+  const gl = fields.find((item) => item.id === 'gl');
+  const field = { ...gl, subjects: gl.subjects.map((subject) => ({ ...subject, links: [{ title: 'Course', url: 'https://example.test/course' }] })) };
   const page = fieldYearPage({ site, field, year: 2 });
   const resources = fieldSectionPage({ site, field, year: 2, section: 'resources' });
   assert.equal(field.subjects.filter((subject) => subject.year === 2 && subject.semester === 1).length, 12);
@@ -89,4 +90,10 @@ test('drives belong to each program, not the homepage', () => {
   assert.match(html, /33 drives/);
   assert.match(html, /11 drives/);
   assert.match(fieldPage({ site, field: fields.find((item) => item.id === 'gl') }), /11 drives/);
+});
+
+test('calculator shows GL2 but keeps the keys that saved marks use', () => {
+  const html = averagePage({ site, fields });
+  assert.match(html, /average-group-title">GL2 Semester 1 /);
+  assert.match(html, /data-average-key="gl\|Year 2 · Semester 1\|/);
 });

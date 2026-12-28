@@ -1,8 +1,8 @@
 # INSAT Workspace
 
-A student-built static resource hub for **INSAT** (Institut National des Sciences Appliquées et de Technologie). Shared drives are the main content, and each program has its own. The homepage links to first-year MPI and CBA and the engineering fields GL, RT, IIA, IMI, CH and BIO. MPI has shared drives, 18 subjects and videos, and GL has drives and videos for year 2. The other workspaces have placeholders organized by year.
+A student-built static resource hub for **INSAT** (Institut National des Sciences Appliquées et de Technologie). Shared drives are the main content, and each program has its own. The homepage links to first-year MPI and CBA and the engineering fields GL, RT, IIA, IMI, CH and BIO. MPI has shared drives, 18 subjects and videos, GL2 has drives, videos and a subject list, and IIA2 and IMI2 have drives. The other workspaces have placeholders organized by year.
 
-The site is plain HTML and CSS with **no framework, no external fonts and no npm dependencies**. Pages are generated from JSON data by a small Node.js build script so the header, footer and layout live in one place. The only JavaScript is small vanilla modules for search, themes, favorite drives, the study timer and the calculator. The search index (about 65 KB) loads only when someone searches. Inline SVG icons are defined once per page as a sprite.
+The site is plain HTML and CSS with **no framework, no third-party font requests and no npm dependencies**. Pages are generated from JSON data by a small Node.js build script so the header, footer and layout live in one place. The only JavaScript is small vanilla modules for search, themes, favorite drives, the study timer and the calculator. The search index (about 65 KB) loads only when someone searches. Inline SVG icons are defined once per page as a sprite.
 
 ## Project structure
 
@@ -19,7 +19,9 @@ The site is plain HTML and CSS with **no framework, no external fonts and no npm
 │       └── verify.mjs             # Internal link + SEO metadata verification
 ├── src/
 │   ├── assets/
-│   │   ├── img/insat-logo.jpg     # Optimized INSAT logo (header/footer)
+│   │   ├── fonts/                 # Montserrat Bold for headings, with its license
+│   │   ├── img/insat-logo.jpg     # Optimized INSAT logo (header)
+│   │   ├── img/insat-logo-large.webp # Larger logo for the homepage
 │   │   ├── img/favicon.png, apple-touch-icon.png, og-image.png
 │   │   └── img/videos/*.webp      # Optimized thumbnails with descriptive names
 │   ├── data/
@@ -27,7 +29,7 @@ The site is plain HTML and CSS with **no framework, no external fonts and no npm
 │   │   ├── fields.json            # Workspace directory and non-MPI subjects
 │   │   ├── subjects.json          # Categories, subjects and their links
 │   │   ├── links.json             # "Useful websites & other resources"
-│   │   ├── videos.json            # YouTube cards
+│   │   ├── videos.json            # YouTube videos and playlists
 │   │   └── drives.json            # Shared drives by year + archive
 │   ├── scripts/                   # Browser modules; each *-core.js holds the tested logic
 │   │   ├── site.js, search.js     # Header search and search.html
@@ -40,7 +42,7 @@ The site is plain HTML and CSS with **no framework, no external fonts and no npm
 │       ├── index.mjs              # Public template exports
 │       ├── layout.mjs             # Head, header, nav, footer + JSON-LD helpers
 │       ├── components.mjs         # Shared escaping/link/breadcrumb helpers
-│       ├── icons.mjs              # Inline SVG sprite (functional icons only)
+│       ├── icons.mjs              # Inline SVG sprite (controls, programs, library sections, footer)
 │       └── pages/                 # Home, workspace, library and system pages
 ├── design/insat-logo-original.png # High-resolution source logo (not deployed)
 ├── test/                          # Node built-in tests
@@ -70,9 +72,9 @@ The star next to a drive saves it in local storage. Favorites appear at the top 
 
 ## Workspaces
 
-The root `index.html` is the shared directory. MPI is at `mpi.html` and keeps its existing resource, video, drive and subject URLs. Other fields have a year selector under `fields/` and a separate workspace for each year, such as `fields/gl/year-2.html` and `fields/gl/year-5.html`. CBA has a first-year workspace. All pages use the same design system.
+The root `index.html` is the shared directory. MPI is at `mpi.html` and keeps its existing resource, video, drive and subject URLs. Other fields have a year selector under `fields/` and a separate workspace for each year, such as `fields/gl/year-2.html` and `fields/gl/year-5.html`. CBA has a first-year workspace. Pages name a program and year the way students do (GL2, IIA3), while the URLs keep `year-2`. All pages use the same design system.
 
-Edit `src/data/fields.json` to update field names (`name`, and `nameFr` for the French name students search for) and descriptions. The status on the homepage cards (number of drives, or "Coming soon") is worked out from the content. Drives are listed inside each program, not on the homepage. For a non-MPI field, add a `subjects` array to its entry when the curriculum is known. Each subject has a `title`, a numeric `year` (1 for CBA, 2–5 for engineering fields), and an optional `links` array of objects with `title` and an absolute HTTP(S) `url`. A subject without links is listed as having no files yet. Empty years display a subject-list placeholder. New subjects and links are included in search on the next build.
+Edit `src/data/fields.json` to update field names (`name`, and `nameFr` for the French name students search for) and descriptions. The status on the homepage rows (number of drives, or "No drives yet") is worked out from the content. Drives are listed inside each program, not on the homepage. For a non-MPI field, add a `subjects` array to its entry when the curriculum is known. Each subject has a `title`, a numeric `year` (1 for CBA, 2–5 for engineering fields), and an optional `links` array of objects with `title` and an absolute HTTP(S) `url`. A subject without links is listed as having no files yet. Empty years display a subject-list placeholder. New subjects and links are included in search on the next build.
 
 Each year workspace includes links to files and exams, YouTube videos, shared drives and its subjects. For non-MPI fields, subject links populate the resources page. To populate videos and drives, add an optional `libraries` object to the field in `fields.json`, keyed by year. Each year can contain `videos` and `drives` arrays of `{ "title": "...", "url": "https://..." }` links. Empty libraries show a coming-soon message; those pages are `noindex` and left out of the sitemap until something is added.
 MPI content remains in `subjects.json`, `links.json`, `videos.json` and `drives.json`.
@@ -102,11 +104,11 @@ The build fails with a clear error if a data file is malformed or missing requir
 
 All content lives in `src/data/`:
 
-- **Subjects / categories** — `subjects.json`. Each subject has `slug`, `title`, `category` (`mathematiques`, `informatique`, `physique`, `langues`), `summary` (one factual sentence about what the links contain, used as the page introduction and meta description), optional `tags` (an array of unique non-empty strings) and `links` (`{ "title", "url" }`). Tags appear on subject cards and pages and are searchable. Its page is generated at `subjects/<slug>.html`.
+- **Subjects / categories** — `subjects.json`. Each subject has `slug`, `title`, `category` (`mathematiques`, `informatique`, `physique`, `langues`), `summary` (one factual sentence about what the links contain, used as the page introduction and meta description), optional `tags` (an array of unique non-empty strings) and `links` (`{ "title", "url" }`). Tags appear on subject pages and are searchable. Its page is generated at `subjects/<slug>.html`.
 - **Videos** — `videos.json`. Thumbnails are pre-optimized WebP files in `src/assets/img/videos/` (480px wide, 16:9 crop in CSS) with descriptive filenames matching the video. Add a thumbnail and a matching item to the list. The optional `subjects` array lists subject slugs; the video then also appears on those subject pages.
 - **Drives** — `drives.json`, split into recent year groups and the archive. Visitors can suggest a drive or report an issue through the GitHub issue forms in `.github/ISSUE_TEMPLATE/` (linked from the drives page).
 - **Other links** — `links.json`.
-- **Site copy** — `site.json` (name, production `url`, home text, footer, GitHub `repoUrl` used for the home hero and issue links).
+- **Site copy** — `site.json` (name, production `url`, home text, footer, GitHub `repoUrl` used for the footer and issue links).
 
 **Legacy URLs** from the previous site (`files.html`, `yt.html`, `old drives.html`, `algo1.html`, `math s1.html`, etc.) are generated as redirects to the new pages, so old bookmarks keep working.
 
@@ -116,23 +118,23 @@ Based on INSAT's identity and the official logo (`insat.jpg`):
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--maroon` / `--maroon-dark` | `#830709` / `#660507` | Official INSAT maroon — header rule and primary buttons |
-| `--accent` / `--accent-strong` | `#830709` / `#660507` | Links, active states, icons and focus accents (switches to logo gold `#d8b981` / `#eed4a6` in dark mode) |
-| `--navy` | `#263a48` | Logo navy — focus rings, workspace nav, dark surfaces |
-| `--navy-dark` | `#1d2c38` | Footer background |
-| `--gold` | `#ad9261` | Logo gold — rules, eyebrow marks and small accents |
-| `--paper` / `--tint` / `--surface` | `#fbfaf8` / `#f4f0e9` / `#ffffff` | Page, tinted section and panel backgrounds |
-| `--ink` / `--muted` | `#1b2025` / `#58616b` | Text and secondary text |
-| `--border` / `--border-strong` | `#e2ddd4` / `#c9c1b5` | Hairline dividers and stronger rules |
+| `--maroon` / `--maroon-dark` | `#830709` / `#660507` | Official INSAT maroon — primary buttons |
+| `--accent` / `--accent-strong` | `#830709` / `#660507` | Links, active states and program codes (switches to logo gold `#d8b981` / `#eed4a6` in dark mode) |
+| `--navy` | `#263a48` | Logo navy — focus rings and the strong rule above each list |
+| `--footer-bg` | `#1d2c38` | Footer and workspace nav background |
+| `--gold` | `#ad9261` | Logo gold — current page in the workspace nav |
+| `--paper` / `--tint` / `--surface` | `#ffffff` / `#f0f3f5` / `#ffffff` | Page, tinted and panel backgrounds |
+| `--ink` / `--muted` | `#1b2025` / `#55616b` | Text and secondary text |
+| `--border` / `--border-strong` | `#d9dfe3` / `#9aa7b0` | Hairline dividers and stronger rules |
 
 Dark mode keeps the INSAT identity: deep logo-navy surfaces (`#121a21` / `#1b2731` / `#25333d`), warm paper text (`#f5f0e7`), logo gold links and active states (`#d8b981`), and the official maroon on primary buttons (`#830709`). The choice persists across pages and survives back/forward page restores.
 
-- Typography uses the system sans stack for UI/body and Georgia/serif for page titles — no web font requests.
-- Layout is editorial and typographic: directory rows, hairline dividers, lists and a few panels instead of boxed cards; icons are kept only where they carry meaning (search, external links, arrows, file/video/folder, GitHub).
+- Headings use Montserrat Bold, which matches the lettering in the INSAT logo. It is a 19 KB file served from the site itself. Body text uses the system sans stack.
+- Layout is editorial and typographic: directory rows, hairline dividers and lists instead of boxed cards. Icons are kept only on controls and links that need them, and there are no entrance animations, gradients or decorative shapes.
 - The official logo is only resized (`src/assets/img/insat-logo.jpg`, 256×256, aspect ratio preserved) and used in the header and footer. It is not redrawn or distorted. The full-resolution source (1994×1994, from the official INSAT website) is kept outside the built site at `design/insat-logo-original.png`.
 - Mobile-first CSS with breakpoints at 480px, 560px, 600px, 640px, 720px, 760px, 800px, 900px and 940px; no horizontal scrolling at 320px.
 - Accessibility: skip link, landmarks, one `h1` per page, visible focus styles, 44px touch targets, decorative images hidden from screen readers, new-tab links announced, `prefers-reduced-motion` support.
-- Performance: static HTML/CSS, about 2.3 MB for the whole deployed site, with pre-resized WebP video thumbnails that load lazily, explicit image dimensions/aspect ratios to avoid layout shifts, one 50 KB stylesheet (before compression) and small scripts. The search index loads only when the header search is opened or on `search.html`.
+- Performance: static HTML/CSS, about 2.3 MB for the whole deployed site, with pre-resized WebP video thumbnails that load lazily, explicit image dimensions/aspect ratios to avoid layout shifts, one 37 KB stylesheet (before compression) and small scripts. The search index loads only when the header search is opened or on `search.html`.
 
 ## Deployment (GitHub Pages + GitHub Actions)
 

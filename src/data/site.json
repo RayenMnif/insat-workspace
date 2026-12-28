@@ -1,35 +1,29 @@
 {
   "name": "INSAT Workspace",
   "url": "https://rayenmnif.github.io/insat-workspace/",
-  "tagline": "INSAT · Student resource hub",
+  "tagline": "Unofficial library by INSAT students",
   "description": "Google Drive and MEGA folders shared by INSAT students, with courses, exercises, past exams and videos sorted by program and subject.",
   "thanks": "Thanks to the INSAT students who contribute to this project.",
-  "footerNote": "Built by students, for students. Not an official INSAT website.",
+  "footerNote": "Made by INSAT students. Not an official INSAT website.",
   "home": {
-    "eyebrow": "INSAT · Institut National des Sciences Appliquées et de Technologie",
-    "title": "Your MPI journey, all in one place.",
-    "lead": "Drives shared by MPI students since 2018, with exercises, past exams and YouTube videos sorted by subject. Independent and built by MPI students.",
+    "intro": "Pick your program, or search every subject, exam, video and drive at once.",
+    "title": "MPI Workspace",
+    "lead": "Mathématiques, physique et informatique, first year. Drives shared by MPI students since 2018, with exercises, past exams and videos for each subject.",
     "features": [
       {
         "title": "Shared drives",
-        "text": "Google Drive and MEGA folders shared by MPI cohorts, bringing together years of study documents in one archive.",
-        "href": "drives.html",
-        "cta": "Open drives",
-        "icon": "folder"
+        "text": "Google Drive and MEGA folders from each MPI cohort.",
+        "href": "drives.html"
       },
       {
-        "title": "Files, exams & resources",
-        "text": "Exercises, exams and helpful links for 18 MPI subjects, from mathematics and computer science to physics, languages and law.",
-        "href": "resources.html",
-        "cta": "Browse resources",
-        "icon": "file"
+        "title": "Resources",
+        "text": "Exercises, past exams and course notes by subject.",
+        "href": "resources.html"
       },
       {
-        "title": "YouTube library",
-        "text": "A huge library of YouTube videos collected from all over the web so you can easily revise most of the subjects taught at INSAT.",
-        "href": "videos.html",
-        "cta": "Watch videos",
-        "icon": "video"
+        "title": "Videos",
+        "text": "Videos and playlists for maths, computer science and physics.",
+        "href": "videos.html"
       }
     ]
   },

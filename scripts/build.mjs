@@ -91,7 +91,7 @@ async function build() {
   const stats = { subjects: subjects.length, links: subjectLinks + links.items.length, drives: driveCount };
 
   await writePage('index.html', homePage({ site, fields, drives }));
-  await writePage('mpi.html', mpiPage({ site, categories, subjects, videos, stats }));
+  await writePage('mpi.html', mpiPage({ site, subjects, videos, stats }));
   for (const field of fields.filter((f) => f.id !== 'mpi')) {
     await writePage(`fields/${field.id}.html`, fieldPage({ site, field }));
     for (const year of fieldYears(field)) {
@@ -102,7 +102,7 @@ async function build() {
     }
   }
   await writePage('resources.html', resourcesPage({ site, categories, subjects, links, videos }));
-  await writePage('videos.html', videosPage({ site, videos }));
+  await writePage('videos.html', videosPage({ site, videos, categories, subjects }));
   await writePage('drives.html', drivesPage({ site, drives }));
   await writePage('search.html', searchPage({ site }));
   await writePage('timer.html', timerPage({ site }));

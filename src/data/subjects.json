@@ -77,10 +77,6 @@
           "url": "https://fr.wikipedia.org/wiki/Fonction_signe"
         },
         {
-          "title": "Google Search - Éléments Inversibles d'un Anneau",
-          "url": "https://www.google.com/search?q=ensemble+des+%C3%A9l%C3%A9ments+inversibles+d%27un+anneau+exercices+et+m%C3%A9thode"
-        },
-        {
           "title": "BibMath - Méthodes - Polynômes",
           "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/methodes/polynomes.html"
         },
@@ -161,10 +157,6 @@
         "semester 2"
       ],
       "links": [
-        {
-          "title": "Deux Espaces Vectoriels en Sommation Directe - Google Search",
-          "url": "https://www.google.com/search?q=deux+espaces+vectoriels+en+sommation+directe"
-        },
         {
           "title": "Sous-espace Supplémentaire - Wikipedia",
           "url": "https://fr.wikipedia.org/wiki/Sous-espace_suppl%C3%A9mentaire"
@@ -331,10 +323,6 @@
           "url": "http://ddmaths.free.fr/section195.html"
         },
         {
-          "title": "Calcul des Primitives - Google Search",
-          "url": "https://www.google.com/search?q=calcul+des+primitives"
-        },
-        {
           "title": "DDMaths - Changement de variable",
           "url": "http://ddmaths.free.fr/section197.html"
         },
@@ -436,10 +424,6 @@
           "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/ueYx3SLI"
         },
         {
-          "title": "Google Search - Exercices Algorithme Chaines de Caractères en C",
-          "url": "https://www.google.com/search?q=exercice+algorithme+corrig%C3%A9+chaines+de+caract%C3%A8re+en+C"
-        },
-        {
           "title": "UMC - Solutions Exercices Enregistrements",
           "url": "https://telum.umc.edu.dz/pluginfile.php/145380/mod_resource/content/2/solution%20des%20Exercices%20sur%20enregistrements.pdf"
         },
@@ -515,10 +499,6 @@
         {
           "title": "MEGA - Cours de programmation 2 (listes, piles, files, arbres)",
           "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/LTB2mYrB"
-        },
-        {
-          "title": "Recursion in C - Google Search",
-          "url": "https://www.google.com/search?q=recursion+C+exercices"
         },
         {
           "title": "Structuring Algorithms - PDF",
@@ -663,10 +643,6 @@
           "url": "https://fac.umc.edu.dz/ista/pdf/cours/Chapitre2%20Syst%C3%A8mes%20de%20num%C3%A9ration%20et%20codage%20des%20nombres%202%C3%A8me%20s%C3%A9ance%20Jeudi%2003_12_20%20PMI%20et%20TS%20S1.pdf"
         },
         {
-          "title": "Recherche Google: Du binaire au Gray",
-          "url": "https://www.google.com/search?q=du+binaire+au+gray"
-        },
-        {
           "title": "DCode: Calcul Expressions Booléennes",
           "url": "https://www.dcode.fr/calcul-expressions-booleennes"
         },
@@ -733,14 +709,6 @@
       ],
       "links": [
         {
-          "title": "Electrokinetics Exercises - High Pass and Low Pass Filters",
-          "url": "https://www.google.com/search?q=exercices+%C3%A9lectrocin%C3%A9tique+prepa+filtres+passe+haut+filtre+passe+bas"
-        },
-        {
-          "title": "Complex Impedance Calculation Exercises",
-          "url": "https://www.google.com/search?q=exercices+prepa+calcul+imp%C3%A9dance+complexe+thevenin+r%C3%A9gime+sinusoidal"
-        },
-        {
           "title": "Electrokinetics Exercises and Solutions",
           "url": "https://www.scribd.com/document/460094873/396-doc"
         },
@@ -806,10 +774,6 @@
       ],
       "links": [
         {
-          "title": "Mechanics of Solids - Reference Change Exercises",
-          "url": "https://www.google.com/search?q=exercices+prepa+m%C3%A9canique+des+solides+changement+de+r%C3%A9ferentiel"
-        },
-        {
           "title": "Polytechnic Mechanics of a Point Exercises",
           "url": "https://www.ensa.ac.ma/docs/pedagogie/MecDuPointMat_Polycop_Ex.pdf"
         },
@@ -859,16 +823,8 @@
       ],
       "links": [
         {
-          "title": "Exercices sur les dioptres sphériques",
-          "url": "https://www.google.com/search?q=exercices+prepa+optique+g%C3%A9om%C3%A9trique+dioptres+sph%C3%A9riques"
-        },
-        {
           "title": "Exercices sur les miroirs et dioptres",
           "url": "https://www.cours-et-exercices.com/2009/05/exercice-optique-miroirs-et-dioptres.html"
-        },
-        {
-          "title": "Exercices sur les miroirs sphériques",
-          "url": "https://www.google.com/search?q=exercices+prepa+optique+g%C3%A9om%C3%A9trique+mirroirs+sph%C3%A9riques"
         },
         {
           "title": "TD sur les éléments sphériques et dioptres",
@@ -960,10 +916,6 @@
         {
           "title": "TD Thermodynamique 4",
           "url": "https://ressources.unisciel.fr/sillages/physique/td_thermo/res/TDThermo4.PDF"
-        },
-        {
-          "title": "Recherche Google: Première Loi de la Thermodynamique Exercices Corrigés",
-          "url": "https://www.google.com/search?q=thermodynamique+premiere+loi+de+la+thermodynamique+exercices+corrig%C3%A9s"
         }
       ]
     },

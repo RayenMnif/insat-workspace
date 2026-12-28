@@ -1,21 +1,16 @@
-import { esc } from '../components.mjs';
-import { icon } from '../icons.mjs';
+import { esc, pageHeader } from '../components.mjs';
 import { layout } from '../layout.mjs';
 
 export function notFoundPage({ site }) {
   const baseUrl = site.url;
   const root = new URL(baseUrl).pathname;
-  const body = `<div class="container">
-  <header class="page-header">
-    <p class="eyebrow">Error 404</p>
-    <h1>Page not found</h1>
-    <p class="lead">The page you were looking for does not exist or may have moved. Try one of the library sections below.</p>
-    <div class="actions">
-      <a class="btn" href="${root}resources.html">${icon('book')} Browse resources</a>
-      <a class="btn btn-secondary" href="${root}videos.html">${icon('video')} Watch videos</a>
-      <a class="btn btn-secondary" href="${root}drives.html">${icon('folder')} Open drives</a>
-    </div>
-  </header>
+  const body = `${pageHeader({ title: 'Page not found', lead: 'This address does not exist, or the page has moved.' })}
+<div class="container page-body">
+  <div class="actions">
+    <a class="btn" href="${root}index.html">Browse workspaces</a>
+    <a class="btn btn-secondary" href="${root}resources.html">MPI resources</a>
+    <a class="btn btn-secondary" href="${root}search.html">Search</a>
+  </div>
 </div>`;
 
   return layout({
@@ -23,7 +18,7 @@ export function notFoundPage({ site }) {
     baseUrl,
     path: '404.html',
     title: 'Page not found',
-    description: 'The requested page could not be found. Browse INSAT MPI resources, videos and shared drives instead.',
+    description: 'The requested page could not be found. Browse the workspaces or search the library instead.',
     root,
     noindex: true,
     body,

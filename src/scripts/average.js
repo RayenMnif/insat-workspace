@@ -1,4 +1,4 @@
-import { GRADES_KEY, computeAverage, parseSavedGrades } from './average-core.js';
+import { GRADES_KEY, computeAverage, parseCoefficient, parseGrade, parseSavedGrades } from './average-core.js';
 
 const select = document.querySelector('[data-average-program]');
 const panels = [...document.querySelectorAll('[data-average-panel]')];
@@ -12,6 +12,11 @@ if (select && panels.length) {
 
   const fields = (row) => ({ note: row.querySelector('[data-average-note]'), coef: row.querySelector('[data-average-coef]') });
   const allRows = [...document.querySelectorAll('[data-average-row]')];
+
+  function showEmpty() {
+    valueEl.textContent = '–';
+    valueEl.parentElement.classList.add('is-empty');
+  }
 
   function load() {
     let saved;
@@ -58,7 +63,7 @@ if (select && panels.length) {
     const panel = activePanel();
     if (!panel || !valueEl || !metaEl || !messageEl) return;
     if (!panel.querySelector('[data-average-row]')) {
-      valueEl.textContent = '—';
+      showEmpty();
       metaEl.textContent = 'No subjects added for this program yet.';
       messageEl.textContent = '';
       return;
@@ -68,21 +73,29 @@ if (select && panels.length) {
       const { average } = averageOf(group);
       if (value) value.textContent = average === null ? '' : `${average.toFixed(2)}/20`;
     }
+    for (const row of panel.querySelectorAll('[data-average-row]')) {
+      const { note, coef } = fields(row);
+      const grade = parseGrade(note.value);
+      note.setAttribute('aria-invalid', String(Number.isNaN(grade)));
+      // A coefficient only counts once its subject has a mark.
+      coef.setAttribute('aria-invalid', String(grade !== null && Number.isNaN(parseCoefficient(coef.value))));
+    }
     const result = averageOf(panel);
     if (result.invalid) {
-      valueEl.textContent = '—';
-      metaEl.textContent = '—';
+      showEmpty();
+      metaEl.textContent = '';
       messageEl.textContent = 'Check your marks (0–20) and coefficients (greater than 0).';
       return;
     }
     if (!result.count) {
-      valueEl.textContent = '—';
+      showEmpty();
       metaEl.textContent = 'Enter a mark to see your average.';
       messageEl.textContent = '';
       return;
     }
     valueEl.textContent = result.average.toFixed(2);
-    metaEl.textContent = `${result.count} ${result.count === 1 ? 'subject' : 'subjects'} graded · total coefficient ${formatCoef(result.totalCoef)}`;
+    valueEl.parentElement.classList.remove('is-empty');
+    metaEl.textContent = `${result.count} ${result.count === 1 ? 'subject' : 'subjects'} graded, total coefficient ${formatCoef(result.totalCoef)}`;
     messageEl.textContent = '';
   }
 

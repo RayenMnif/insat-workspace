@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { parseFavorites, refreshTitles, toggleFavorite, FAVORITES_KEY } from '../src/scripts/favorites-core.js';
+import { parseFavorites, refreshTitles, sourceName, toggleFavorite, FAVORITES_KEY } from '../src/scripts/favorites-core.js';
 import { drivesPage } from '../src/templates/index.mjs';
 
 const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
@@ -39,4 +39,10 @@ test('drives page renders star controls, favorites section and script', async ()
   assert.match(html, /data-favorite-url="https:\/\/drive\.google\.com\/drive\/folders\/1QfDH6X3kf3qOl4LtL71GcwqwO3MaRIQb"/);
   assert.match(html, /data-favorite-toggle/);
   assert.match(html, /assets\/js\/favorites\.js/);
+});
+
+test('link sources are named and broken saved addresses do not throw', () => {
+  assert.equal(sourceName('https://drive.google.com/drive/folders/x'), 'Google Drive');
+  assert.equal(sourceName('https://www.bibmath.net/a'), 'bibmath.net');
+  assert.equal(sourceName('https://'), '');
 });

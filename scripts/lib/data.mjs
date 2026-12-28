@@ -45,7 +45,7 @@ export function validate(site, data) {
   if (!site.home || typeof site.home !== 'object' || Array.isArray(site.home)) {
     throw new Error('src/data/site.json "home" must be an object');
   }
-  for (const key of ['eyebrow', 'title', 'lead']) {
+  for (const key of ['intro', 'title', 'lead']) {
     if (typeof site.home[key] !== 'string' || !site.home[key].trim()) {
       throw new Error(`src/data/site.json is missing "home.${key}"`);
     }
@@ -57,7 +57,7 @@ export function validate(site, data) {
     if (!feature || typeof feature !== 'object') {
       throw new Error('Every home feature in site.json must be an object');
     }
-    for (const key of ['title', 'text', 'href', 'cta']) {
+    for (const key of ['title', 'text', 'href']) {
       if (!feature[key]) throw new Error(`A home feature in site.json is missing "${key}"`);
     }
   }

@@ -3,9 +3,11 @@ import { loadIndex, resultItem } from './search-ui.js';
 
 const toggle = document.querySelector('[data-search-toggle]');
 const panel = document.querySelector('[data-search-panel]');
-if (toggle && panel) initHeaderSearch();
+if (panel) initSiteSearch();
 
-function initHeaderSearch() {
+function initSiteSearch() {
+  // The home page has no toggle: its search field is always visible.
+  const inline = !toggle;
   const input = panel.querySelector('[data-site-search-input]');
   const resultsEl = panel.querySelector('[data-site-search-results]');
   const statusEl = panel.querySelector('[data-site-search-status]');
@@ -35,11 +37,16 @@ function initHeaderSearch() {
   }
 
   function setOpen(open) {
+    if (inline) {
+      if (open) input.focus();
+      else resultsEl.hidden = true;
+      return;
+    }
     toggle.setAttribute('aria-expanded', String(open));
     panel.hidden = !open;
     if (open) {
       prefetchIndex();
-      if (input) input.focus();
+      input.focus();
     }
   }
 
@@ -83,17 +90,17 @@ function initHeaderSearch() {
         : 'Open the full search page';
   }
 
-  toggle.addEventListener('click', (event) => {
+  toggle?.addEventListener('click', (event) => {
     event.preventDefault();
     setOpen(panel.hidden);
   });
 
-  if (input) {
-    input.addEventListener('input', () => {
-      prefetchIndex();
-      renderResults();
-    });
-  }
+  const refresh = () => {
+    prefetchIndex();
+    renderResults();
+  };
+  input.addEventListener('input', refresh);
+  if (inline) input.addEventListener('focus', refresh);
 
   panel.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -106,8 +113,10 @@ function initHeaderSearch() {
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !panel.hidden) {
+      // Focus first: focusing the inline field shows its results again.
+      if (!inline) toggle.focus();
+      else if (panel.contains(document.activeElement)) input.focus();
       setOpen(false);
-      toggle.focus();
       return;
     }
     const target = event.target;
@@ -119,7 +128,7 @@ function initHeaderSearch() {
   });
 
   document.addEventListener('click', (event) => {
-    if (!panel.hidden && !panel.contains(event.target) && !toggle.contains(event.target)) {
+    if (!panel.hidden && !panel.contains(event.target) && !toggle?.contains(event.target)) {
       setOpen(false);
     }
   });
