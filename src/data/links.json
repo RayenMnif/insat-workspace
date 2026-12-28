@@ -1,0 +1,45 @@
+{
+  "title": "Useful websites & other resources",
+  "items": [
+    {
+      "title": "BibMath - Ressources MPSI",
+      "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/index"
+    },
+    {
+      "title": "Exo7 - Divers exercices",
+      "url": "http://exo7.emath.fr/un.html"
+    },
+    {
+      "title": "Google Sheets - Divers",
+      "url": "https://docs.google.com/spreadsheets/d/106Jrr40wCihare3p-T4n1pA7xOS6m7EnoY-YXuiWW6Y/edit#gid=1521812222"
+    },
+    {
+      "title": "Khan Academy - Physique",
+      "url": "https://www.khanacademy.org/science/physics"
+    },
+    {
+      "title": "IMMAE - Cours",
+      "url": "https://www.immae.eu/cours/"
+    },
+    {
+      "title": "DDMaths - Niveau 1",
+      "url": "http://ddmaths.free.fr/niv1.html"
+    },
+    {
+      "title": "Mohetn - MPIEAD",
+      "url": "https://mohetn.sharepoint.com/sites/MPIEAD"
+    },
+    {
+      "title": "Normale Sup - Ressources",
+      "url": "https://www.normalesup.org/~glafon/index.html"
+    },
+    {
+      "title": "GooDPrepA",
+      "url": "https://www.goodprepa.tech/"
+    },
+    {
+      "title": "Foyer les Jardins (garçons) - Visite",
+      "url": "https://youtu.be/c4vnWn49Dz4?si=EcIIixeKhocox-_f"
+    }
+  ]
+}

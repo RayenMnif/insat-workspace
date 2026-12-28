@@ -1,0 +1,235 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "title": "Ensembles et applications",
+      "subject": "Algèbre 1",
+      "url": "https://www.youtube.com/playlist?list=PL6690366268FBF2C0",
+      "thumb": "assets/img/videos/v1.webp"
+    },
+    {
+      "id": 2,
+      "title": "EV en dimension finie",
+      "subject": "Algèbre 2",
+      "url": "https://www.youtube.com/playlist?list=PLzp7zvGmZIePL-mgsx8sQQhNJdcqkiH0B",
+      "thumb": "assets/img/videos/v2.webp"
+    },
+    {
+      "id": 3,
+      "title": "Linear Algebra",
+      "subject": "Algèbre 2",
+      "url": "https://www.youtube.com/playlist?list=PL0-GT3co4r2y2YErbmuJw2L5tW4Ew2O5B",
+      "thumb": "assets/img/videos/v3.webp"
+    },
+    {
+      "id": 4,
+      "title": "TakeUForward",
+      "subject": "Algo1+Algo2",
+      "url": "https://www.youtube.com/@takeUforward/playlists",
+      "thumb": "assets/img/videos/v4.webp"
+    },
+    {
+      "id": 5,
+      "title": "Programmer en C",
+      "subject": "Algo1+Prog1",
+      "url": "https://www.youtube.com/playlist?list=PLZpzLuUp9qXxKSkKT43ppqzb8c2ahO4VS",
+      "thumb": "assets/img/videos/v5.webp"
+    },
+    {
+      "id": 6,
+      "title": "Maths Adultes",
+      "subject": "Math1+Math2",
+      "url": "https://www.youtube.com/@MathsAdultes",
+      "thumb": "assets/img/videos/v6.webp"
+    },
+    {
+      "id": 7,
+      "title": "Cours séries numériques",
+      "subject": "Analyse2",
+      "url": "https://www.youtube.com/playlist?list=PL41mTH4teJHKxsKOv0AgEhHz6I_eLNMq7",
+      "thumb": "assets/img/videos/v7.webp"
+    },
+    {
+      "id": 8,
+      "title": "Mentalité Ingénieur",
+      "subject": "Circuits+Electronique",
+      "url": "https://www.youtube.com/channel/UCpVHVdo-eYw_H_-rEXWlsZw",
+      "thumb": "assets/img/videos/v8.webp"
+    },
+    {
+      "id": 9,
+      "title": "École Maths & Physique",
+      "subject": "Math+Physique+Electricité",
+      "url": "https://www.youtube.com/@Ennajisciences/playlists",
+      "thumb": "assets/img/videos/v9.webp"
+    },
+    {
+      "id": 10,
+      "title": "Electromagnetic induction & laws",
+      "subject": "Électromagnétisme",
+      "url": "https://www.youtube.com/watch?v=nGQbA2jwkWI",
+      "thumb": "assets/img/videos/v10.webp"
+    },
+    {
+      "id": 11,
+      "title": "Transistors bipolaires",
+      "subject": "Électronique",
+      "url": "https://www.youtube.com/playlist?list=PLZV3cawjUBofgsOtTJQvFOdurQzBqIs2C",
+      "thumb": "assets/img/videos/v11.webp"
+    },
+    {
+      "id": 12,
+      "title": "ELON CPNV-FLP",
+      "subject": "Électronique",
+      "url": "https://www.youtube.com/@eloncpnvflp",
+      "thumb": "assets/img/videos/v12.webp"
+    },
+    {
+      "id": 13,
+      "title": "Zouari School",
+      "subject": "Electronique+Sys.Log.",
+      "url": "https://www.youtube.com/@ZouariSchool/playlists",
+      "thumb": "assets/img/videos/v13.webp"
+    },
+    {
+      "id": 14,
+      "title": "Rappels mathématiques",
+      "subject": "Électrostatique",
+      "url": "https://www.youtube.com/playlist?list=PLVNLDmkJxFFQQXbOzoGcFFFAFERB7oAxk",
+      "thumb": "assets/img/videos/v14.webp"
+    },
+    {
+      "id": 15,
+      "title": "Condensateur sphérique",
+      "subject": "Électrostatique",
+      "url": "https://www.youtube.com/watch?app=desktop&v=rcgr7f-jxs8&ab_channel=AntoineMoreau",
+      "thumb": "assets/img/videos/v15.webp"
+    },
+    {
+      "id": 16,
+      "title": "Condensateur cylindrique",
+      "subject": "Électrostatique",
+      "url": "https://www.youtube.com/watch?v=hZhiXPdiYCE",
+      "thumb": "assets/img/videos/v16.webp"
+    },
+    {
+      "id": 17,
+      "title": "Condensateur plan",
+      "subject": "Électrostatique",
+      "url": "https://www.youtube.com/watch?v=-R-SNhDuZHU",
+      "thumb": "assets/img/videos/v17.webp"
+    },
+    {
+      "id": 18,
+      "title": "Équations locales",
+      "subject": "Électrostatique",
+      "url": "https://www.youtube.com/watch?v=bXhYlrXtYeE",
+      "thumb": "assets/img/videos/v18.webp"
+    },
+    {
+      "id": 19,
+      "title": "El Miski (GOAT!!)",
+      "subject": "Math+Physique+Electricité",
+      "url": "https://www.youtube.com/@mohssineelmiski3785",
+      "thumb": "assets/img/videos/v19.webp"
+    },
+    {
+      "id": 20,
+      "title": "Physique à la portée des mains",
+      "subject": "Physique1+Electricité",
+      "url": "https://www.youtube.com/@physiquealaporteedesmains953/playlists",
+      "thumb": "assets/img/videos/v20.webp"
+    },
+    {
+      "id": 21,
+      "title": "Mécanique MPI",
+      "subject": "Mécanique",
+      "url": "https://www.youtube.com/playlist?list=PLfn6LdHG-aCj-NhnEDWHVsMKszKyFYGIc",
+      "thumb": "assets/img/videos/v21.webp"
+    },
+    {
+      "id": 22,
+      "title": "Systèmes numériques",
+      "subject": "Systèmes logiques",
+      "url": "https://www.youtube.com/playlist?list=PL2aehqZh72Ltwujnj3NOR53oGPjmfupxU",
+      "thumb": "assets/img/videos/v22.webp"
+    },
+    {
+      "id": 23,
+      "title": "Logique booléenne",
+      "subject": "Systèmes logiques",
+      "url": "https://www.youtube.com/playlist?list=PL2aehqZh72LvM6VRvik9Pb-oCngTsB800",
+      "thumb": "assets/img/videos/v23.webp"
+    },
+    {
+      "id": 24,
+      "title": "Conducteurs et condensateurs",
+      "subject": "Électrostatique",
+      "url": "https://www.youtube.com/watch?v=aozc29z-OVM&t=2s&ab_channel=MohssineElMiski",
+      "thumb": "assets/img/videos/v24.webp"
+    },
+    {
+      "id": 25,
+      "title": "Miski Electrostatique",
+      "subject": "Électrostatique",
+      "url": "https://www.youtube.com/playlist?list=PL9niwmraVUM542ucj12FiGZLZaXlOFuu",
+      "thumb": "assets/img/videos/v25.webp"
+    },
+    {
+      "id": 26,
+      "title": "Théorème de Gauss",
+      "subject": "Électrostatique",
+      "url": "https://www.youtube.com/watch?v=NWpT4-l2O4c",
+      "thumb": "assets/img/videos/v26.webp"
+    },
+    {
+      "id": 27,
+      "title": "Équations de Maxwell",
+      "subject": "Électromagnétisme",
+      "url": "https://www.youtube.com/watch?v=kV2N1_U1xbM&list=PLTI-46iY-u0XeeNfj6jffxr6QH4-m2Dze&index=1&ab_channel=EnseignementSup%C3%A9rieuretLyc%C3%A9e",
+      "thumb": "assets/img/videos/v27.webp"
+    },
+    {
+      "id": 28,
+      "title": "Forme locale du théorème d’Ampère",
+      "subject": "Électromagnétisme",
+      "url": "https://www.youtube.com/watch?v=At2xW8QnOFg",
+      "thumb": "assets/img/videos/v28.webp"
+    },
+    {
+      "id": 29,
+      "title": "Ampère : forme locale",
+      "subject": "Électromagnétisme",
+      "url": "https://www.youtube.com/watch?v=Zur02O4DIyk",
+      "thumb": "assets/img/videos/v29.webp"
+    },
+    {
+      "id": 30,
+      "title": "TDs Électromagnétisme",
+      "subject": "Électromagnétisme",
+      "url": "https://www.youtube.com/playlist?list=PLF7hIiJYZaxWw-StaBavgtugY4ylLaStv",
+      "thumb": "assets/img/videos/v30.webp"
+    },
+    {
+      "id": 31,
+      "title": "Magnéto prépa MP",
+      "subject": "Électromagnétisme",
+      "url": "https://www.youtube.com/playlist?list=PL5DNp7KluRcHLGoYxliO5VPHH8naQPWJL",
+      "thumb": "assets/img/videos/v31.webp"
+    },
+    {
+      "id": 32,
+      "title": "e-learning Physique",
+      "subject": "Électromagnétisme",
+      "url": "https://www.youtube.com/@e-learningphysique4910",
+      "thumb": "assets/img/videos/v32.webp"
+    },
+    {
+      "id": 33,
+      "title": "Miski Circuits",
+      "subject": "Circuits électriques",
+      "url": "https://www.youtube.com/watch?v=NNQAzKtxcB0",
+      "thumb": "assets/img/videos/v33.webp"
+    }
+  ]
+}

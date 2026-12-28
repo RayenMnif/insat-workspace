@@ -1,0 +1,70 @@
+const TYPE_ORDER = { Subject: 0, Resource: 1, Video: 2, Drive: 3 };
+
+export function normalize(value) {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+export function indexEntry(entry) {
+  return {
+    ...entry,
+    haystack: normalize(`${entry.title} ${entry.meta} ${entry.type}`),
+  };
+}
+
+export function highlightSegments(text, query) {
+  const tokens = normalize(query).split(/\s+/).filter(Boolean);
+  if (!tokens.length || !text) return [{ text, match: false }];
+  let normalized = '';
+  const map = [];
+  for (let i = 0; i < text.length; i += 1) {
+    const char = normalize(text[i]);
+    for (let j = 0; j < char.length; j += 1) {
+      normalized += char[j];
+      map.push(i);
+    }
+  }
+  map.push(text.length);
+  const marks = new Array(text.length).fill(false);
+  for (const token of tokens) {
+    let start = 0;
+    let index;
+    while ((index = normalized.indexOf(token, start)) !== -1) {
+      for (let i = map[index]; i < map[index + token.length]; i += 1) marks[i] = true;
+      start = index + token.length;
+    }
+  }
+  const segments = [];
+  let start = 0;
+  for (let i = 1; i <= text.length; i += 1) {
+    if (i === text.length || marks[i] !== marks[start]) {
+      segments.push({ text: text.slice(start, i), match: marks[start] });
+      start = i;
+    }
+  }
+  return segments;
+}
+
+export function findMatches(entries, query) {
+  const tokens = normalize(query).split(/\s+/).filter(Boolean);
+  if (!tokens.length) return [];
+  const full = tokens.join(' ');
+  return entries
+    .filter((entry) => tokens.every((token) => entry.haystack.includes(token)))
+    .map((entry) => {
+      const title = normalize(entry.title);
+      let score = 3;
+      if (title.startsWith(full)) score = 0;
+      else if (title.includes(full)) score = 1;
+      else if (tokens.every((token) => title.includes(token))) score = 2;
+      return { entry, score };
+    })
+    .sort(
+      (a, b) =>
+        a.score - b.score ||
+        (TYPE_ORDER[a.entry.type] ?? 9) - (TYPE_ORDER[b.entry.type] ?? 9) ||
+        a.entry.title.localeCompare(b.entry.title, 'fr', { sensitivity: 'base' })
+    );
+}

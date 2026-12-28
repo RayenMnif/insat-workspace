@@ -1,0 +1,1020 @@
+{
+  "categories": [
+    {
+      "id": "mathematiques",
+      "title": "Mathématiques",
+      "icon": "sigma"
+    },
+    {
+      "id": "informatique",
+      "title": "Informatique",
+      "icon": "code"
+    },
+    {
+      "id": "physique",
+      "title": "Physique",
+      "icon": "atom"
+    },
+    {
+      "id": "langues",
+      "title": "Langues & sciences humaines",
+      "icon": "globe"
+    }
+  ],
+  "subjects": [
+    {
+      "slug": "math-s1",
+      "title": "Math Semester 1",
+      "category": "mathematiques",
+      "links": [
+        {
+          "title": "Exo7 - FIC00007",
+          "url": "http://exo7.emath.fr/ficpdf/fic00007.pdf"
+        },
+        {
+          "title": "Exo7 - FIC00163",
+          "url": "http://exo7.emath.fr/ficpdf/fic00163.pdf"
+        },
+        {
+          "title": "Exo7 - FIC00014",
+          "url": "http://exo7.emath.fr/ficpdf/fic00014.pdf"
+        },
+        {
+          "title": "BibMath - Groupe, Anneau, Corps",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/feuillesexo/groupeanneaucorps&type=fexo"
+        },
+        {
+          "title": "BibMath - DLS",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/feuillesexo/dls&type=fexo"
+        },
+        {
+          "title": "DDMaths - Chapitre 36",
+          "url": "http://ddmaths.free.fr/chapitre36.html"
+        },
+        {
+          "title": "DDMaths - Section 304",
+          "url": "http://ddmaths.free.fr/section304.html"
+        },
+        {
+          "title": "DDMaths - Section 799",
+          "url": "http://ddmaths.free.fr/section799.html"
+        },
+        {
+          "title": "DDMaths - Section 299",
+          "url": "http://ddmaths.free.fr/section299.html"
+        },
+        {
+          "title": "DDMaths - Section 303",
+          "url": "http://ddmaths.free.fr/section303.html"
+        },
+        {
+          "title": "DDMaths - Section 309",
+          "url": "http://ddmaths.free.fr/section309.html"
+        },
+        {
+          "title": "Wikipedia - Fonction Signe",
+          "url": "https://fr.wikipedia.org/wiki/Fonction_signe"
+        },
+        {
+          "title": "Google Search - Éléments Inversibles d'un Anneau",
+          "url": "https://www.google.com/search?q=ensemble+des+%C3%A9l%C3%A9ments+inversibles+d%27un+anneau+exercices+et+m%C3%A9thode&oq=ensemble+des+%C3%A9l%C3%A9ments+inversibles+d%27un+anneau+exercices+et+m%C3%A9thode&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIHCAEQIRigATIHCAIQIRigATIHCAMQIRigAdIBCTE2NzI0ajBqN6gCALACAA&sourceid=chrome&ie=UTF-8"
+        },
+        {
+          "title": "BibMath - Méthodes - Polynômes",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/methodes/polynomes.html"
+        },
+        {
+          "title": "DDMaths - Section 575",
+          "url": "http://ddmaths.free.fr/section575.html"
+        },
+        {
+          "title": "DDMaths - Section 571",
+          "url": "http://ddmaths.free.fr/section571.html"
+        },
+        {
+          "title": "Exo7 - FIC00030",
+          "url": "http://exo7.emath.fr/ficpdf/fic00030.pdf"
+        },
+        {
+          "title": "DDMaths - Section 573",
+          "url": "http://ddmaths.free.fr/section573.html"
+        },
+        {
+          "title": "DDMaths - Section 578",
+          "url": "http://ddmaths.free.fr/section578.html"
+        },
+        {
+          "title": "DDMaths - Section 580",
+          "url": "http://ddmaths.free.fr/section580.html"
+        },
+        {
+          "title": "BibMath - Classe Fonction",
+          "url": "https://www.bibmath.net/dico/index.php?action=affiche&quoi=./c/classefonc.html"
+        },
+        {
+          "title": "DDMaths - Section 179",
+          "url": "http://ddmaths.free.fr/section179.html"
+        },
+        {
+          "title": "DDMaths - Section 181",
+          "url": "http://ddmaths.free.fr/section181.html"
+        },
+        {
+          "title": "DDMaths - Section 191",
+          "url": "http://ddmaths.free.fr/section191.html"
+        },
+        {
+          "title": "DDMaths - Section 241",
+          "url": "http://ddmaths.free.fr/section241.html"
+        },
+        {
+          "title": "DDMaths - Section 242",
+          "url": "http://ddmaths.free.fr/section242.html"
+        },
+        {
+          "title": "Von Buhren - Anneaux, Corps, Algèbres",
+          "url": "http://vonbuhren.free.fr/Prepa/Colles/anneaux_corps_algebres.pdf"
+        },
+        {
+          "title": "DDMaths - Section 747",
+          "url": "http://ddmaths.free.fr/section747.html"
+        },
+        {
+          "title": "Google Books - Page 63",
+          "url": "https://books.google.tn/books?id=2_UlDwAAQBAJ&pg=PA63&hl=fr&source=gbs_selected_pages&cad=2#v=onepage&q&f=false"
+        },
+        {
+          "title": "Google Books - Page 20",
+          "url": "https://books.google.tn/books?id=vtolDwAAQBAJ&pg=PA20&hl=fr&source=gbs_selected_pages&cad=2#v=onepage&q&f=false"
+        }
+      ]
+    },
+    {
+      "slug": "algebre2",
+      "title": "Algèbre 2",
+      "category": "mathematiques",
+      "links": [
+        {
+          "title": "Deux Espaces Vectoriels en Sommation Directe - Google Search",
+          "url": "https://www.google.com/search?q=deux+espaces+vectoriels+en+sommation+directe&oq=deux+espaces+vectoriels+en+sommation+directe&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIHCAEQIRigATIHCAIQIRigAdIBCTEwNTMyajBqN6gCALACAA&sourceid=chrome&ie=UTF-8"
+        },
+        {
+          "title": "Sous-espace Supplémentaire - Wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Sous-espace_suppl%C3%A9mentaire"
+        },
+        {
+          "title": "Espaces Vectoriels - Feuilles d'Exercices",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/feuillesexo/ev&type=fexo"
+        },
+        {
+          "title": "Matrix Multiplying - Math is Fun",
+          "url": "https://www.mathsisfun.com/algebra/matrix-multiplying.html"
+        },
+        {
+          "title": "Mega Folder 1",
+          "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/abB0gI4T"
+        },
+        {
+          "title": "Exo7 - FIC00017",
+          "url": "http://exo7.emath.fr/ficpdf/fic00017.pdf"
+        },
+        {
+          "title": "DDMaths Chapitre 59",
+          "url": "http://ddmaths.free.fr/chapitre59.html"
+        },
+        {
+          "title": "DDMaths Section 325",
+          "url": "http://ddmaths.free.fr/section325.html"
+        },
+        {
+          "title": "DDMaths Section 326",
+          "url": "http://ddmaths.free.fr/section326.html"
+        },
+        {
+          "title": "DDMaths Section 328",
+          "url": "http://ddmaths.free.fr/section328.html"
+        },
+        {
+          "title": "DDMaths Section 329",
+          "url": "http://ddmaths.free.fr/section329.html"
+        },
+        {
+          "title": "Projecteur - Wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Projecteur_(math%C3%A9matiques)"
+        },
+        {
+          "title": "Mega Folder 2",
+          "url": "https://mega.nz/fm/9jswhbpJ"
+        },
+        {
+          "title": "Google Drive Folder 1",
+          "url": "https://drive.google.com/drive/folders/1iC3N6WpRAypp2Q3mgR5KzRjps-0OcKDA"
+        },
+        {
+          "title": "Google Drive Folder 2",
+          "url": "https://drive.google.com/drive/folders/1iIpWgPQ5yD7TukQLzNZJzkQNoY9b7dKc"
+        },
+        {
+          "title": "Matrices - Feuilles d'Exercices 1",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/feuillesexo/matrices&type=fexo"
+        },
+        {
+          "title": "DDMaths Chapitre 61",
+          "url": "http://ddmaths.free.fr/chapd61.html"
+        },
+        {
+          "title": "DDMaths Section 342",
+          "url": "http://ddmaths.free.fr/section342.html"
+        },
+        {
+          "title": "DDMaths Section 341",
+          "url": "http://ddmaths.free.fr/section341.html"
+        },
+        {
+          "title": "DDMaths Chapitre 102",
+          "url": "http://ddmaths.free.fr/chapitre102.html"
+        },
+        {
+          "title": "Matrices - Cours",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mpsi/cours/matrices.html"
+        },
+        {
+          "title": "Matrices - Feuilles d'Exercices 2",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mathsup/feuillesexo/matrices&type=fexo"
+        },
+        {
+          "title": "DDMaths Section 361",
+          "url": "http://ddmaths.free.fr/section361.html"
+        },
+        {
+          "title": "DDMaths Section 362",
+          "url": "http://ddmaths.free.fr/section362.html"
+        },
+        {
+          "title": "DDMaths Section 363",
+          "url": "http://ddmaths.free.fr/section363.html"
+        },
+        {
+          "title": "DDMaths Section 371",
+          "url": "http://ddmaths.free.fr/section371.html"
+        },
+        {
+          "title": "YouTube Playlist",
+          "url": "https://www.youtube.com/playlist?list=PL0-GT3co4r2y2YErbmuJw2L5tW4Ew2O5B"
+        },
+        {
+          "title": "DDMaths Section 693",
+          "url": "http://ddmaths.free.fr/section693.html"
+        },
+        {
+          "title": "DDMaths Section 340",
+          "url": "http://ddmaths.free.fr/section340.html"
+        },
+        {
+          "title": "DDMaths Section 366",
+          "url": "http://ddmaths.free.fr/section366.html"
+        },
+        {
+          "title": "DDMaths Section 365",
+          "url": "http://ddmaths.free.fr/section365.html"
+        },
+        {
+          "title": "DDMaths Section 364",
+          "url": "http://ddmaths.free.fr/section364.html"
+        },
+        {
+          "title": "Exo7 - Matrices",
+          "url": "http://exo7.emath.fr/cours/ch_matrices.pdf"
+        },
+        {
+          "title": "Exo7 - FIC00157",
+          "url": "http://exo7.emath.fr/ficpdf/fic00157.pdf"
+        },
+        {
+          "title": "Matrices - CAPES",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=capes/cours/matrices.html#:~:text=Le%20d%C3%A9terminant%20d'une%20matrice,B%20)%20det%20(%20C%20)%20.d"
+        }
+      ]
+    },
+    {
+      "slug": "analyse2",
+      "title": "Analyse 2",
+      "category": "mathematiques",
+      "links": [
+        {
+          "title": "Intégration et dérivée",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mathsup/feuillesexo/integration-derivee&type=fexo"
+        },
+        {
+          "title": "Primitives",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mathsup/feuillesexo/primitives&type=fexo"
+        },
+        {
+          "title": "Calcul d'intégrales",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=bde/analyse/integration/integration-calcul&type=fexo"
+        },
+        {
+          "title": "Mega Folder",
+          "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/jDZUhIoI"
+        },
+        {
+          "title": "Math Centre - ODE",
+          "url": "https://www.mathcentre.ac.uk/resources/uploaded/mathcentre-ode.pdf"
+        },
+        {
+          "title": "DDMaths Section 195",
+          "url": "http://ddmaths.free.fr/section195.html"
+        },
+        {
+          "title": "Calcul des Primitives - Google Search",
+          "url": "https://www.google.com/search?q=calcul+des+primitives&oq=calcul+des+primitives+&gs_lcrp=EgZjaHJvbWUyBggAEEUYOdIBCDQ2MjdqMGo3qAIAsAIA&sourceid=chrome&ie=UTF-8"
+        },
+        {
+          "title": "DDMaths Section 197",
+          "url": "http://ddmaths.free.fr/section197.html"
+        },
+        {
+          "title": "DDMaths Section 209",
+          "url": "http://ddmaths.free.fr/section209.html"
+        },
+        {
+          "title": "DDMaths Section 210",
+          "url": "http://ddmaths.free.fr/section210.html"
+        },
+        {
+          "title": "DDMaths Section 196",
+          "url": "http://ddmaths.free.fr/section196.html"
+        },
+        {
+          "title": "DDMaths Section 207",
+          "url": "http://ddmaths.free.fr/section207.html"
+        },
+        {
+          "title": "DDMaths Section 710",
+          "url": "http://ddmaths.free.fr/section710.html"
+        },
+        {
+          "title": "Équations différentielles",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mathsup/feuillesexo/equadiffs&type=fexo"
+        },
+        {
+          "title": "DDMaths Chapitre 20",
+          "url": "http://ddmaths.free.fr/chapd20.html"
+        },
+        {
+          "title": "Exo7 - FIC00108",
+          "url": "http://exo7.emath.fr/ficpdf/fic00108.pdf"
+        },
+        {
+          "title": "Intégrales Impropres - Mathspe",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mathspe/cours/integralesimpropres.html"
+        },
+        {
+          "title": "Feuilles d'exercices - Intégrales Impropres",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mathspe/feuillesexo/integralesimpropres&type=fexo"
+        },
+        {
+          "title": "Méthodes - Intégrales Impropres",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mathspe/methodes/integralesimpropres.html"
+        },
+        {
+          "title": "Cours - Intégrales Impropres",
+          "url": "https://www-fourier.ujf-grenoble.fr/~rjoly/Documents/Pedago/MAT302/cours-MAT302-chapitre-integrales-impropres.pdf"
+        },
+        {
+          "title": "Juste un Exo",
+          "url": "https://www.bibmath.net/ressources/justeunexo.php?id=1663"
+        },
+        {
+          "title": "Croissances Comparées",
+          "url": "https://www.maxicours.com/se/cours/croissances-comparees-des-fonctions-exponentielle-puissance-et-logarithme/"
+        },
+        {
+          "title": "DDMaths Section 711",
+          "url": "http://ddmaths.free.fr/section711.html"
+        },
+        {
+          "title": "Intégrales Impropres - CAPES",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=capes/cours/intimpropres.html"
+        },
+        {
+          "title": "Exo7 - FIC00123",
+          "url": "http://exo7.emath.fr/ficpdf/fic00123.pdf"
+        },
+        {
+          "title": "Exo7 - FIC00016",
+          "url": "http://exo7.emath.fr/ficpdf/fic00016.pdf"
+        },
+        {
+          "title": "Exo7 - FIC00127",
+          "url": "http://exo7.emath.fr/ficpdf/fic00127.pdf"
+        },
+        {
+          "title": "DCode - Calcul Sommation",
+          "url": "https://www.dcode.fr/calcul-sommation"
+        }
+      ]
+    },
+    {
+      "slug": "algo1",
+      "title": "Algo 1",
+      "category": "informatique",
+      "links": [
+        {
+          "title": "Google Search - Exercices Algorithme Chaines de Caractères en C",
+          "url": "https://www.google.com/search?q=exercice+algorithme+corrig%C3%A9+chaines+de+caract%C3%A8re+en+C&sca_esv=592204027&sxsrf=AM9HkKnnlRfGGCiRw1U96RRR8vozwJEI7Q%3A1702995120302&ei=sKSBZZyOEuGskdUP8fKr6Ag&ved=0ahUKEwicpsyZ15uDAxVhVqQEHXH5Co0Q4dUDCBA&uact=5&oq=exercice+algorithme+corrig%C3%A9+chaines+de+caract%C3%A8re+en+C&gs_lp=Egxnd3Mtd2l6LXNlcnAiN2V4ZXJjaWNlIGFsZ29yaXRobWUgY29ycmlnw6kgY2hhaW5lcyBkZSBjYXJhY3TDqHJlIGVuIENIAFAAWABwAHgAkAEAmAEAoAEAqgEAuAEDyAEA4gMEGAAgQQ&sclient=gws-wiz-serp#ip=1"
+        },
+        {
+          "title": "Université Saida - TD4 Algorithmique",
+          "url": "https://www.univ-saida.dz/wp-content/uploads/2017/pedagogie/tds/1LMISCS2/pgm/td4.pdf"
+        },
+        {
+          "title": "UMC - Solutions Exercices Enregistrements",
+          "url": "https://telum.umc.edu.dz/pluginfile.php/145380/mod_resource/content/2/solution%20des%20Exercices%20sur%20enregistrements.pdf"
+        },
+        {
+          "title": "9raytifclick - TD Tableaux à une Dimension",
+          "url": "https://www.9raytifclick.com/exercices/td-tableaux-a-une-dimension/"
+        },
+        {
+          "title": "Rifgeomatique - Atelier 03 Opérations sur les Tableaux",
+          "url": "https://rifgeomatique.com/ouvrages/algorithmique/Atelier%2003_Operations%20sur%20les%20tableaux.pdf"
+        },
+        {
+          "title": "Cours Gratuit - Exercices Langage C - Chaines de Caractères",
+          "url": "https://www.cours-gratuit.com/langage-c/exercices-langage-c-les-chaines-de-caracteres"
+        },
+        {
+          "title": "GitHub - INSAT MPI Examen Algorithmique 2",
+          "url": "https://github.com/wadhah101/INSAT-MPI-examen-algorithme-2"
+        },
+        {
+          "title": "PureBasic - Documentation ASCII",
+          "url": "https://www.purebasic.com/french/documentation/reference/ascii.html"
+        },
+        {
+          "title": "Talib24 - Exercices Résolus d'Informatique",
+          "url": "https://talib24.com/wp-content/uploads/2019/07/Exercices-re%CC%81solus-dInformatique.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "algo2",
+      "title": "Algo 2",
+      "category": "informatique",
+      "links": [
+        {
+          "title": "Google Drive Folder 1",
+          "url": "https://drive.google.com/drive/folders/14JZt_05vnbEbQiNQGEHRpqwafG82E4ji"
+        },
+        {
+          "title": "Google Drive Folder 2",
+          "url": "https://drive.google.com/drive/folders/1HmrbsG18YpqHO0yBEt7UtEvGVRI-Yw-a"
+        },
+        {
+          "title": "Google Drive Folder 3",
+          "url": "https://drive.google.com/drive/folders/1JCt-kBKmYlXADohYeIG_A57Ca85g-iAN"
+        },
+        {
+          "title": "Blackbox AI",
+          "url": "https://www.blackbox.ai/"
+        },
+        {
+          "title": "Notion Page",
+          "url": "https://heavy-macaroon-94f.notion.site/4cc67e8baf004778831a13fd53e64c24?v=0e6d70a5352f4c4d8e251566f055e3d9&p=70015c780a31490bb0911ac900dd8d9d&pm=c"
+        },
+        {
+          "title": "Mega Folder 1",
+          "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/3GRyTIKA"
+        },
+        {
+          "title": "Mega Folder 2",
+          "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/ueYx3SLI"
+        },
+        {
+          "title": "Dynamic Programming - LeetCode",
+          "url": "https://leetcode.com/tag/dynamic-programming/"
+        },
+        {
+          "title": "Climbing Stairs - LeetCode",
+          "url": "https://leetcode.com/problems/climbing-stairs/description/"
+        },
+        {
+          "title": "Trapping Rain Water - LeetCode",
+          "url": "https://leetcode.com/problems/trapping-rain-water/description/"
+        },
+        {
+          "title": "Maximal Rectangle - LeetCode",
+          "url": "https://leetcode.com/problems/maximal-rectangle/description/"
+        },
+        {
+          "title": "Mega Folder 3",
+          "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/LTB2mYrB"
+        },
+        {
+          "title": "Recursion in C - Google Search",
+          "url": "https://www.google.com/search?q=recursion+C+exercices&oq=recursion+C+exercices&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIHCAEQABiABDINCAIQABiGAxiABBiKBTINCAMQABiGAxiABBiKBTINCAQQABiGAxiABBiKBdIBCDM0MjJqMGo3qAIAsAIA&sourceid=chrome&ie=UTF-8"
+        },
+        {
+          "title": "Structuring Algorithms - PDF",
+          "url": "https://lacl.u-pec.fr/cegielski/struct/ch6.pdf"
+        },
+        {
+          "title": "Bacweb - IALG",
+          "url": "http://www.bacweb.tn/ialg.htm"
+        },
+        {
+          "title": "Bacweb - Algorithme 2017",
+          "url": "http://www.bacweb.tn/bac/2017/principale/informatique/algorithme.pdf"
+        },
+        {
+          "title": "Bacweb - Algorithme 2021",
+          "url": "http://www.bacweb.tn/bac/2021/principale/informatique/algorithme.pdf"
+        },
+        {
+          "title": "Bacweb - Algorithme 2022",
+          "url": "http://www.bacweb.tn/bac/2022/principale/informatique/algorithme_nr.pdf"
+        },
+        {
+          "title": "Google Drive Folder 4",
+          "url": "https://drive.google.com/drive/folders/1m0SwJWJwcLKLedE02FoBExfLoM86R0S8"
+        },
+        {
+          "title": "Linked List Exercises - W3Resource",
+          "url": "https://www.w3resource.com/c-programming-exercises/linked_list/index.php"
+        },
+        {
+          "title": "Swap Nodes in Pairs - LeetCode",
+          "url": "https://leetcode.com/problems/swap-nodes-in-pairs/description/"
+        },
+        {
+          "title": "Design Skiplist - LeetCode",
+          "url": "https://leetcode.com/problems/design-skiplist/description/"
+        },
+        {
+          "title": "Max Stack - LeetCode",
+          "url": "https://leetcode.com/problems/max-stack/description/"
+        },
+        {
+          "title": "All Oone Data Structure - LeetCode",
+          "url": "https://leetcode.com/problems/all-oone-data-structure/description/"
+        },
+        {
+          "title": "LRU Cache - LeetCode",
+          "url": "https://leetcode.com/problems/lru-cache/description/"
+        },
+        {
+          "title": "Linked List Cycle II - LeetCode",
+          "url": "https://leetcode.com/problems/linked-list-cycle-ii/description/"
+        },
+        {
+          "title": "Remove Duplicates from Sorted List II - LeetCode",
+          "url": "https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/description/"
+        },
+        {
+          "title": "Remove Nth Node from End of List - LeetCode",
+          "url": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/description/"
+        },
+        {
+          "title": "Merge K Sorted Lists - LeetCode",
+          "url": "https://leetcode.com/problems/merge-k-sorted-lists/description/"
+        },
+        {
+          "title": "Stack - LeetCode",
+          "url": "https://leetcode.com/tag/stack/"
+        }
+      ]
+    },
+    {
+      "slug": "prog1",
+      "title": "Prog 1",
+      "category": "informatique",
+      "links": [
+        {
+          "title": "Google Drive Folder",
+          "url": "https://drive.google.com/drive/folders/1K8UxpOxWW4hSOtQYsqSrLbmh5khOu7r9"
+        },
+        {
+          "title": "W3Resource - C Programming Exercises",
+          "url": "https://www.w3resource.com/c-programming-exercises/"
+        },
+        {
+          "title": "W3Resource - Array Exercises",
+          "url": "https://www.w3resource.com/c-programming-exercises/array/index.php"
+        },
+        {
+          "title": "W3Resource - Structure Exercises",
+          "url": "https://www.w3resource.com/c-programming-exercises/structure/index.php"
+        },
+        {
+          "title": "W3Resource - Pointer Exercises",
+          "url": "https://www.w3resource.com/c-programming-exercises/pointer/index.php"
+        },
+        {
+          "title": "W3Resource - Pointer Exercise 8",
+          "url": "https://www.w3resource.com/c-programming-exercises/pointer/c-pointer-exercise-8.php"
+        },
+        {
+          "title": "W3Resource - Basic Algorithm Exercises",
+          "url": "https://www.w3resource.com/c-programming-exercises/basic-algo/index.php"
+        }
+      ]
+    },
+    {
+      "slug": "sl",
+      "title": "Systèmes logiques",
+      "category": "informatique",
+      "links": [
+        {
+          "title": "Google Drive Folder 1",
+          "url": "https://drive.google.com/drive/folders/1Zxxv7YTCcvuPY_bM-n0WQ7b5DQn81Wej"
+        },
+        {
+          "title": "Google Drive Folder 2",
+          "url": "https://drive.google.com/drive/folders/1RAInu195pHsTwwWGhv2S_l3mL_yUFRzV"
+        },
+        {
+          "title": "Google Drive Folder 3",
+          "url": "https://drive.google.com/drive/folders/1__jZdJ0j_OQ_Ta8QvyWYqJo9yvdCV2pF"
+        },
+        {
+          "title": "TD1 Avril 2017 Corrigé",
+          "url": "https://ecosys-mi.weebly.com/uploads/7/2/7/9/72792799/td1-avril-2017__corrig%C3%A9_.pdf"
+        },
+        {
+          "title": "Systèmes de numération et codage des nombres",
+          "url": "https://fac.umc.edu.dz/ista/pdf/cours/Chapitre2%20Syst%C3%A8mes%20de%20num%C3%A9ration%20et%20codage%20des%20nombres%202%C3%A8me%20s%C3%A9ance%20Jeudi%2003_12_20%20PMI%20et%20TS%20S1.pdf"
+        },
+        {
+          "title": "Recherche Google: Du binaire au Gray",
+          "url": "https://www.google.com/search?q=du+binaire+au+gray&oq=du+binaire+au+gray&gs_lcrp=EgZjaHJvbWUyCwgAEEUYExg5GIAEMgYIARBFGEDSAQg1NjkxajBqN6gCALACAA&sourceid=chrome&ie=UTF-8"
+        },
+        {
+          "title": "YouTube Playlist 1",
+          "url": "https://www.youtube.com/playlist?list=PL2aehqZh72Ltwujnj3NOR53oGPjmfupxU"
+        },
+        {
+          "title": "YouTube Playlist 2",
+          "url": "https://www.youtube.com/playlist?list=PL2aehqZh72LvM6VRvik9Pb-oCngTsB800"
+        },
+        {
+          "title": "DCode: Calcul Expressions Booléennes",
+          "url": "https://www.dcode.fr/calcul-expressions-booleennes"
+        },
+        {
+          "title": "Logique Combinatoire Exercices Corrigés",
+          "url": "https://www.eeinap.com/2019/12/logique-combinatoireexercice-corrige.html"
+        },
+        {
+          "title": "Cours Microcontrôleur Microprocesseur",
+          "url": "https://www.electronique-mixte.fr/wp-content/uploads/2018/07/Cours-Microcontr%C3%B4leur-microprocesseur-24.pdf"
+        },
+        {
+          "title": "Algèbre de Boole",
+          "url": "https://fac.umc.edu.dz/ista/pdf/cours/Chapitre3%20Alg%C3%A8bre%20de%20Boole%20%203%C3%A8me%20s%C3%A9ance%20Mardi%2008_12_20%20PMI%20et%20TS%20S1%20.pdf"
+        },
+        {
+          "title": "Correction TD03",
+          "url": "https://perso.ens-lyon.fr/frederic.vivien/Enseignement/Archi-2001-2002/Corrige-TD03.pdf"
+        },
+        {
+          "title": "Correction des Exercices sur les Circuits Combinatoires",
+          "url": "https://www.academia.edu/39218246/Correction_des_Exercices_sur_les_Circuits_Combinatoires"
+        },
+        {
+          "title": "YouTube Video: Logiciels Logiques",
+          "url": "https://www.youtube.com/watch?v=HaSi4SlBJJc&t=1520s"
+        }
+      ]
+    },
+    {
+      "slug": "electrostat",
+      "title": "Électrostatique",
+      "category": "physique",
+      "links": [
+        {
+          "title": "Matériel du cours d'électrostatique",
+          "url": "https://heavy-macaroon-94f.notion.site/4cc67e8baf004778831a13fd53e64c24?v=0e6d70a5352f4c4d8e251566f055e3d9&p=44f07970526f4407995833bd32d23b43&pm=c"
+        },
+        {
+          "title": "Exercices d'électrostatique",
+          "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/3ChxjAYB"
+        },
+        {
+          "title": "Cours et exercices d'électrostatique PDF",
+          "url": "https://file.notion.so/f/f/419de6c7-f572-4122-998e-9cc9bd3a997d/8a8b8342-df1f-4873-a934-3315e1bf3370/cours_exercices_examen_electrostatique_.pdf?id=ac5a58d2-0675-41cd-babd-ddabbc682a38&table=block&spaceId=419de6c7-f572-4122-998e-9cc9bd3a997d&expirationTimestamp=1703066400000&signature=UAJZ1K5z-gMs1xPOsGM7A2ZPuDiwPIvM5kYgmxAPLHc&downloadName=cours+%2Bexercices+%2Bexamen+electrostatique+.pdf"
+        },
+        {
+          "title": "Théorie et problèmes d'électrostatique PDF",
+          "url": "https://www.chercheinfo.com/uploads/-78a0978e40.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "circuit",
+      "title": "Circuits électriques",
+      "category": "physique",
+      "links": [
+        {
+          "title": "Electrokinetics Exercises - High Pass and Low Pass Filters",
+          "url": "https://www.google.com/search?q=exercices+%C3%A9lectrocin%C3%A9tique+prepa+filtres+passe+haut+filtre+passe+bas&oq=exercices+%C3%A9lectrocin%C3%A9tique+prepa+filtres+passe+haut+filtre+passe+bas&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIHCAEQIRigATIHCAIQIRigATIHCAMQIRigATIHCAQQIRigATIHCAUQIRigAdIBCTIyNjY4ajBqN6gCALACAA&sourceid=chrome&ie=UTF-8"
+        },
+        {
+          "title": "Electrokinetics Exercises PDF",
+          "url": "https://webetab.ac-bordeaux.fr/Etablissement/BDBorn/sections/postbac/prepasciences/physique/telech/docs20089/exelec2_20089.pdf"
+        },
+        {
+          "title": "Complex Impedance Calculation Exercises",
+          "url": "https://www.google.com/search?q=exercices+prepa+calcul+imp%C3%A9dance+complexe+thevenin+r%C3%A9gime+sinusoidal&sca_esv=592113278&sxsrf=AM9HkKkU8053GTI0kJb-eVa1Q3bPact6Yw%3A1702971546545&ei=mkiBZdPuIJebkdUPvue_8AQ&ved=0ahUKEwjTo-Cw_5qDAxWXTaQEHb7zD04Q4dUDCBA&uact=5&oq=exercices+prepa+calcul+imp%C3%A9dance+complexe+thevenin+r%C3%A9gime+sinusoidal&gs_lp=Egxnd3Mtd2l6LXNlcnAiRmV4ZXJjaWNlcyBwcmVwYSBjYWxjdWwgaW1ww6lkYW5jZSBjb21wbGV4ZSB0aGV2ZW5pbiByw6lnaW1lIHNpbnVzb2lkYWxInvvlBVDm1-UFWKH45QVwC3gCkAEBmAHIA6AB5R-qAQkwLjQuOC4yLjK4AQPIAQD4AQHCAgQQABhHwgIKEAAYRxjWBBiwA8ICBBAjGCfCAgQQIRgK4gMEGAAgQYgGAZAGBQ&sclient=gws-wiz-serp"
+        },
+        {
+          "title": "Electrokinetics Exercises and Solutions",
+          "url": "https://www.scribd.com/document/460094873/396-doc"
+        },
+        {
+          "title": "Electrokinetics TD Exercises PDF",
+          "url": "https://ressources.unisciel.fr/sillages/physique/td_electrocinetique/res/TDElec4.PDF"
+        },
+        {
+          "title": "Electric Circuits - Exercise 09",
+          "url": "https://ics.utc.fr/Electricite/Electricite_formats_web/CircElecRegVariable_webLatex/co/exercice_09.html"
+        },
+        {
+          "title": "Electric Circuits - Activity 08",
+          "url": "https://ics.utc.fr/Electricite/Electricite_formats_web/CircElecRegVariable_webLatex/co/activitecours_08.html"
+        },
+        {
+          "title": "Electric Circuits - Exercise 13",
+          "url": "https://ics.utc.fr/Electricite/Electricite_formats_web/CircElecRegVariable_webLatex/co/exercice_13.html"
+        },
+        {
+          "title": "Electric Circuits - Variable Regime Module",
+          "url": "https://ics.utc.fr/Electricite/Electricite_formats_web/CircElecRegVariable_webLatex/co/module_Circuits%20electriques%20en%20regime%20variable_2.html"
+        },
+        {
+          "title": "Electric Circuits - Exercise 07",
+          "url": "https://ics.utc.fr/Electricite/Electricite_formats_web/CircElecRegVariable_webLatex/co/exercice_07_1.html"
+        },
+        {
+          "title": "Passive Filters - Exercises and Solutions",
+          "url": "https://www.cours-et-exercices.com/2016/12/filtres-passifs-exercices-corriges.html"
+        },
+        {
+          "title": "Complete Filter Exercises PDF",
+          "url": "https://cpge-paradise.com/pdf/exo-filtres-complet.pdf"
+        },
+        {
+          "title": "Prepa Archive - Exercises and Solutions",
+          "url": "https://archiveprepa.tn/1mp.html#alg"
+        },
+        {
+          "title": "Prepa Archive Main Page",
+          "url": "https://archiveprepa.tn/"
+        },
+        {
+          "title": "Engineers World Blog",
+          "url": "https://engineersworldtn.blogspot.com/"
+        },
+        {
+          "title": "Impedance Exercises and Solutions",
+          "url": "http://physiquenetappliquee.free.fr/TD_Impedance.php"
+        }
+      ]
+    },
+    {
+      "slug": "meca",
+      "title": "Mécanique",
+      "category": "physique",
+      "links": [
+        {
+          "title": "Mechanics of Solids - Reference Change Exercises",
+          "url": "https://www.google.com/search?q=exercices+prepa+m%C3%A9canique+des+solides+changement+de+r%C3%A9ferentiel&oq=exercices+prepa+m%C3%A9canique+des+solides+changement+de+r%C3%A9ferentiel&gs_lcrp=EgZjaHJvbWUyBggAEEUYOdIBCTE0ODIwajBqN6gCALACAA&sourceid=chrome&ie=UTF-8"
+        },
+        {
+          "title": "Polytechnic Mechanics of a Point Exercises",
+          "url": "https://www.ensa.ac.ma/docs/pedagogie/MecDuPointMat_Polycop_Ex.pdf"
+        },
+        {
+          "title": "Mechanics of Solids - Poly and TD Exercises",
+          "url": "https://elkacimi.web.cern.ch/mecapm/poly_td_mp.pdf"
+        },
+        {
+          "title": "General Mechanics Resources",
+          "url": "https://heavy-macaroon-94f.notion.site/M-canique-g-n-rale-5a55261bddd647dbacbb8263c17133d9"
+        },
+        {
+          "title": "Mechanics of Solids - YouTube Playlist",
+          "url": "https://www.youtube.com/playlist?list=PLfn6LdHG-aCj-NhnEDWHVsMKszKyFYGIc"
+        },
+        {
+          "title": "Google Drive - Mechanics of Solids Resources",
+          "url": "https://drive.google.com/drive/folders/1ejVhgol4-dX_0DqwB7FNxr1ROYOy5aSy"
+        },
+        {
+          "title": "Mega - Mechanics Resources Folder 1",
+          "url": "https://mega.nz/folder/P2RxSS4K#EJFSICIRrjMyIqDzl8EJBg/folder/ingTHQjD"
+        },
+        {
+          "title": "Mega - Mechanics Resources Folder 2",
+          "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/TSRi0aQS"
+        },
+        {
+          "title": "Mechanics PDF - Complete Notes",
+          "url": "https://file.notion.so/f/f/419de6c7-f572-4122-998e-9cc9bd3a997d/68ccd58c-7b1c-4d5f-b43e-c4c869794a7d/mcanique_.pdf?id=0b92be3b-e167-4132-a66a-703de9bbea64&table=block&spaceId=419de6c7-f572-4122-998e-9cc9bd3a997d&expirationTimestamp=1703239200000&signature=2pgdlE7jjnqHxWTSjmCasaO_zmY3nKKLaNQz8Ee4x8Q&downloadName=m%C3%A9canique+.pdf"
+        },
+        {
+          "title": "Wikipedia - Kinetic Moment",
+          "url": "https://fr.wikipedia.org/wiki/Moment_cin%C3%A9tique"
+        },
+        {
+          "title": "Giac - Cardioid Equations",
+          "url": "https://www-fourier.ujf-grenoble.fr/~parisse/giac/doc/fr/casexo/casexo018.html#:~:text=18.8.1%20%C3%89quations%20d'une%20cardio%C3%AFde&text=y%3Da*(1%2Bcos,et%20de%20centre%20a%2F2."
+        },
+        {
+          "title": "Wikipedia - Momentum",
+          "url": "https://fr.wikipedia.org/wiki/Quantit%C3%A9_de_mouvement"
+        },
+        {
+          "title": "Wikipedia - Work Done by a Force",
+          "url": "https://fr.wikipedia.org/wiki/Travail_d%27une_force"
+        },
+        {
+          "title": "Bibmath - Differential Equations Resources",
+          "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mathsup/cours/equadiffs.html"
+        }
+      ]
+    },
+    {
+      "slug": "optique",
+      "title": "Optique",
+      "category": "physique",
+      "links": [
+        {
+          "title": "Exercices sur les dioptres sphériques",
+          "url": "https://www.google.com/search?q=exercices+prepa+optique+g%C3%A9om%C3%A9trique+dioptres+sph%C3%A9riques&oq=exercices+prepa+optique+g%C3%A9om%C3%A9trique+dioptres+sph%C3%A9riques&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIKCAEQABiABBiiBNIBCTIxODQwajBqN6gCALACAA&sourceid=chrome&ie=UTF-8#ip=1"
+        },
+        {
+          "title": "Exercices sur les miroirs et dioptres",
+          "url": "https://www.cours-et-exercices.com/2009/05/exercice-optique-miroirs-et-dioptres.html"
+        },
+        {
+          "title": "Exercices sur les miroirs sphériques",
+          "url": "https://www.google.com/search?q=exercices+prepa+optique+g%C3%A9om%C3%A9trique+mirroirs+sph%C3%A9riques&oq=exercices+prepa+optique+g%C3%A9om%C3%A9trique+mirroirs+sph%C3%A9riques&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIGCAEQIRgK0gEINjMwNmowajeoAgCwAgA&sourceid=chrome&ie=UTF-8"
+        },
+        {
+          "title": "TD sur les éléments sphériques et dioptres",
+          "url": "https://www.scribd.com/document/522736607/TD-3-finale-optique-geometrique-Elements-Spheriques-Miroirs-et-dioptres-spheriques-Pr-EL-JAROUDI"
+        },
+        {
+          "title": "Cours sur l'optique géométrique",
+          "url": "https://www.cpge-brizeux.fr/wordpress/wp-content/uploads/2015/10/Optique-g%C3%A9om%C3%A9trique-1.pdf"
+        },
+        {
+          "title": "Exercices corrigés sur les lentilles minces",
+          "url": "https://www.cours-et-exercices.com/2016/12/lentilles-minces-exercices-corriges.html"
+        },
+        {
+          "title": "PDF sur les dioptres et lentilles",
+          "url": "http://thierry.chave.free.fr/ex_dioptres_lentilles.pdf"
+        },
+        {
+          "title": "Exercices sur l'association de dioptres sphériques",
+          "url": "https://www.cours-et-exercices.com/2016/12/association-de-dioptres-spheriques.html"
+        }
+      ]
+    },
+    {
+      "slug": "electromag",
+      "title": "Électromagnétisme",
+      "category": "physique",
+      "links": [
+        {
+          "title": "Dossier Mega 1",
+          "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/rLA1WKZT"
+        },
+        {
+          "title": "Dossier Mega 2",
+          "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/PHJgHS5L"
+        }
+      ]
+    },
+    {
+      "slug": "electronique",
+      "title": "Électronique",
+      "category": "physique",
+      "links": [
+        {
+          "title": "Scribd Document: Diode à jonction PN",
+          "url": "https://www.scribd.com/document/465568757/TD-01-Diode-a-jonction-pn-corrige-exe5-1-4-pdf"
+        },
+        {
+          "title": "Google Drive Folder",
+          "url": "https://drive.google.com/drive/folders/11jnvfcFJ3cDbF4XvBNZ1QHtmg3yFinDL"
+        }
+      ]
+    },
+    {
+      "slug": "thermo",
+      "title": "Thermodynamique",
+      "category": "physique",
+      "links": [
+        {
+          "title": "Mega Folder",
+          "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/XChhzCIK"
+        },
+        {
+          "title": "Google Drive Folder",
+          "url": "https://drive.google.com/drive/folders/18-nz-U2bBuRwW9wWadSBfmw2lmeUoUVz"
+        },
+        {
+          "title": "Slideshare: Exercices Corrigés Chap. 2",
+          "url": "https://www.slideshare.net/mileuv/exercices-corrigs-chap-2-premier-principe-de-la-thermodynamique"
+        },
+        {
+          "title": "Exercices Corrigés Thermodynamique",
+          "url": "https://fac.umc.edu.dz/ista/pdf/cours/Exercices%20corrig%C3%A9sThermo%20Global.pdf"
+        },
+        {
+          "title": "TD Thermodynamique 4",
+          "url": "https://ressources.unisciel.fr/sillages/physique/td_thermo/res/TDThermo4.PDF"
+        },
+        {
+          "title": "Recherche Google: Première Loi de la Thermodynamique Exercices Corrigés",
+          "url": "https://www.google.com/search?q=thermodynamique+premiere+loi+de+la+thermodynamique+exercices+corrig%C3%A9s&oq=thermodynamique+premiere+loi+de+la+thermodynamique+exercices+corrig%C3%A9s&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIICAEQABgWGB4yCAgCEAAYFhgeMggIAxAAGBYYHjIICAQQABgWGB4yCAgFEAAYFhge0gEJMzI5NThqMGo3qAIAsAIA&sourceid=chrome&ie=UTF-8"
+        }
+      ]
+    },
+    {
+      "slug": "fr1",
+      "title": "Français 1",
+      "category": "langues",
+      "links": [
+        {
+          "title": "Podcast Français Facile - Les pronoms compléments en lui/leur",
+          "url": "https://www.podcastfrancaisfacile.com/grammaire/les-pronoms-complements-en-lui-leur-exercice.html"
+        },
+        {
+          "title": "Réussir à l'école - Pronom personnel",
+          "url": "https://www.reussiralecole.fr/pronom-personnel/"
+        },
+        {
+          "title": "Français Facile - Exercice sur les pronoms personnels",
+          "url": "https://www.francaisfacile.com/exercices/exercice-francais-2/exercice-francais-27009.php"
+        }
+      ]
+    },
+    {
+      "slug": "eng1",
+      "title": "Anglais 1",
+      "category": "langues",
+      "links": [
+        {
+          "title": "Dictionary.com",
+          "url": "https://www.dictionary.com/"
+        },
+        {
+          "title": "Thesaurus.com",
+          "url": "https://www.thesaurus.com/"
+        }
+      ]
+    },
+    {
+      "slug": "droit",
+      "title": "Droit",
+      "category": "langues",
+      "links": [
+        {
+          "title": "Jurisite Tunisie",
+          "url": "https://www.jurisitetunisie.com/textes/index.html"
+        }
+      ]
+    },
+    {
+      "slug": "eco",
+      "title": "Économie",
+      "category": "langues",
+      "links": [
+        {
+          "title": "Google Drive Folder 1",
+          "url": "https://drive.google.com/drive/folders/1blCRN09hMhZ_gGAC18_NK4F14S_bodez"
+        },
+        {
+          "title": "Google Drive Folder 2",
+          "url": "https://drive.google.com/drive/folders/1S_w9Famp7yzl86PqPiPsy2tiPQa8QLf2"
+        },
+        {
+          "title": "Shifts in Supply or Demand Interactive Practice",
+          "url": "https://mru.org/teacher-resources/active-learning/shifts-supply-or-demand-interactive-practice"
+        },
+        {
+          "title": "Shifts in Both Supply and Demand Curves Interactive Practice",
+          "url": "https://mru.org/teacher-resources/active-learning/shifts-both-supply-and-demand-curves-interactive-practice"
+        },
+        {
+          "title": "YouTube Video",
+          "url": "https://youtu.be/zwyvFHomT_A"
+        }
+      ]
+    }
+  ]
+}
