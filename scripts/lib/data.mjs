@@ -142,6 +142,19 @@ export function validateFields(fields) {
       throw new Error(`Invalid field in fields.json: ${JSON.stringify(field)}`);
     }
     fieldIds.add(field.id);
+    if (field.libraries !== undefined) {
+      if (!field.libraries || typeof field.libraries !== 'object' || Array.isArray(field.libraries)) throw new Error(`Invalid libraries for ${field.id}`);
+      for (const [year, library] of Object.entries(field.libraries)) {
+        const validYear = field.group === 'preparatory' ? year === '1' : ['2', '3', '4', '5'].includes(year);
+        if (!validYear || !library || typeof library !== 'object' || Array.isArray(library)) throw new Error(`Invalid library year for ${field.id}`);
+        for (const [type, items] of Object.entries(library)) {
+          if (!['videos', 'drives'].includes(type) || !Array.isArray(items) || items.some((item) =>
+            !item || typeof item.title !== 'string' || !item.title.trim() || typeof item.url !== 'string' || !/^https?:\/\//.test(item.url))) {
+            throw new Error(`Invalid ${type} library for ${field.id} year ${year}`);
+          }
+        }
+      }
+    }
     if (field.subjects !== undefined && !Array.isArray(field.subjects)) throw new Error(`Invalid subjects for ${field.id}`);
     for (const subject of field.subjects || []) {
       const validYear = field.group === 'preparatory' ? subject?.year === 1 : [2, 3, 4, 5].includes(subject?.year);

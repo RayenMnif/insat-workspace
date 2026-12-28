@@ -1,6 +1,6 @@
 export { breadcrumb, esc, externalLinkList, newIssueUrl, pluralize } from './components.mjs';
 export { layout } from './layout.mjs';
 export { homePage } from './pages/home.mjs';
-export { fieldPage, fieldYearPage, fieldYears, fieldYearPath, mpiPage } from './pages/workspace.mjs';
+export { fieldPage, fieldYearPage, fieldYears, fieldYearPath, fieldSections, fieldSectionPath, fieldSectionPage, mpiPage } from './pages/workspace.mjs';
 export { drivesPage, resourcesPage, searchPage, subjectPage, videosPage } from './pages/library.mjs';
 export { notFoundPage, redirectPage } from './pages/system.mjs';

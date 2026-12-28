@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { homePage, fieldPage, fieldYearPage, fieldYears } from '../src/templates/index.mjs';
+import { homePage, fieldPage, fieldYearPage, fieldYears, fieldSectionPage } from '../src/templates/index.mjs';
 
 const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
 const [site, fields] = await Promise.all([read('site'), read('fields')]);
@@ -35,6 +35,19 @@ test('year workspaces only render subjects for their year', () => {
   const page = fieldYearPage({ site, field, year: 3 });
   assert.match(page, /id="subject-0"/);
   assert.match(page, /Example subject/);
-  assert.match(page, /https:\/\/example\.test\/course/);
+  const resources = fieldSectionPage({ site, field, year: 3, section: 'resources' });
+  assert.match(resources, /https:\/\/example\.test\/course/);
+  assert.match(page, /href="year-3\/resources.html#subject-0"/);
+  assert.match(page, /href="year-3\/videos.html"/);
+  assert.match(page, /href="year-3\/drives.html"/);
+  assert.match(page, /Everything for your semester/);
   assert.doesNotMatch(page, /Other subject/);
+});
+test('year libraries display their own videos and drives', () => {
+  const field = { ...fields.find((item) => item.id === 'gl'), libraries: {
+    3: { videos: [{ title: 'Lecture', url: 'https://example.test/video' }], drives: [{ title: 'Folder', url: 'https://example.test/drive' }] },
+  } };
+  assert.match(fieldSectionPage({ site, field, year: 3, section: 'videos' }), /https:\/\/example\.test\/video/);
+  assert.match(fieldSectionPage({ site, field, year: 3, section: 'drives' }), /https:\/\/example\.test\/drive/);
+  assert.match(fieldSectionPage({ site, field, year: 4, section: 'videos' }), /Coming soon/);
 });

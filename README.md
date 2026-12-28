@@ -56,6 +56,7 @@ The root `index.html` is the shared directory. MPI is at `mpi.html` and keeps it
 
 Edit `src/data/fields.json` to update field names, descriptions and the `available` status shown on the homepage. For a non-MPI field, add a `subjects` array to its entry when the curriculum is known. Each subject has a `title`, a numeric `year` (1 for CBA, 2–5 for engineering fields), and an optional `links` array of objects with `title` and an absolute HTTP(S) `url`. An empty or omitted links array displays a resource placeholder. Empty years display a subject-list placeholder. New subjects and links are included in search on the next build.
 
+Each year workspace includes links to files and exams, YouTube videos, shared drives and its subjects. For non-MPI fields, subject links populate the resources page. To populate videos and drives, add an optional `libraries` object to the field in `fields.json`, keyed by year. Each year can contain `videos` and `drives` arrays of `{ "title": "...", "url": "https://..." }` links. Empty libraries show a coming-soon message.
 MPI content remains in `subjects.json`, `links.json`, `videos.json` and `drives.json`.
 
 ## Search

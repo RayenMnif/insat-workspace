@@ -1,4 +1,4 @@
-import { fieldYears, fieldYearPath } from '../../src/templates/index.mjs';
+import { fieldYears, fieldYearPath, fieldSections, fieldSectionPath } from '../../src/templates/index.mjs';
 import { access, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -106,6 +106,9 @@ export async function verifySeo(dist, baseUrl, site, subjects, fields) {
     'mpi.html',
     ...fields.filter((f) => f.id !== 'mpi').map((f) => `fields/${f.id}.html`),
     ...fields.filter((f) => f.id !== 'mpi').flatMap((f) => fieldYears(f).map((year) => fieldYearPath(f, year))),
+    ...fields.filter((f) => f.id !== 'mpi').flatMap((f) =>
+      fieldYears(f).flatMap((year) => fieldSections.map((section) => fieldSectionPath(f, year, section)))
+    ),
     'resources.html',
     'videos.html',
     'drives.html',

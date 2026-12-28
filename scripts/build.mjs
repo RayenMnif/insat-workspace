@@ -7,6 +7,9 @@ import {
   fieldYearPage,
   fieldYears,
   fieldYearPath,
+  fieldSections,
+  fieldSectionPath,
+  fieldSectionPage,
   homePage,
   mpiPage,
   notFoundPage,
@@ -96,6 +99,9 @@ async function build() {
     await writePage(`fields/${field.id}.html`, fieldPage({ site, field }));
     for (const year of fieldYears(field)) {
       await writePage(fieldYearPath(field, year), fieldYearPage({ site, field, year }));
+      for (const section of fieldSections) {
+        await writePage(fieldSectionPath(field, year, section), fieldSectionPage({ site, field, year, section }));
+      }
     }
   }
   await writePage('resources.html', resourcesPage({ site, categories, subjects, links }));
@@ -131,6 +137,9 @@ async function build() {
     new URL('mpi.html', baseUrl).href,
     ...fields.filter((field) => field.id !== 'mpi').map((field) => new URL(`fields/${field.id}.html`, baseUrl).href),
     ...fields.filter((field) => field.id !== 'mpi').flatMap((field) => fieldYears(field).map((year) => new URL(fieldYearPath(field, year), baseUrl).href)),
+    ...fields.filter((field) => field.id !== 'mpi').flatMap((field) =>
+      fieldYears(field).flatMap((year) => fieldSections.map((section) => new URL(fieldSectionPath(field, year, section), baseUrl).href))
+    ),
     new URL('resources.html', baseUrl).href,
     new URL('videos.html', baseUrl).href,
     new URL('drives.html', baseUrl).href,

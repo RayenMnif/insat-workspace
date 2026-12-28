@@ -37,30 +37,86 @@ export function fieldPage({ site, field }) {
     active: 'workspaces', body });
 }
 
+export const fieldSections = ['resources', 'videos', 'drives'];
+export const fieldSectionPath = (field, year, section) => `fields/${field.id}/year-${year}/${section}.html`;
+
+const sectionDetails = {
+  resources: { title: 'Files, exams & resources', icon: 'file', text: 'Course files, tutorials, exercises and past exams organized by subject.', cta: 'Browse resources' },
+  videos: { title: 'YouTube library', icon: 'video', text: 'Videos and playlists to help you revise your subjects.', cta: 'Watch videos' },
+  drives: { title: 'Shared drives', icon: 'folder', text: 'Shared folders and study documents from students.', cta: 'Open drives' },
+};
+
 export function fieldYearPage({ site, field, year }) {
   const subjects = (field.subjects || []).map((subject, id) => ({ ...subject, id })).filter((subject) => subject.year === year);
-  const content = subjects.length ? `<ul class="subject-grid">${subjects.map((subject) => `<li class="panel" id="subject-${subject.id}">
-    <h3>${esc(subject.title)}</h3>
-    ${subject.links?.length ? externalLinkList(subject.links) : '<p class="meta">Resources coming soon.</p>'}
+  const features = fieldSections.map((section) => {
+    const detail = sectionDetails[section];
+    return `<a class="feature" href="year-${year}/${section}.html">
+      <span class="feature-icon">${icon(detail.icon)}</span>
+      <h3>${esc(detail.title)}</h3><p>${esc(detail.text)}</p>
+      <span class="more">${esc(detail.cta)} ${icon('arrow-right')}</span>
+    </a>`;
+  }).join('\n');
+  const content = subjects.length ? `<ul class="subject-grid">${subjects.map((subject) => `<li>
+    <a class="subject-card" id="subject-${subject.id}" href="year-${year}/resources.html#subject-${subject.id}">
+      <h3>${esc(subject.title)}</h3><span class="meta">${pluralize(subject.links?.length || 0, 'resource')}</span>
+      <span class="go">Open resources ${icon('arrow-right')}</span>
+    </a>
   </li>`).join('\n')}</ul>` : `<div class="placeholder-panel">
     <div><h3>Subjects coming soon</h3><p>Year ${year} subjects and resources will appear here when they are added.</p></div>
   </div>`;
   const path = fieldYearPath(field, year);
-  const body = `<div class="container">
+  const body = `<section class="hero"><div class="container">
     ${breadcrumb('../../', [{ label: 'Home', href: 'index.html' }, { label: field.name, href: `fields/${field.id}.html` }, { label: `Year ${year}` }])}
-    <header class="page-header"><p class="eyebrow">${esc(field.description)}</p>
-      <h1>${esc(field.name)} Year ${year} Workspace</h1>
-      <p class="lead">Courses, tutorials, practical work and past exams for ${esc(field.name)} year ${year}.</p>
-    </header>
-  </div>
-  <div class="container page-body">
-    <section class="resource-section"><div class="section-title-row"><h2>Subjects</h2>
-      <span class="count-badge">${subjects.length ? pluralize(subjects.length, 'subject') : 'Subject list pending'}</span>
-    </div>${content}</section>
+    <p class="eyebrow">${esc(field.description)}</p>
+    <h1 class="workspace-title">${esc(field.name)} Year ${year} Workspace</h1>
+    <p class="lead">Courses, tutorials, practical work and past exams for ${esc(field.name)} year ${year}.</p>
+    <div class="actions">
+      <a class="btn" href="year-${year}/resources.html">${icon('book')} Browse resources</a>
+      <a class="btn btn-secondary" href="year-${year}/videos.html">${icon('video')} Watch videos</a>
+    </div>
+  </div></section>
+  <section class="section"><div class="container">
+    <div class="section-head"><h2>Everything for your semester</h2><p>Three ways to find what you need: course resources, videos and shared drives.</p></div>
+    <div class="feature-grid">${features}</div>
+  </div></section>
+  <section class="section section-alt"><div class="container">
+    <div class="section-head"><h2>Browse ${esc(field.name)} subjects</h2><p>Explore the subjects for year ${year}.</p></div>
+    ${content}
     <p class="back-link"><a href="../${esc(field.id)}.html">${icon('arrow-left')} Back to ${esc(field.name)} years</a></p>
-  </div>`;
+  </div></section>`;
   return layout({ site, baseUrl: site.url, path, root: '../../', title: `${field.name} Year ${year} Workspace`,
     description: `Explore the INSAT ${field.name} year ${year} workspace for subjects, course materials, tutorials and past exam resources.`,
+    active: 'workspaces', body });
+}
+
+export function fieldSectionPage({ site, field, year, section }) {
+  const detail = sectionDetails[section];
+  const subjects = (field.subjects || []).map((subject, id) => ({ ...subject, id })).filter((subject) => subject.year === year);
+  let content;
+  if (section === 'resources' && subjects.length) {
+    content = subjects.map((subject) => `<section class="resource-section" id="subject-${subject.id}">
+      <div class="section-title-row"><h2>${esc(subject.title)}</h2></div>
+      <div class="panel">${subject.links?.length ? externalLinkList(subject.links) : '<p class="meta">Resources coming soon.</p>'}</div>
+    </section>`).join('\n');
+  } else {
+    const items = field.libraries?.[year]?.[section] || [];
+    content = items.length ? `<div class="panel">${externalLinkList(items)}</div>` : `<div class="placeholder-panel">
+      <div><h2>Coming soon</h2><p>${esc(detail.title)} for ${esc(field.name)} year ${year} will appear here when added.</p></div>
+    </div>`;
+  }
+  const path = fieldSectionPath(field, year, section);
+  const body = `<div class="container">
+    ${breadcrumb('../../../', [{ label: 'Home', href: 'index.html' }, { label: field.name, href: `fields/${field.id}.html` },
+      { label: `Year ${year}`, href: fieldYearPath(field, year) }, { label: detail.title }])}
+    <header class="page-header"><p class="eyebrow">${esc(field.name)} · Year ${year}</p>
+      <h1>${esc(detail.title)}</h1><p class="lead">${esc(detail.text)}</p>
+    </header>
+  </div>
+  <div class="container page-body">${content}
+    <p class="back-link"><a href="../year-${year}.html">${icon('arrow-left')} Back to ${esc(field.name)} year ${year}</a></p>
+  </div>`;
+  return layout({ site, baseUrl: site.url, path, root: '../../../', title: `${field.name} Year ${year} · ${detail.title}`,
+    description: `Explore ${detail.title.toLowerCase()} for INSAT ${field.name} year ${year}, including study materials shared by students.`,
     active: 'workspaces', body });
 }
 export function mpiPage({ site, categories, subjects, videos, stats }) {
