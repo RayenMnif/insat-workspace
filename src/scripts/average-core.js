@@ -1,3 +1,5 @@
+export const GRADES_KEY = 'insat-grades';
+
 export function parseGrade(value) {
   if (typeof value === 'number') return Number.isFinite(value) && value >= 0 && value <= 20 ? value : NaN;
   const text = String(value ?? '').trim().replace(',', '.');
@@ -34,4 +36,20 @@ export function computeAverage(entries) {
   if (invalid) return { average: null, totalCoef, count, invalid: true };
   if (!count) return { average: null, totalCoef: 0, count: 0, invalid: false };
   return { average: Number((weighted / totalCoef).toFixed(2)), totalCoef, count, invalid: false };
+}
+
+export function parseSavedGrades(raw) {
+  const saved = { program: '', rows: {} };
+  try {
+    const value = JSON.parse(raw);
+    if (typeof value?.program === 'string') saved.program = value.program;
+    for (const [key, row] of Object.entries(value?.rows ?? {})) {
+      if (typeof row?.grade === 'string' && typeof row?.coefficient === 'string') {
+        saved.rows[key] = { grade: row.grade, coefficient: row.coefficient };
+      }
+    }
+  } catch {
+    // Unreadable data starts an empty calculator.
+  }
+  return saved;
 }

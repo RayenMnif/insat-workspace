@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { findMatches, highlightSegments, indexEntry, normalize } from '../src/scripts/search-core.js';
+import { findCloseMatches, findMatches, highlightSegments, indexEntry, normalize } from '../src/scripts/search-core.js';
 
 const entries = [
   {
@@ -44,6 +44,15 @@ test('findMatches requires every word and handles empty or missing queries', () 
   assert.equal(findMatches(entries, 'electrostatique gauss').length, 1);
   assert.equal(findMatches(entries, 'zzznotfound').length, 0);
   assert.equal(findMatches(entries, '   ').length, 0);
+});
+
+test('findCloseMatches forgives small typos but not unrelated words', () => {
+  const titles = (query) => findCloseMatches(entries, query).map((result) => result.entry.title);
+  assert.equal(titles('electrostatiqe')[0], 'Électrostatique');
+  assert.deepEqual(titles('theorme guass'), ['Théorème de Gauss']);
+  assert.deepEqual(titles('zzznotfound'), []);
+  assert.deepEqual(titles('dx'), []);
+  assert.deepEqual(titles(' '), []);
 });
 
 test('findMatches searches subject tags', () => {

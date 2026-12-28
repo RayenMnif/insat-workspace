@@ -6,7 +6,10 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
   const programs = fields.map((field) => ({
     ...field,
     subjects: field.id === 'mpi' && !(field.subjects?.length)
-      ? mpiSubjects.map((subject) => ({ title: subject.title }))
+      ? mpiSubjects.map((subject) => ({
+          title: subject.title,
+          semester: Number(subject.tags?.find((tag) => /^semester [12]$/.test(tag))?.slice(-1)) || undefined,
+        }))
       : field.subjects || [],
   }));
   const defaultId = programs.find((field) => field.subjects.length > 0)?.id || programs[0]?.id || '';
@@ -19,13 +22,15 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
 
   const panels = programs
     .map((field) => {
-      const rows = field.subjects
+      const groups = new Map();
+      for (const subject of field.subjects) {
+        const label = [subject.year ? `Year ${subject.year}` : '', subject.semester ? `Semester ${subject.semester}` : ''].filter(Boolean).join(' · ');
+        groups.set(label, [...(groups.get(label) || []), subject]);
+      }
+      const renderRows = (label, subjects) => subjects
         .map((subject) => {
-          const meta = [subject.year ? `Year ${subject.year}` : '', subject.semester ? `Semester ${subject.semester}` : '']
-            .filter(Boolean)
-            .join(' · ');
-          return `<li class="average-row" data-average-row>
-          <span class="average-subject"><strong>${esc(subject.title)}</strong>${meta ? `<small>${esc(meta)}</small>` : ''}</span>
+          return `<li class="average-row" data-average-row data-average-key="${esc([field.id, label, subject.title].join('|'))}">
+          <span class="average-subject"><strong>${esc(subject.title)}</strong></span>
           <label class="average-input"><span class="visually-hidden">Mark out of 20 for ${esc(subject.title)}</span><input type="text" inputmode="decimal" placeholder="—" autocomplete="off" data-average-note></label>
           <label class="average-input"><span class="visually-hidden">Coefficient for ${esc(subject.title)}</span><input type="text" inputmode="decimal" value="${esc(String(subject.coefficient ?? 1))}" autocomplete="off" data-average-coef></label>
         </li>`;
@@ -33,7 +38,10 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
         .join('\n');
       const content = field.subjects.length
         ? `<div class="average-row average-row-head" aria-hidden="true"><span>Subject</span><span>Mark /20</span><span>Coef.</span></div>
-        <ol class="average-rows">${rows}</ol>`
+        ${[...groups].sort(([a], [b]) => a.localeCompare(b)).map(([label, subjects]) => `<section data-average-group>
+          ${label ? `<h2 class="average-group-title">${esc(label)} <span data-average-group-value></span></h2>` : ''}
+          <ol class="average-rows">${renderRows(label, subjects)}</ol>
+        </section>`).join('\n')}`
         : '<p class="average-empty">Subjects for this program will be added soon.</p>';
       return `<div class="average-panel" data-average-panel="${esc(field.id)}"${field.id === defaultId ? '' : ' hidden'}>
         ${content}
@@ -71,7 +79,8 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
       <p class="average-result-meta" data-average-meta>Enter a mark to see your average.</p>
       <p class="average-message" role="status" aria-live="polite" data-average-message></p>
       <button class="btn btn-secondary" type="button" data-average-reset aria-label="Reset marks">${icon('refresh')}<span>Reset marks</span></button>
-      <p class="average-hint">Weighted average: each mark is multiplied by its coefficient. Subjects without a mark are ignored.</p>
+      <p class="average-hint">Weighted average: each mark is multiplied by its coefficient. Subjects without a mark are ignored. Coefficients start at 1: enter the ones from your program.</p>
+      <p class="average-hint">Your marks are saved in this browser only.</p>
     </aside>
   </div>
   <noscript><p class="placeholder-panel">The calculator needs JavaScript to run.</p></noscript>

@@ -1,4 +1,5 @@
-import { findMatches, highlightSegments, indexEntry } from './search-core.js';
+import { findCloseMatches, findMatches } from './search-core.js';
+import { loadIndex, resultItem } from './search-ui.js';
 
 const toggle = document.querySelector('[data-search-toggle]');
 const panel = document.querySelector('[data-search-panel]');
@@ -11,22 +12,18 @@ function initHeaderSearch() {
   const listEl = panel.querySelector('[data-site-search-list]');
   const moreEl = panel.querySelector('[data-site-search-more]');
   const root = panel.dataset.searchRoot || '';
-  const TYPE_ICON = { Workspace: 'folder', Subject: 'book', Resource: 'file', Video: 'video', Drive: 'folder' };
   const MAX_RESULTS = 6;
   let entries = null;
   let loading = false;
   let loadError = false;
 
   function prefetchIndex() {
-    if (entries || loading || loadError) return;
+    if (entries || loading) return;
     loading = true;
-    fetch(`${root}assets/search-index.json`)
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json();
-      })
+    loadError = false;
+    loadIndex(root)
       .then((data) => {
-        entries = data.map(indexEntry);
+        entries = data;
       })
       .catch(() => {
         loadError = true;
@@ -44,66 +41,6 @@ function initHeaderSearch() {
       prefetchIndex();
       if (input) input.focus();
     }
-  }
-
-  function makeIcon(name) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'icon');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', `#icon-${name}`);
-    svg.append(use);
-    return svg;
-  }
-
-  function setHighlighted(el, text, query) {
-    for (const segment of highlightSegments(text, query)) {
-      if (segment.match) {
-        const mark = document.createElement('mark');
-        mark.textContent = segment.text;
-        el.append(mark);
-      } else {
-        el.append(segment.text);
-      }
-    }
-  }
-
-  function addResult(entry, query) {
-    const li = document.createElement('li');
-    const link = document.createElement('a');
-    link.className = 'search-result search-result-compact';
-    link.href = entry.external ? entry.url : `${root}${entry.url}`;
-    if (entry.external) {
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-    }
-
-    const icon = document.createElement('span');
-    icon.className = 'result-icon';
-    icon.append(makeIcon(TYPE_ICON[entry.type] || 'file'));
-
-    const content = document.createElement('span');
-    content.className = 'result-content';
-    const title = document.createElement('span');
-    title.className = 'result-title';
-    setHighlighted(title, entry.title, query);
-    const meta = document.createElement('span');
-    meta.className = 'result-meta';
-    const type = document.createElement('span');
-    type.className = 'result-type';
-    type.textContent = entry.type;
-    meta.append(type);
-    const metaText = document.createElement('span');
-    setHighlighted(metaText, entry.meta, query);
-    meta.append(metaText);
-    content.append(title, meta);
-
-    const arrow = makeIcon(entry.external ? 'external' : 'arrow-right');
-    arrow.classList.add('result-arrow');
-    link.append(icon, content, arrow);
-    li.append(link);
-    return li;
   }
 
   function renderResults() {
@@ -125,16 +62,18 @@ function initHeaderSearch() {
       moreEl.hidden = true;
       return;
     }
-    const matches = findMatches(entries, query);
+    const exact = findMatches(entries, query);
+    const matches = exact.length ? exact : findCloseMatches(entries, query);
     listEl.replaceChildren();
     if (matches.length === 0) {
       statusEl.textContent = `No results for “${query}”.`;
       moreEl.hidden = true;
       return;
     }
-    statusEl.textContent = `${matches.length} ${matches.length === 1 ? 'result' : 'results'} for “${query}”`;
+    const total = `${matches.length} ${matches.length === 1 ? 'result' : 'results'}`;
+    statusEl.textContent = exact.length ? `${total} for “${query}”` : `Nothing matches “${query}” exactly. ${total} with a similar spelling:`;
     const fragment = document.createDocumentFragment();
-    for (const { entry } of matches.slice(0, MAX_RESULTS)) fragment.append(addResult(entry, query));
+    for (const { entry } of matches.slice(0, MAX_RESULTS)) fragment.append(resultItem(entry, query, root));
     listEl.append(fragment);
     moreEl.hidden = false;
     moreEl.href = `${root}search.html?q=${encodeURIComponent(query)}`;
@@ -149,7 +88,21 @@ function initHeaderSearch() {
     setOpen(panel.hidden);
   });
 
-  if (input) input.addEventListener('input', renderResults);
+  if (input) {
+    input.addEventListener('input', () => {
+      prefetchIndex();
+      renderResults();
+    });
+  }
+
+  panel.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const stops = [input, ...resultsEl.querySelectorAll('a[href]')].filter((el) => el.offsetParent);
+    const next = stops[stops.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : -1)];
+    if (!next || !stops.includes(document.activeElement)) return;
+    event.preventDefault();
+    next.focus();
+  });
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !panel.hidden) {

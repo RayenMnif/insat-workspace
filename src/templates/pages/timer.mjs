@@ -8,7 +8,7 @@ export function timerPage({ site }) {
   <header class="page-header">
     <p class="eyebrow">Focus</p>
     <h1>Study timer</h1>
-    <p class="lead">Use the Pomodoro technique or a custom countdown, then track your focus sessions and study stats.</p>
+    <p class="lead">Use the Pomodoro technique or a custom countdown, then track your focus sessions and study stats. Timers keep their time if you reload or leave the page.</p>
   </header>
 </div>
 <div class="container page-body">
@@ -78,7 +78,7 @@ export function timerPage({ site }) {
         <div class="timer-stat"><dt>Total focus time</dt><dd data-stat-total-focus>0s</dd></div>
       </dl>
       <p class="stats-history-title">Last 7 days · focus time</p>
-      <div class="stats-chart" data-stats-chart></div>
+      <ol class="stats-chart" data-stats-chart></ol>
     </aside>
   </div>
   <noscript><p class="placeholder-panel">The study timer needs JavaScript to run.</p></noscript>

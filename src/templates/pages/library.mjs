@@ -1,10 +1,11 @@
-import { breadcrumb, driveLinkList, esc, externalLinkList, favoritesSection, newIssueUrl, NEW_TAB, pluralize, tagList } from '../components.mjs';
+import { breadcrumb, driveLinkList, esc, externalLinkList, favoritesSection, newIssueUrl, NEW_TAB, pluralize, tagList, videoCard } from '../components.mjs';
 import { icon } from '../icons.mjs';
 import { breadcrumbLd, collectionLd, layout } from '../layout.mjs';
 
 const siteUrl = (baseUrl) => new URL('', baseUrl).href;
+const subjectVideos = (videos, subject) => videos.filter((video) => video.subjects?.includes(subject.slug));
 
-export function resourcesPage({ site, categories, subjects, links }) {
+export function resourcesPage({ site, categories, subjects, links, videos = [] }) {
   const baseUrl = site.url;
   const path = 'resources.html';
   const description =
@@ -18,16 +19,17 @@ export function resourcesPage({ site, categories, subjects, links }) {
     .map((cat) => {
       const list = subjects.filter((s) => s.category === cat.id);
       const cards = list
-        .map(
-          (subject) => `<li>
+        .map((subject) => {
+          const videoCount = subjectVideos(videos, subject).length;
+          return `<li>
   <a class="subject-card" href="subjects/${esc(subject.slug)}.html">
     <h3>${esc(subject.title)}</h3>
-    <span class="meta">${pluralize(subject.links.length, 'resource')}</span>
+    <span class="meta">${pluralize(subject.links.length, 'resource')}${videoCount ? ` · ${pluralize(videoCount, 'video')}` : ''}</span>
     ${tagList(subject.tags)}
     <span class="go">Open resources ${icon('arrow-right')}</span>
   </a>
-</li>`
-        )
+</li>`;
+        })
         .join('\n');
       return `<section class="resource-section" id="${esc(cat.id)}">
   <div class="section-title-row">
@@ -87,11 +89,23 @@ ${externalLinkList(links.items)}
   });
 }
 
-export function subjectPage({ site, subject, category, related = [] }) {
+export function subjectPage({ site, subject, category, related = [], videos = [] }) {
   const baseUrl = site.url;
   const path = `subjects/${subject.slug}.html`;
   const semester = subject.tags?.find((tag) => tag.startsWith('semester ') && !subject.title.toLowerCase().includes(tag));
   const description = `${subject.title}, MPI at INSAT. ${subject.summary}`;
+  const ownVideos = subjectVideos(videos, subject);
+  const videoList = ownVideos.length
+    ? `<section class="resource-section" id="videos">
+    <div class="section-title-row">
+      <h2>Videos</h2>
+      <span class="count-badge">${pluralize(ownVideos.length, 'video')}</span>
+    </div>
+    <ul class="video-grid">
+${ownVideos.map((video) => videoCard(video, { root: '../', heading: 3 })).join('\n')}
+    </ul>
+  </section>`
+    : '';
   const relatedList = related.length
     ? `<section class="resource-section">
     <div class="section-title-row">
@@ -115,6 +129,7 @@ ${related.map((item) => `      <li><a href="../subjects/${esc(item.slug)}.html">
   <div class="panel">
 ${externalLinkList(subject.links)}
   </div>
+${videoList}
   <p class="back-link"><a href="../resources.html">${icon('arrow-left')} Back to all resources</a></p>
 ${relatedList}
 </div>`;
@@ -144,24 +159,7 @@ export function videosPage({ site, videos }) {
   const baseUrl = site.url;
   const path = 'videos.html';
   const description = `${videos.length} YouTube videos and playlists for first-year MPI subjects at INSAT, including algebra, analysis, algorithms, electronics, mechanics and electromagnetism.`;
-  const cards = videos
-    .map((video, index) => {
-      const loading = index < 3 ? 'eager' : 'lazy';
-      return `<li>
-  <a class="video-card" href="${esc(video.url)}" target="_blank" rel="noopener noreferrer">
-    <span class="video-media">
-      <img src="${esc(video.thumb)}" alt="" width="480" height="270" loading="${loading}" decoding="async" draggable="false">
-      <span class="play-badge">${icon('play-fill')}</span>
-    </span>
-    <div class="video-body">
-      <p class="video-tag">${esc(video.subject)}</p>
-      <h2>${esc(video.title)}</h2>
-      <span class="video-watch">Watch on YouTube ${icon('external')}${NEW_TAB}</span>
-    </div>
-  </a>
-</li>`;
-    })
-    .join('\n');
+  const cards = videos.map((video, index) => videoCard(video, { loading: index < 3 ? 'eager' : 'lazy' })).join('\n');
 
   const body = `<div class="container">
   ${breadcrumb('', [{ label: 'Home', href: 'index.html' }, { label: 'MPI', href: 'mpi.html' }, { label: 'Videos' }])}
@@ -229,6 +227,7 @@ export function searchPage({ site }) {
   </div>
   <div class="search-filters" role="group" aria-label="Filter results by type" data-search-filters hidden>
     <button type="button" class="search-filter" data-search-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="search-filter" data-search-filter="Workspace" aria-pressed="false">Workspaces</button>
     <button type="button" class="search-filter" data-search-filter="Subject" aria-pressed="false">Subjects</button>
     <button type="button" class="search-filter" data-search-filter="Resource" aria-pressed="false">Resources</button>
     <button type="button" class="search-filter" data-search-filter="Video" aria-pressed="false">Videos</button>

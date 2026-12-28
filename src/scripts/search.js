@@ -1,4 +1,5 @@
-import { findMatches, highlightSegments, indexEntry } from './search-core.js';
+import { findCloseMatches, findMatches } from './search-core.js';
+import { loadIndex, resultItem } from './search-ui.js';
 
 (function () {
   const form = document.querySelector('[data-search-form]');
@@ -10,13 +11,29 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
   const filtersEl = document.querySelector('[data-search-filters]');
   if (!form || !input || !statusEl || !listEl) return;
 
-  const TYPE_ICON = { Workspace: 'folder', Subject: 'book', Resource: 'file', Video: 'video', Drive: 'folder' };
   const UNAVAILABLE = 'Search is unavailable right now. Please try again later or browse the resources pages.';
-  const indexUrl = 'assets/search-index.json';
   let entries = null;
+  let loading = false;
   let loadError = false;
   let activeFilter = 'all';
   let urlTimer;
+
+  function load() {
+    if (entries || loading) return;
+    loading = true;
+    loadError = false;
+    loadIndex()
+      .then((data) => {
+        entries = data;
+      })
+      .catch(() => {
+        loadError = true;
+      })
+      .finally(() => {
+        loading = false;
+        render();
+      });
+  }
 
   function updateUrl(query) {
     try {
@@ -27,73 +44,6 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
     } catch {
       // Ignore history errors (for example when opened from file://).
     }
-  }
-
-  function setHighlighted(el, text, query) {
-    for (const segment of highlightSegments(text, query)) {
-      if (segment.match) {
-        const mark = document.createElement('mark');
-        mark.textContent = segment.text;
-        el.append(mark);
-      } else {
-        el.append(segment.text);
-      }
-    }
-  }
-
-  function makeIcon(name) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'icon');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', `#icon-${name}`);
-    svg.append(use);
-    return svg;
-  }
-
-  function addResult(entry, query) {
-    const li = document.createElement('li');
-    const link = document.createElement('a');
-    link.className = 'search-result';
-    link.href = entry.url;
-    if (entry.external) {
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-    }
-
-    const icon = document.createElement('span');
-    icon.className = 'result-icon';
-    icon.append(makeIcon(TYPE_ICON[entry.type] || 'file'));
-
-    const content = document.createElement('span');
-    content.className = 'result-content';
-    const title = document.createElement('span');
-    title.className = 'result-title';
-    setHighlighted(title, entry.title, query);
-    const meta = document.createElement('span');
-    meta.className = 'result-meta';
-    const type = document.createElement('span');
-    type.className = 'result-type';
-    type.textContent = entry.type;
-    meta.append(type);
-    const metaText = document.createElement('span');
-    setHighlighted(metaText, entry.meta, query);
-    meta.append(metaText);
-    content.append(title, meta);
-
-    const arrow = makeIcon(entry.external ? 'external' : 'arrow-right');
-    arrow.classList.add('result-arrow');
-    link.append(icon, content, arrow);
-
-    if (entry.external) {
-      const hint = document.createElement('span');
-      hint.className = 'visually-hidden';
-      hint.textContent = ' (opens in new tab)';
-      link.append(hint);
-    }
-    li.append(link);
-    return li;
   }
 
   function render() {
@@ -121,7 +71,8 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
         button.setAttribute('aria-pressed', String(button.dataset.searchFilter === activeFilter));
       }
     }
-    const allMatches = findMatches(entries, query);
+    const exact = findMatches(entries, query);
+    const allMatches = exact.length ? exact : findCloseMatches(entries, query);
     const matches = activeFilter === 'all' ? allMatches : allMatches.filter(({ entry }) => entry.type === activeFilter);
     if (matches.length === 0) {
       statusEl.textContent =
@@ -131,9 +82,13 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
       if (allMatches.length === 0 && suggestionsEl) suggestionsEl.hidden = false;
       return;
     }
-    statusEl.textContent = `${matches.length} ${matches.length === 1 ? 'result' : 'results'} for “${query}”${activeFilter === 'all' ? '' : ` in ${activeFilter.toLowerCase()}s`}`;
+    const total = `${matches.length} ${matches.length === 1 ? 'result' : 'results'}`;
+    const scope = activeFilter === 'all' ? '' : ` in ${activeFilter.toLowerCase()}s`;
+    statusEl.textContent = exact.length
+      ? `${total} for “${query}”${scope}`
+      : `Nothing matches “${query}” exactly. ${total} with a similar spelling${scope}:`;
     const fragment = document.createDocumentFragment();
-    for (const { entry } of matches) fragment.append(addResult(entry, query));
+    for (const { entry } of matches) fragment.append(resultItem(entry, query));
     listEl.append(fragment);
   }
 
@@ -144,6 +99,7 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
   }
 
   input.addEventListener('input', () => {
+    load();
     render();
     clearTimeout(urlTimer);
     urlTimer = setTimeout(() => updateUrl(input.value.trim()), 300);
@@ -153,6 +109,7 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
     event.preventDefault();
     clearTimeout(urlTimer);
     updateUrl(input.value.trim());
+    load();
     render();
   });
 
@@ -188,17 +145,5 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
   input.value = initial;
   render();
 
-  fetch(indexUrl)
-    .then((response) => {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.json();
-    })
-    .then((data) => {
-      entries = data.map(indexEntry);
-      render();
-    })
-    .catch(() => {
-      loadError = true;
-      render();
-    });
+  load();
 })();

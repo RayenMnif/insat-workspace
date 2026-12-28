@@ -1,10 +1,17 @@
 export const STATS_KEY = 'insat-study-stats';
+export const TIMER_KEY = 'insat-timer-state';
 
 export const POMODORO_MODES = {
   work: { label: 'Focus session', seconds: 25 * 60 },
   short: { label: 'Short break', seconds: 5 * 60 },
   long: { label: 'Long break', seconds: 15 * 60 },
 };
+
+// Every fourth focus session of the day earns the long break.
+export function nextPomodoroMode(mode, sessionsToday) {
+  if (mode !== 'work') return 'work';
+  return sessionsToday > 0 && sessionsToday % 4 === 0 ? 'long' : 'short';
+}
 
 export function formatTime(totalSeconds, forceHours = false) {
   const safe = Math.max(0, Math.ceil(Number(totalSeconds) || 0));
@@ -102,4 +109,23 @@ export function countdownSeconds(hours, minutes, seconds) {
   const m = Math.min(59, Math.max(0, Math.floor(Number(minutes) || 0)));
   const s = Math.min(59, Math.max(0, Math.floor(Number(seconds) || 0)));
   return h * 3600 + m * 60 + s;
+}
+
+const MAX_COUNTDOWN = countdownSeconds(99, 59, 59);
+const within = (value, max, fallback) => (Number.isFinite(value) && value >= 0 && value <= max ? value : fallback);
+
+// Times are epoch milliseconds; 0 means the timer is not running.
+export function normalizeTimerState(raw, now = Date.now()) {
+  const pomodoro = raw?.pomodoro;
+  const countdown = raw?.countdown;
+  const free = raw?.free;
+  const mode = Object.hasOwn(POMODORO_MODES, String(pomodoro?.mode)) ? pomodoro.mode : 'work';
+  const seconds = POMODORO_MODES[mode].seconds;
+  const total = Math.floor(within(countdown?.total, MAX_COUNTDOWN, 25 * 60));
+  return {
+    tab: typeof raw?.tab === 'string' ? raw.tab : '',
+    pomodoro: { mode, remaining: within(pomodoro?.remaining, seconds, seconds), endAt: within(pomodoro?.endAt, now + seconds * 1000, 0) },
+    countdown: { total, remaining: within(countdown?.remaining, total, total), endAt: within(countdown?.endAt, now + total * 1000, 0) },
+    free: { elapsedMs: within(free?.elapsedMs, Number.MAX_SAFE_INTEGER, 0), startAt: within(free?.startAt, now, 0) },
+  };
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { parseFavorites, toggleFavorite, FAVORITES_KEY } from '../src/scripts/favorites-core.js';
+import { parseFavorites, refreshTitles, toggleFavorite, FAVORITES_KEY } from '../src/scripts/favorites-core.js';
 import { drivesPage } from '../src/templates/index.mjs';
 
 const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
@@ -22,6 +22,14 @@ test('toggling adds and removes a favorite', () => {
   assert.deepEqual(added, { [url]: 'Drive' });
   assert.deepEqual(toggleFavorite(added, url, 'Drive'), {});
   assert.equal(FAVORITES_KEY, 'insat-favorite-drives');
+});
+
+test('saved titles follow renamed drives', () => {
+  const saved = { 'https://example.test/a': 'Old', 'https://example.test/b': 'Kept' };
+  assert.deepEqual(refreshTitles(saved, { 'https://example.test/a': 'New', 'https://example.test/c': 'Not starred' }), {
+    'https://example.test/a': 'New',
+    'https://example.test/b': 'Kept',
+  });
 });
 
 test('drives page renders star controls, favorites section and script', async () => {

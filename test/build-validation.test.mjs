@@ -120,3 +120,16 @@ test('pages emit absolute canonicals, shared metadata and JSON-LD', () => {
   assert.match(redirectHtml, /content="noindex, follow"/);
   assert.match(redirectHtml, /rel="canonical" href="https:\/\/rayenmnif\.github\.io\/insat-workspace\/subjects\/math-s1\.html"/);
 });
+
+test('videos appear on the subjects they name, and unknown subjects are rejected', () => {
+  const subject = subjectsData.subjects.find((item) => videos.items.some((video) => video.subjects?.includes(item.slug)));
+  const own = videos.items.filter((video) => video.subjects?.includes(subject.slug));
+  const html = subjectPage({ site, subject, category: subjectsData.categories[0], videos: videos.items });
+  assert.equal(html.match(/class="video-card"/g).length, own.length);
+  assert.match(html, /src="\.\.\/assets\/img\/videos\//);
+  assert.doesNotMatch(subjectPage({ site, subject, category: subjectsData.categories[0] }), /id="videos"/);
+
+  const broken = structuredClone(data);
+  broken.videos.items[0].subjects = ['no-such-subject'];
+  assert.throws(() => validate(site, broken), /unknown "subjects"/);
+});

@@ -4,49 +4,78 @@
       "title": "Ensembles et applications",
       "subject": "Algèbre 1",
       "url": "https://www.youtube.com/playlist?list=PL6690366268FBF2C0",
-      "thumb": "assets/img/videos/ensembles-et-applications.webp"
+      "thumb": "assets/img/videos/ensembles-et-applications.webp",
+      "subjects": [
+        "math-s1"
+      ]
     },
     {
       "title": "EV en dimension finie",
       "subject": "Algèbre 2",
       "url": "https://www.youtube.com/playlist?list=PLzp7zvGmZIePL-mgsx8sQQhNJdcqkiH0B",
-      "thumb": "assets/img/videos/ev-en-dimension-finie.webp"
+      "thumb": "assets/img/videos/ev-en-dimension-finie.webp",
+      "subjects": [
+        "algebre2"
+      ]
     },
     {
       "title": "Linear Algebra",
       "subject": "Algèbre 2",
       "url": "https://www.youtube.com/playlist?list=PL0-GT3co4r2y2YErbmuJw2L5tW4Ew2O5B",
-      "thumb": "assets/img/videos/linear-algebra.webp"
+      "thumb": "assets/img/videos/linear-algebra.webp",
+      "subjects": [
+        "algebre2"
+      ]
     },
     {
       "title": "TakeUForward",
       "subject": "Algo1+Algo2",
       "url": "https://www.youtube.com/@takeUforward/playlists",
-      "thumb": "assets/img/videos/takeuforward.webp"
+      "thumb": "assets/img/videos/takeuforward.webp",
+      "subjects": [
+        "algo1",
+        "algo2"
+      ]
     },
     {
       "title": "Programmer en C",
       "subject": "Algo1+Prog1",
       "url": "https://www.youtube.com/playlist?list=PLZpzLuUp9qXxKSkKT43ppqzb8c2ahO4VS",
-      "thumb": "assets/img/videos/programmer-en-c.webp"
+      "thumb": "assets/img/videos/programmer-en-c.webp",
+      "subjects": [
+        "algo1",
+        "prog1"
+      ]
     },
     {
       "title": "Maths Adultes",
       "subject": "Math1+Math2",
       "url": "https://www.youtube.com/@MathsAdultes",
-      "thumb": "assets/img/videos/maths-adultes.webp"
+      "thumb": "assets/img/videos/maths-adultes.webp",
+      "subjects": [
+        "math-s1",
+        "algebre2",
+        "analyse2"
+      ]
     },
     {
       "title": "Cours séries numériques",
       "subject": "Analyse2",
       "url": "https://www.youtube.com/playlist?list=PL41mTH4teJHKxsKOv0AgEhHz6I_eLNMq7",
-      "thumb": "assets/img/videos/cours-series-numeriques.webp"
+      "thumb": "assets/img/videos/cours-series-numeriques.webp",
+      "subjects": [
+        "analyse2"
+      ]
     },
     {
       "title": "Mentalité Ingénieur",
       "subject": "Circuits+Electronique",
       "url": "https://www.youtube.com/channel/UCpVHVdo-eYw_H_-rEXWlsZw",
-      "thumb": "assets/img/videos/mentalite-ingenieur.webp"
+      "thumb": "assets/img/videos/mentalite-ingenieur.webp",
+      "subjects": [
+        "circuit",
+        "electronique"
+      ]
     },
     {
       "title": "École Maths & Physique",
@@ -58,55 +87,83 @@
       "title": "Electromagnetic induction & laws",
       "subject": "Électromagnétisme",
       "url": "https://www.youtube.com/watch?v=nGQbA2jwkWI",
-      "thumb": "assets/img/videos/electromagnetic-induction-laws.webp"
+      "thumb": "assets/img/videos/electromagnetic-induction-laws.webp",
+      "subjects": [
+        "electromag"
+      ]
     },
     {
       "title": "Transistors bipolaires",
       "subject": "Électronique",
       "url": "https://www.youtube.com/playlist?list=PLZV3cawjUBofgsOtTJQvFOdurQzBqIs2C",
-      "thumb": "assets/img/videos/transistors-bipolaires.webp"
+      "thumb": "assets/img/videos/transistors-bipolaires.webp",
+      "subjects": [
+        "electronique"
+      ]
     },
     {
       "title": "ELON CPNV-FLP",
       "subject": "Électronique",
       "url": "https://www.youtube.com/@eloncpnvflp",
-      "thumb": "assets/img/videos/elon-cpnv-flp.webp"
+      "thumb": "assets/img/videos/elon-cpnv-flp.webp",
+      "subjects": [
+        "electronique"
+      ]
     },
     {
       "title": "Zouari School",
       "subject": "Electronique+Sys.Log.",
       "url": "https://www.youtube.com/@ZouariSchool/playlists",
-      "thumb": "assets/img/videos/zouari-school.webp"
+      "thumb": "assets/img/videos/zouari-school.webp",
+      "subjects": [
+        "electronique",
+        "sl"
+      ]
     },
     {
       "title": "Rappels mathématiques",
       "subject": "Électrostatique",
       "url": "https://www.youtube.com/playlist?list=PLVNLDmkJxFFQQXbOzoGcFFFAFERB7oAxk",
-      "thumb": "assets/img/videos/rappels-mathematiques.webp"
+      "thumb": "assets/img/videos/rappels-mathematiques.webp",
+      "subjects": [
+        "electrostat"
+      ]
     },
     {
       "title": "Condensateur sphérique",
       "subject": "Électrostatique",
       "url": "https://www.youtube.com/watch?app=desktop&v=rcgr7f-jxs8&ab_channel=AntoineMoreau",
-      "thumb": "assets/img/videos/condensateur-spherique.webp"
+      "thumb": "assets/img/videos/condensateur-spherique.webp",
+      "subjects": [
+        "electrostat"
+      ]
     },
     {
       "title": "Condensateur cylindrique",
       "subject": "Électrostatique",
       "url": "https://www.youtube.com/watch?v=hZhiXPdiYCE",
-      "thumb": "assets/img/videos/condensateur-cylindrique.webp"
+      "thumb": "assets/img/videos/condensateur-cylindrique.webp",
+      "subjects": [
+        "electrostat"
+      ]
     },
     {
       "title": "Condensateur plan",
       "subject": "Électrostatique",
       "url": "https://www.youtube.com/watch?v=-R-SNhDuZHU",
-      "thumb": "assets/img/videos/condensateur-plan.webp"
+      "thumb": "assets/img/videos/condensateur-plan.webp",
+      "subjects": [
+        "electrostat"
+      ]
     },
     {
       "title": "Équations locales",
       "subject": "Électrostatique",
       "url": "https://www.youtube.com/watch?v=bXhYlrXtYeE",
-      "thumb": "assets/img/videos/equations-locales.webp"
+      "thumb": "assets/img/videos/equations-locales.webp",
+      "subjects": [
+        "electrostat"
+      ]
     },
     {
       "title": "El Miski (GOAT!!)",
@@ -124,79 +181,109 @@
       "title": "Mécanique MPI",
       "subject": "Mécanique",
       "url": "https://www.youtube.com/playlist?list=PLfn6LdHG-aCj-NhnEDWHVsMKszKyFYGIc",
-      "thumb": "assets/img/videos/mecanique-mpi.webp"
+      "thumb": "assets/img/videos/mecanique-mpi.webp",
+      "subjects": [
+        "meca"
+      ]
     },
     {
       "title": "Systèmes numériques",
       "subject": "Systèmes logiques",
       "url": "https://www.youtube.com/playlist?list=PL2aehqZh72Ltwujnj3NOR53oGPjmfupxU",
-      "thumb": "assets/img/videos/systemes-numeriques.webp"
+      "thumb": "assets/img/videos/systemes-numeriques.webp",
+      "subjects": [
+        "sl"
+      ]
     },
     {
       "title": "Logique booléenne",
       "subject": "Systèmes logiques",
       "url": "https://www.youtube.com/playlist?list=PL2aehqZh72LvM6VRvik9Pb-oCngTsB800",
-      "thumb": "assets/img/videos/logique-booleenne.webp"
+      "thumb": "assets/img/videos/logique-booleenne.webp",
+      "subjects": [
+        "sl"
+      ]
     },
     {
       "title": "Conducteurs et condensateurs",
       "subject": "Électrostatique",
       "url": "https://www.youtube.com/watch?v=aozc29z-OVM&t=2s&ab_channel=MohssineElMiski",
-      "thumb": "assets/img/videos/conducteurs-et-condensateurs.webp"
-    },
-    {
-      "title": "Miski Electrostatique",
-      "subject": "Électrostatique",
-      "url": "https://www.youtube.com/playlist?list=PL9niwmraVUM542ucj12FiGZLZaXlOFuu",
-      "thumb": "assets/img/videos/miski-electrostatique.webp"
+      "thumb": "assets/img/videos/conducteurs-et-condensateurs.webp",
+      "subjects": [
+        "electrostat"
+      ]
     },
     {
       "title": "Théorème de Gauss",
       "subject": "Électrostatique",
       "url": "https://www.youtube.com/watch?v=NWpT4-l2O4c",
-      "thumb": "assets/img/videos/theoreme-de-gauss.webp"
+      "thumb": "assets/img/videos/theoreme-de-gauss.webp",
+      "subjects": [
+        "electrostat"
+      ]
     },
     {
       "title": "Équations de Maxwell",
       "subject": "Électromagnétisme",
       "url": "https://www.youtube.com/watch?v=kV2N1_U1xbM&list=PLTI-46iY-u0XeeNfj6jffxr6QH4-m2Dze&index=1&ab_channel=EnseignementSup%C3%A9rieuretLyc%C3%A9e",
-      "thumb": "assets/img/videos/equations-de-maxwell.webp"
+      "thumb": "assets/img/videos/equations-de-maxwell.webp",
+      "subjects": [
+        "electromag"
+      ]
     },
     {
       "title": "Forme locale du théorème d’Ampère",
       "subject": "Électromagnétisme",
       "url": "https://www.youtube.com/watch?v=At2xW8QnOFg",
-      "thumb": "assets/img/videos/forme-locale-du-theoreme-d-ampere.webp"
+      "thumb": "assets/img/videos/forme-locale-du-theoreme-d-ampere.webp",
+      "subjects": [
+        "electromag"
+      ]
     },
     {
       "title": "Ampère : forme locale",
       "subject": "Électromagnétisme",
       "url": "https://www.youtube.com/watch?v=Zur02O4DIyk",
-      "thumb": "assets/img/videos/ampere-forme-locale.webp"
+      "thumb": "assets/img/videos/ampere-forme-locale.webp",
+      "subjects": [
+        "electromag"
+      ]
     },
     {
       "title": "TDs Électromagnétisme",
       "subject": "Électromagnétisme",
       "url": "https://www.youtube.com/playlist?list=PLF7hIiJYZaxWw-StaBavgtugY4ylLaStv",
-      "thumb": "assets/img/videos/tds-electromagnetisme.webp"
+      "thumb": "assets/img/videos/tds-electromagnetisme.webp",
+      "subjects": [
+        "electromag"
+      ]
     },
     {
       "title": "Magnéto prépa MP",
       "subject": "Électromagnétisme",
       "url": "https://www.youtube.com/playlist?list=PL5DNp7KluRcHLGoYxliO5VPHH8naQPWJL",
-      "thumb": "assets/img/videos/magneto-prepa-mp.webp"
+      "thumb": "assets/img/videos/magneto-prepa-mp.webp",
+      "subjects": [
+        "electromag"
+      ]
     },
     {
       "title": "e-learning Physique",
       "subject": "Électromagnétisme",
       "url": "https://www.youtube.com/@e-learningphysique4910",
-      "thumb": "assets/img/videos/e-learning-physique.webp"
+      "thumb": "assets/img/videos/e-learning-physique.webp",
+      "subjects": [
+        "electromag"
+      ]
     },
     {
       "title": "Miski Circuits",
       "subject": "Circuits électriques",
       "url": "https://www.youtube.com/watch?v=NNQAzKtxcB0",
-      "thumb": "assets/img/videos/miski-circuits.webp"
+      "thumb": "assets/img/videos/miski-circuits.webp",
+      "subjects": [
+        "circuit"
+      ]
     }
   ]
 }

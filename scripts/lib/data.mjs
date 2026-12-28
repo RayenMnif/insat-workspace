@@ -115,6 +115,9 @@ export function validate(site, data) {
     if (typeof video.subject !== 'string' || !video.subject.trim() || typeof video.thumb !== 'string' || !video.thumb.trim()) {
       throw new Error(`Video in videos.json is missing "subject" or "thumb": ${JSON.stringify(video)}`);
     }
+    if (video.subjects !== undefined && (!Array.isArray(video.subjects) || video.subjects.some((slug) => !slugs.has(slug)))) {
+      throw new Error(`Video "${video.title}" in videos.json has unknown "subjects": ${JSON.stringify(video.subjects)}`);
+    }
   }
   if (!data.drives || typeof data.drives !== 'object' || !Array.isArray(data.drives.groups)) {
     throw new Error('src/data/drives.json must contain a "groups" array');

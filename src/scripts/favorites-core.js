@@ -15,6 +15,10 @@ export function parseFavorites(raw) {
   }
 }
 
+export function refreshTitles(favorites, titles) {
+  return Object.fromEntries(Object.entries(favorites).map(([url, title]) => [url, titles[url] || title]));
+}
+
 export function toggleFavorite(favorites, url, title) {
   const next = { ...favorites };
   if (next[url]) delete next[url];

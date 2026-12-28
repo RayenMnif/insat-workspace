@@ -2,7 +2,7 @@
 
 A student-built static resource hub for **INSAT** (Institut National des Sciences Appliquées et de Technologie). Shared drives are the main content, and each program has its own. The homepage links to first-year MPI and CBA and the engineering fields GL, RT, IIA, IMI, CH and BIO. MPI has shared drives, 18 subjects and videos, and GL has drives and videos for year 2. The other workspaces have placeholders organized by year.
 
-The site is plain HTML and CSS with **no framework, no external fonts and no npm dependencies**. Pages are generated from JSON data by a small Node.js build script so the header, footer and layout live in one place. The only JavaScript is small vanilla code: `site.js` for the header search toggle and live results, `search.js` for `search.html`, `search-core.js` for pure matching helpers (the search index, about 60 KB, loads only when needed), and `timer.js`/`timer-core.js` for the study timer and local stats. Inline SVG icons are defined once per page as a sprite.
+The site is plain HTML and CSS with **no framework, no external fonts and no npm dependencies**. Pages are generated from JSON data by a small Node.js build script so the header, footer and layout live in one place. The only JavaScript is small vanilla modules for search, themes, favorite drives, the study timer and the calculator. The search index (about 65 KB) loads only when someone searches. Inline SVG icons are defined once per page as a sprite.
 
 ## Project structure
 
@@ -11,6 +11,7 @@ The site is plain HTML and CSS with **no framework, no external fonts and no npm
 ├── .github/workflows/deploy.yml   # Test, build + SEO check + deploy to GitHub Pages
 ├── scripts/
 │   ├── build.mjs                  # Build orchestrator (pages, redirects, sitemap, assets)
+│   ├── check-links.mjs            # Reports dead external links (run by hand)
 │   └── lib/
 │       ├── data.mjs               # JSON loading + schema validation
 │       ├── url.mjs                # Production URL validation (SITE_URL / site.json)
@@ -28,9 +29,12 @@ The site is plain HTML and CSS with **no framework, no external fonts and no npm
 │   │   ├── links.json             # "Useful websites & other resources"
 │   │   ├── videos.json            # YouTube cards
 │   │   └── drives.json            # Shared drives by year + archive
-│   ├── scripts/site.js            # Header search toggle
-│   ├── scripts/search.js          # Client-side search for search.html
-│   ├── scripts/search-core.js     # Search matching/ranking helpers (tested)
+│   ├── scripts/                   # Browser modules; each *-core.js holds the tested logic
+│   │   ├── site.js, search.js     # Header search and search.html
+│   │   ├── search-ui.js           # Index loading, icons and result rows they share
+│   │   ├── favorites.js           # Starred drives
+│   │   ├── timer.js, average.js   # Study timer and calculator
+│   │   └── theme.js               # Light/dark toggle
 │   ├── styles/main.css            # INSAT-based design system (mobile-first)
 │   └── templates/
 │       ├── index.mjs              # Public template exports
@@ -39,7 +43,7 @@ The site is plain HTML and CSS with **no framework, no external fonts and no npm
 │       ├── icons.mjs              # Inline SVG sprite (functional icons only)
 │       └── pages/                 # Home, workspace, library and system pages
 ├── design/insat-logo-original.png # High-resolution source logo (not deployed)
-├── test/                          # Node built-in tests (search + validation)
+├── test/                          # Node built-in tests
 ├── package.json
 └── README.md
 ```
@@ -52,24 +56,30 @@ The site uses the light theme by default. The header icon button toggles between
 
 ## Study timer
 
-`timer.html` is linked from the header and footer. It includes a Pomodoro timer (25-minute focus, 5-minute short break and 15-minute long break), a custom countdown timer, a free timer that counts up, optional completion chime, and study stats saved in local storage. Stats show today’s focus sessions, focus time, completed countdowns, total focus time and a 7-day focus chart.
+`timer.html` is linked from the header. It includes a Pomodoro timer (25-minute focus, 5-minute short break and 15-minute long break), a custom countdown timer, a free timer that counts up, optional completion chime, and study stats saved in local storage. Stats show today’s focus sessions, focus time, completed countdowns, total focus time and a 7-day focus chart.
+
+Timers are saved in local storage, so they keep running through a reload or a visit to another page, and stay in step between open tabs. A session that ends while the page is closed is counted, on the day it ended, the next time the timer opens. Every fourth focus session of the day leads to the long break. Free timer time is not part of the stats.
 
 ## Calculator
 
-`average.html` is linked from the header and footer. Pick a program, enter your marks out of 20 and their coefficients, and the page calculates your weighted average live. Subjects without a mark are ignored, coefficients are editable, and marks can be cleared per program.
+`average.html` is linked from the header. Pick a program, enter your marks out of 20 and their coefficients, and the page calculates your weighted average live. Subjects without a mark are ignored, coefficients are editable (they start at 1), and each semester shows its own average. Marks, coefficients and the chosen program are saved in local storage. “Reset marks” clears the marks of one program and keeps its coefficients.
+
+## Favorite drives
+
+The star next to a drive saves it in local storage. Favorites appear at the top of the drives pages and on the homepage, which shows nothing until a drive is starred.
 
 ## Workspaces
 
 The root `index.html` is the shared directory. MPI is at `mpi.html` and keeps its existing resource, video, drive and subject URLs. Other fields have a year selector under `fields/` and a separate workspace for each year, such as `fields/gl/year-2.html` and `fields/gl/year-5.html`. CBA has a first-year workspace. All pages use the same design system.
 
-Edit `src/data/fields.json` to update field names (`name`, and `nameFr` for the French name students search for) and descriptions. The status on the homepage cards (number of drives, or "Coming soon") is worked out from the content. Drives are listed inside each program, not on the homepage. For a non-MPI field, add a `subjects` array to its entry when the curriculum is known. Each subject has a `title`, a numeric `year` (1 for CBA, 2–5 for engineering fields), and an optional `links` array of objects with `title` and an absolute HTTP(S) `url`. An empty or omitted links array displays a resource placeholder. Empty years display a subject-list placeholder. New subjects and links are included in search on the next build.
+Edit `src/data/fields.json` to update field names (`name`, and `nameFr` for the French name students search for) and descriptions. The status on the homepage cards (number of drives, or "Coming soon") is worked out from the content. Drives are listed inside each program, not on the homepage. For a non-MPI field, add a `subjects` array to its entry when the curriculum is known. Each subject has a `title`, a numeric `year` (1 for CBA, 2–5 for engineering fields), and an optional `links` array of objects with `title` and an absolute HTTP(S) `url`. A subject without links is listed as having no files yet. Empty years display a subject-list placeholder. New subjects and links are included in search on the next build.
 
 Each year workspace includes links to files and exams, YouTube videos, shared drives and its subjects. For non-MPI fields, subject links populate the resources page. To populate videos and drives, add an optional `libraries` object to the field in `fields.json`, keyed by year. Each year can contain `videos` and `drives` arrays of `{ "title": "...", "url": "https://..." }` links. Empty libraries show a coming-soon message; those pages are `noindex` and left out of the sitemap until something is added.
 MPI content remains in `subjects.json`, `links.json`, `videos.json` and `drives.json`.
 
 ## Search
 
-Every page other than `search.html` has a search icon button in the header that opens a compact search box with live results as you type (Escape or clicking outside closes it; `/` or Ctrl/Cmd+K opens it; without JavaScript it links to the search page). Submitting or choosing “View all” goes to `search.html?q=…`, where a larger search box filters results live, offers type filters (subjects, resources, videos, drives) and loads `assets/search-index.json` (generated at build time). Matching ignores accents and case, supports multiple words and updates the `?q=` URL so results can be shared.
+Every page other than `search.html` has a search icon button in the header that opens a compact search box with live results as you type (Escape or clicking outside closes it; `/` or Ctrl/Cmd+K opens it; without JavaScript it links to the search page). Submitting or choosing “View all” goes to `search.html?q=…`, where a larger search box filters results live, offers type filters (workspaces, subjects, resources, videos, drives) and loads `assets/search-index.json` (generated at build time). Matching ignores accents and case, supports multiple words and updates the `?q=` URL so results can be shared. When nothing matches, it looks for words one or two typos away. In the header box, the up and down arrows move through the results.
 
 ## Local development
 
@@ -79,21 +89,24 @@ Requires Node.js 20 or newer. There are no dependencies to install.
 npm test          # runs Node's built-in tests (no dependencies)
 npm run build     # generates dist/ and validates data + internal links
 npm run preview   # serves dist/ at http://localhost:8080 (uses Python 3)
+npm run check-links  # asks every external site whether its link still works
 ```
 
 The build needs only Node.js. The preview command uses `python3 -m http.server`; any static file server pointed at `dist/` works too.
 
 The build fails with a clear error if a data file is malformed or missing required fields, a subject has an invalid slug or unknown category, an internal link (including `#anchor`) points to a missing target, or a video thumbnail is missing.
 
+`check-links` needs the network and is not part of the build. It lists dead links (404, 410, unknown domain) separately from sites that block or limit automated checks, which have to be opened by hand. A private or empty Drive or MEGA folder can still answer normally, so it is not detected.
+
 ## Editing content
 
 All content lives in `src/data/`:
 
 - **Subjects / categories** — `subjects.json`. Each subject has `slug`, `title`, `category` (`mathematiques`, `informatique`, `physique`, `langues`), `summary` (one factual sentence about what the links contain, used as the page introduction and meta description), optional `tags` (an array of unique non-empty strings) and `links` (`{ "title", "url" }`). Tags appear on subject cards and pages and are searchable. Its page is generated at `subjects/<slug>.html`.
-- **Videos** — `videos.json`. Thumbnails are pre-optimized WebP files in `src/assets/img/videos/` (480px wide, 16:9 crop in CSS) with descriptive filenames matching the video. Add a thumbnail and a matching item to the list.
-- **Drives** — `drives.json`, split into recent year groups and the archive. Visitors can suggest a drive or report an issue through the GitHub issue forms in `.github/ISSUE_TEMPLATE/` (linked from the drives page and footer).
+- **Videos** — `videos.json`. Thumbnails are pre-optimized WebP files in `src/assets/img/videos/` (480px wide, 16:9 crop in CSS) with descriptive filenames matching the video. Add a thumbnail and a matching item to the list. The optional `subjects` array lists subject slugs; the video then also appears on those subject pages.
+- **Drives** — `drives.json`, split into recent year groups and the archive. Visitors can suggest a drive or report an issue through the GitHub issue forms in `.github/ISSUE_TEMPLATE/` (linked from the drives page).
 - **Other links** — `links.json`.
-- **Site copy** — `site.json` (name, production `url`, home text, footer, GitHub `repoUrl` shown in the footer and home hero and used for issue links).
+- **Site copy** — `site.json` (name, production `url`, home text, footer, GitHub `repoUrl` used for the home hero and issue links).
 
 **Legacy URLs** from the previous site (`files.html`, `yt.html`, `old drives.html`, `algo1.html`, `math s1.html`, etc.) are generated as redirects to the new pages, so old bookmarks keep working.
 
@@ -119,7 +132,7 @@ Dark mode keeps the INSAT identity: deep logo-navy surfaces (`#121a21` / `#1b273
 - The official logo is only resized (`src/assets/img/insat-logo.jpg`, 256×256, aspect ratio preserved) and used in the header and footer. It is not redrawn or distorted. The full-resolution source (1994×1994, from the official INSAT website) is kept outside the built site at `design/insat-logo-original.png`.
 - Mobile-first CSS with breakpoints at 480px, 560px, 600px, 640px, 720px, 760px, 800px, 900px and 940px; no horizontal scrolling at 320px.
 - Accessibility: skip link, landmarks, one `h1` per page, visible focus styles, 44px touch targets, decorative images hidden from screen readers, new-tab links announced, `prefers-reduced-motion` support.
-- Performance: static HTML/CSS, ~1.3 MB total deployed site (mostly pre-resized WebP video thumbnails, lazy-loaded), explicit image dimensions/aspect ratios to avoid layout shifts, one 25 KB stylesheet and one small script. Search JS and its index load only on `search.html`.
+- Performance: static HTML/CSS, about 2.3 MB for the whole deployed site, with pre-resized WebP video thumbnails that load lazily, explicit image dimensions/aspect ratios to avoid layout shifts, one 50 KB stylesheet (before compression) and small scripts. The search index loads only when the header search is opened or on `search.html`.
 
 ## Deployment (GitHub Pages + GitHub Actions)
 

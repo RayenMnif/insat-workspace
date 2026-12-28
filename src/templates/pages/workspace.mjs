@@ -84,9 +84,16 @@ export function fieldYearPage({ site, field, year }) {
       <span class="more">${esc(detail.cta)} ${icon('arrow-right')}</span>
     </a>`;
   }).join('\n');
-  const renderCards = (items) => `<ul class="subject-grid">${items.map((subject) => `<li>
+  const hasFiles = sectionCount(field, year, 'resources') > 0;
+  const others = yearSections(field, year);
+  const renderCards = (items) => `<ul class="subject-grid">${items.map((subject) => !subject.links?.length ? `<li>
+    <div class="subject-card" id="subject-${subject.id}">
+      <h4>${esc(subject.title)}</h4>${hasFiles ? '<span class="meta">No files yet</span>' : ''}
+      ${tagList(subject.tags)}
+    </div>
+  </li>` : `<li>
     <a class="subject-card" id="subject-${subject.id}" href="year-${year}/resources.html#subject-${subject.id}">
-      <h4>${esc(subject.title)}</h4><span class="meta">${pluralize(subject.links?.length || 0, 'resource')}</span>
+      <h4>${esc(subject.title)}</h4><span class="meta">${pluralize(subject.links.length, 'resource')}</span>
       ${tagList(subject.tags)}
       <span class="go">Open resources ${icon('arrow-right')}</span>
     </a>
@@ -112,7 +119,7 @@ export function fieldYearPage({ site, field, year }) {
     <div class="feature-grid">${features}</div>
   </div></section>
   <section class="section section-alt"><div class="container">
-    <div class="section-head"><h2>Browse ${esc(field.name)} subjects</h2><p>Explore the subjects for year ${year}.</p></div>
+    <div class="section-head"><h2>Browse ${esc(field.name)} subjects</h2><p>${!subjects.length || hasFiles ? `Explore the subjects for year ${year}.` : `No files have been added for these subjects yet.${others.length ? ` Try instead: ${others.map((section) => `<a href="year-${year}/${section}.html">${esc(sectionDetails[section].title)}</a>`).join(' · ')}.` : ''}`}</p></div>
     ${content}
     <p class="back-link"><a href="../${esc(field.id)}.html">${icon('arrow-left')} Back to ${esc(field.name)} years</a></p>
   </div></section>`;
@@ -130,11 +137,19 @@ export function fieldSectionPage({ site, field, year, section }) {
   const subjects = (field.subjects || []).map((subject, id) => ({ ...subject, id })).filter((subject) => subject.year === year);
   let content;
   if (section === 'resources' && subjects.length) {
-    content = renderSemesterGroups(subjects, (items, grouped) => items.map((subject) => `<section class="resource-section" id="subject-${subject.id}">
+    content = renderSemesterGroups(subjects, (items, grouped) => {
+      const missing = items.filter((subject) => !subject.links?.length);
+      return items.filter((subject) => subject.links?.length).map((subject) => `<section class="resource-section" id="subject-${subject.id}">
       <div class="section-title-row"><h${grouped ? 3 : 2}>${esc(subject.title)}</h${grouped ? 3 : 2}></div>
       ${tagList(subject.tags)}
-      <div class="panel">${subject.links?.length ? externalLinkList(subject.links) : '<p class="meta">Resources coming soon.</p>'}</div>
-    </section>`).join('\n'), 2);  } else {
+      <div class="panel">${externalLinkList(subject.links)}</div>
+    </section>`).join('\n') + (missing.length ? `<p class="meta">No files yet for: ${missing.map((subject) => esc(subject.title)).join(', ')}.</p>` : '');
+    }, 2);
+    const others = yearSections(field, year).map((other) => `<a href="${other}.html">${esc(sectionDetails[other].title)}</a>`);
+    if (!sectionCount(field, year, 'resources')) content = `<div class="placeholder-panel">
+      <div><h2>Coming soon</h2><p>No files have been added for these subjects yet.${others.length ? ` Try instead: ${others.join(' · ')}.` : ''}</p></div>
+    </div>${content}`;
+  } else {
     const items = field.libraries?.[year]?.[section] || [];
     const renderLibrary = (entries) => section === 'drives'
       ? `<div class="panel">${driveLinkList(entries)}</div>`

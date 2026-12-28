@@ -86,7 +86,7 @@ test('pages without content are not indexed', () => {
 test('drives belong to each program, not the homepage', () => {
   const html = homePage({ site, fields, drives });
   assert.doesNotMatch(html, /href="[^"]*drives/);
-  assert.match(html, /34 drives/);
+  assert.match(html, /33 drives/);
   assert.match(html, /11 drives/);
   assert.match(fieldPage({ site, field: fields.find((item) => item.id === 'gl') }), /11 drives/);
 });

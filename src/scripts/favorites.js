@@ -1,12 +1,14 @@
-import { FAVORITES_KEY, parseFavorites, toggleFavorite } from './favorites-core.js';
+import { FAVORITES_KEY, parseFavorites, refreshTitles, toggleFavorite } from './favorites-core.js';
+import { makeIcon } from './search-ui.js';
 
 (function () {
   const rows = document.querySelectorAll('[data-favorite-url]');
-  if (!rows.length) return;
   const section = document.querySelector('[data-favorites-section]');
+  if (!rows.length && !section) return;
   const list = document.querySelector('[data-favorites-list]');
   const count = document.querySelector('[data-favorites-count]');
-  let favorites = load();
+  const titles = Object.fromEntries([...rows].map((row) => [row.dataset.favoriteUrl, row.dataset.favoriteTitle]));
+  let favorites = refreshTitles(load(), titles);
 
   function load() {
     try {
@@ -22,17 +24,6 @@ import { FAVORITES_KEY, parseFavorites, toggleFavorite } from './favorites-core.
     } catch {
       // Favorites still apply for this page if storage is unavailable.
     }
-  }
-
-  function makeIcon(name) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'icon');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', `#icon-${name}`);
-    svg.append(use);
-    return svg;
   }
 
   function makeStarButton(url, title, active) {
@@ -103,13 +94,16 @@ import { FAVORITES_KEY, parseFavorites, toggleFavorite } from './favorites-core.
     list.addEventListener('click', (event) => {
       const button = event.target.closest('[data-favorite-toggle]');
       if (!button) return;
+      const index = [...list.children].indexOf(button.closest('li'));
       toggle(button.dataset.favoriteUrl, button.dataset.favoriteTitle || 'drive');
+      const remaining = list.children[Math.min(index, list.children.length - 1)] || rows[0];
+      remaining?.querySelector('[data-favorite-toggle]')?.focus();
     });
   }
 
   window.addEventListener('storage', (event) => {
     if (event.key !== FAVORITES_KEY && event.key !== null) return;
-    favorites = load();
+    favorites = refreshTitles(load(), titles);
     render();
   });
 

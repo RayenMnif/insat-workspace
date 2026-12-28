@@ -1,13 +1,16 @@
 import {
   POMODORO_MODES,
   STATS_KEY,
+  TIMER_KEY,
   addStudyTime,
   countdownSeconds,
   dayStats,
   emptyStats,
   formatDuration,
   formatTime,
+  nextPomodoroMode,
   normalizeStats,
+  normalizeTimerState,
   recentDays,
   totalStats,
 } from './timer-core.js';
@@ -74,6 +77,77 @@ function initTimer() {
     saveStats();
     renderStats();
   }
+
+  function loadTimers() {
+    try {
+      const raw = localStorage.getItem(TIMER_KEY);
+      return raw ? normalizeTimerState(JSON.parse(raw)) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveTimers() {
+    const state = {
+      tab: tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.dataset.timerTab,
+      pomodoro: { mode: pomoMode, remaining: pomoRemaining, endAt: pomoRunning ? pomoEndAt : 0 },
+      countdown: { total: countdownTotal, remaining: countdownRemaining, endAt: countdownRunning ? countdownEndAt : 0 },
+      free: { elapsedMs: freeElapsedMs, startAt: freeRunning ? freeStartAt : 0 },
+    };
+    try {
+      localStorage.setItem(TIMER_KEY, JSON.stringify(state));
+    } catch {
+      // Timers still run on this page if storage is unavailable.
+    }
+  }
+
+  function applyTimers(state) {
+    stopPomoInterval();
+    stopCountdownInterval();
+    stopFreeInterval();
+
+    pomoMode = state.pomodoro.mode;
+    pomoRemaining = state.pomodoro.remaining;
+    pomoEndAt = state.pomodoro.endAt;
+    pomoRunning = pomoEndAt > 0;
+
+    countdownTotal = state.countdown.total;
+    countdownHours.value = String(Math.floor(countdownTotal / 3600));
+    countdownMinutes.value = String(Math.floor((countdownTotal % 3600) / 60));
+    countdownSecondsInput.value = String(countdownTotal % 60);
+    countdownRemaining = state.countdown.remaining;
+    countdownEndAt = state.countdown.endAt;
+    countdownRunning = countdownEndAt > 0;
+
+    freeElapsedMs = state.free.elapsedMs;
+    freeStartAt = state.free.startAt;
+    freeRunning = freeStartAt > 0;
+
+    if (pomoRunning) {
+      pomoMessage.textContent = '';
+      pomoInterval = setInterval(pomoTick, 250);
+    }
+    if (countdownRunning) {
+      countdownMessage.textContent = '';
+      countdownInterval = setInterval(countdownTick, 250);
+    }
+    if (freeRunning) freeInterval = setInterval(freeTick, 250);
+    renderPomodoro();
+    renderCountdown();
+    renderFree();
+  }
+
+  // With the page open in two tabs, a finished timer must be recorded once. saveTimers() always runs before
+  // record(), so a tab that already sees the new stats also sees that the timer has ended.
+  function finishedElsewhere(name, endAt) {
+    const stored = loadTimers();
+    if (!stored || stored[name].endAt === endAt) return false;
+    stats = loadStats();
+    renderStats();
+    applyTimers(stored);
+    return true;
+  }
+
   function flash(el) {
     el.classList.remove('is-complete');
     void el.offsetWidth;
@@ -108,25 +182,31 @@ function initTimer() {
     const max = Math.max(1, ...days.map((day) => day.focusSeconds));
     const fragment = document.createDocumentFragment();
     for (const day of days) {
-      const column = document.createElement('div');
+      const column = document.createElement('li');
       column.className = `stats-day${day.isToday ? ' is-today' : ''}`;
       column.title = `${day.label}: ${day.sessions} focus ${day.sessions === 1 ? 'session' : 'sessions'} · ${formatDuration(day.focusSeconds)} · ${day.countdowns} ${day.countdowns === 1 ? 'countdown' : 'countdowns'}`;
-      column.setAttribute('aria-label', column.title);
+      const text = document.createElement('span');
+      text.className = 'visually-hidden';
+      text.textContent = column.title;
       const bar = document.createElement('span');
       bar.className = 'stats-bar';
+      bar.setAttribute('aria-hidden', 'true');
       const fill = document.createElement('span');
       fill.style.height = day.focusSeconds > 0 ? `${Math.max(6, Math.round((day.focusSeconds / max) * 100))}%` : '0%';
       bar.append(fill);
       const label = document.createElement('span');
       label.className = 'stats-day-label';
+      label.setAttribute('aria-hidden', 'true');
       label.textContent = day.label.slice(0, 1);
-      column.append(bar, label);
+      column.append(text, bar, label);
       fragment.append(column);
     }
     statsChart.replaceChildren(fragment);
   }
 
-  function playChime() {
+  function playChime(endedAt) {
+    // A timer that ended while the page was closed is old news.
+    if (Date.now() - endedAt > 60_000) return;
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
@@ -158,7 +238,10 @@ function initTimer() {
   }
 
   for (const tab of tabs) {
-    tab.addEventListener('click', () => selectTab(tab.dataset.timerTab));
+    tab.addEventListener('click', () => {
+      selectTab(tab.dataset.timerTab);
+      saveTimers();
+    });
     tab.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
       event.preventDefault();
@@ -166,6 +249,7 @@ function initTimer() {
       const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
       next.focus();
       selectTab(next.dataset.timerTab);
+      saveTimers();
     });
   }
 
@@ -208,6 +292,7 @@ function initTimer() {
     pomoRunning = false;
     stopPomoInterval();
     renderPomodoro();
+    saveTimers();
   }
 
   function selectPomodoroMode(mode) {
@@ -218,7 +303,7 @@ function initTimer() {
     pomoMessage.textContent = '';
     flashCleanup(pomoTime);
     renderPomodoro();
-    renderPomodoro();
+    saveTimers();
   }
 
   function flashCleanup(el) {
@@ -226,20 +311,23 @@ function initTimer() {
   }
 
   function completePomodoro() {
+    if (finishedElsewhere('pomodoro', pomoEndAt)) return;
     stopPomoInterval();
     pomoRunning = false;
     const finishedMode = pomoMode;
+    const date = new Date(pomoEndAt);
     if (finishedMode === 'work') {
-      record({ date: new Date(), sessions: 1, focusSeconds: POMODORO_MODES.work.seconds });
-      pomoMessage.textContent = 'Focus session complete! Time for a short break.';
-      pomoMode = 'short';
+      pomoMode = nextPomodoroMode(finishedMode, dayStats(stats, date).sessions + 1);
+      pomoMessage.textContent = `Focus session complete! Time for a ${POMODORO_MODES[pomoMode].label.toLowerCase()}.`;
     } else {
       pomoMessage.textContent = finishedMode === 'long' ? 'Long break over — ready for another focus session?' : 'Break over — ready for another focus session?';
-      pomoMode = 'work';
+      pomoMode = nextPomodoroMode(finishedMode);
     }
     pomoRemaining = POMODORO_MODES[pomoMode].seconds;
+    saveTimers();
+    if (finishedMode === 'work') record({ date, sessions: 1, focusSeconds: POMODORO_MODES.work.seconds });
     flash(pomoTime);
-    playChime();
+    playChime(pomoEndAt);
     renderPomodoro();
   }
 
@@ -265,6 +353,7 @@ function initTimer() {
     flashCleanup(pomoTime);
     pomoInterval = setInterval(pomoTick, 250);
     renderPomodoro();
+    saveTimers();
   });
 
   pomoReset.addEventListener('click', () => selectPomodoroMode(pomoMode));
@@ -317,16 +406,19 @@ function initTimer() {
     countdownRunning = false;
     stopCountdownInterval();
     renderCountdown();
+    saveTimers();
   }
 
   function completeCountdown() {
+    if (finishedElsewhere('countdown', countdownEndAt)) return;
     stopCountdownInterval();
     countdownRunning = false;
     countdownRemaining = 0;
-    record({ date: new Date(), countdowns: 1, countdownSeconds: countdownTotal });
+    saveTimers();
+    record({ date: new Date(countdownEndAt), countdowns: 1, countdownSeconds: countdownTotal });
     countdownMessage.textContent = 'Time’s up!';
     flash(countdownTime);
-    playChime();
+    playChime(countdownEndAt);
     renderCountdown();
   }
 
@@ -346,6 +438,7 @@ function initTimer() {
       countdownMessage.textContent = '';
       flashCleanup(countdownTime);
       renderCountdown();
+      saveTimers();
     });
   }
 
@@ -370,6 +463,7 @@ function initTimer() {
     flashCleanup(countdownTime);
     countdownInterval = setInterval(countdownTick, 250);
     renderCountdown();
+    saveTimers();
   });
 
   countdownReset.addEventListener('click', () => {
@@ -380,6 +474,7 @@ function initTimer() {
     countdownMessage.textContent = '';
     flashCleanup(countdownTime);
     renderCountdown();
+    saveTimers();
   });
 
   // Free timer (counts up)
@@ -407,6 +502,7 @@ function initTimer() {
     freeRunning = false;
     stopFreeInterval();
     renderFree();
+    saveTimers();
   }
 
   function freeTick() {
@@ -425,6 +521,7 @@ function initTimer() {
       freeRunning = true;
       freeInterval = setInterval(freeTick, 250);
       renderFree();
+      saveTimers();
     });
 
     freeReset.addEventListener('click', () => {
@@ -432,17 +529,20 @@ function initTimer() {
       freeRunning = false;
       freeElapsedMs = 0;
       renderFree();
+      saveTimers();
     });
   }
 
   window.addEventListener('storage', (event) => {
-    if (event.key !== STATS_KEY && event.key !== null) return;
-    stats = loadStats();
-    renderStats();
+    if (event.key === STATS_KEY || event.key === null) {
+      stats = loadStats();
+      renderStats();
+    }
+    if (event.key === TIMER_KEY || event.key === null) applyTimers(loadTimers() || normalizeTimerState(null));
   });
 
-  renderPomodoro();
-  renderCountdown();
-  renderFree();
+  const saved = loadTimers();
+  if (tabs.some((tab) => tab.dataset.timerTab === saved?.tab)) selectTab(saved.tab);
+  applyTimers(saved || normalizeTimerState(null));
   renderStats();
 }

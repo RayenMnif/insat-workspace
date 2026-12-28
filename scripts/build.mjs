@@ -53,7 +53,7 @@ async function copyAssets() {
   await mkdir(path.join(DIST, 'assets', 'css'), { recursive: true });
   await cp(path.join(SRC, 'styles', 'main.css'), path.join(DIST, 'assets', 'css', 'main.css'));
   await mkdir(path.join(DIST, 'assets', 'js'), { recursive: true });
-  for (const name of ['site.js', 'theme.js', 'search.js', 'search-core.js', 'timer.js', 'timer-core.js', 'average.js', 'average-core.js', 'favorites.js', 'favorites-core.js']) {
+  for (const name of ['site.js', 'theme.js', 'search.js', 'search-core.js', 'search-ui.js', 'timer.js', 'timer-core.js', 'average.js', 'average-core.js', 'favorites.js', 'favorites-core.js']) {
     await cp(path.join(SRC, 'scripts', name), path.join(DIST, 'assets', 'js', name));
   }
 }
@@ -101,7 +101,7 @@ async function build() {
       }
     }
   }
-  await writePage('resources.html', resourcesPage({ site, categories, subjects, links }));
+  await writePage('resources.html', resourcesPage({ site, categories, subjects, links, videos }));
   await writePage('videos.html', videosPage({ site, videos }));
   await writePage('drives.html', drivesPage({ site, drives }));
   await writePage('search.html', searchPage({ site }));
@@ -117,6 +117,7 @@ async function build() {
         subject,
         category: categoryById.get(subject.category),
         related: subjects.filter((s) => s.category === subject.category && s.slug !== subject.slug),
+        videos,
       })
     );
   }

@@ -1,4 +1,4 @@
-import { esc, NEW_TAB, pluralize } from '../components.mjs';
+import { esc, favoritesSection, NEW_TAB, pluralize } from '../components.mjs';
 import { icon } from '../icons.mjs';
 import { layout, websiteLd } from '../layout.mjs';
 import { contentYears, fieldYears, sectionCount } from './workspace.mjs';
@@ -39,6 +39,7 @@ export function homePage({ site, fields, drives }) {
       </div>
     </div>
   </section>
+  <div class="container home-favorites">${favoritesSection()}</div>
   <section class="section" id="workspaces">
     <div class="container">
       <div class="section-head"><p class="eyebrow">Programs</p><h2>Choose your workspace</h2><p>Select your field to open its drives, subjects and videos.</p></div>
@@ -61,6 +62,7 @@ export function homePage({ site, fields, drives }) {
     description: site.description,
     active: 'home',
     body,
+    scripts: '<script type="module" src="assets/js/favorites.js"></script>',
     jsonLd: [websiteLd(site, site.url)],
   });
 }

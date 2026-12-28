@@ -8,7 +8,9 @@ import {
   emptyStats,
   formatDuration,
   formatTime,
+  nextPomodoroMode,
   normalizeStats,
+  normalizeTimerState,
   recentDays,
   totalStats,
 } from '../src/scripts/timer-core.js';
@@ -66,4 +68,44 @@ test('recentDays returns seven days ending today', () => {
   assert.equal(days.at(-1).label, 'Mon');
   assert.equal(days.at(-1).focusSeconds, 1500);
   assert.equal(days[0].key, '2026-12-22');
+});
+
+test('every fourth focus session leads to a long break', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 8].map((sessions) => nextPomodoroMode('work', sessions)), ['short', 'short', 'short', 'long', 'short', 'long']);
+  assert.equal(nextPomodoroMode('short'), 'work');
+  assert.equal(nextPomodoroMode('long'), 'work');
+});
+
+test('normalizeTimerState keeps valid timers, including ones that ended while away', () => {
+  const now = 1_800_000_000_000;
+  const state = {
+    tab: 'countdown',
+    pomodoro: { mode: 'short', remaining: 120.5, endAt: 0 },
+    countdown: { total: 600, remaining: 600, endAt: now - 5000 },
+    free: { elapsedMs: 900, startAt: now - 1000 },
+  };
+  assert.deepEqual(normalizeTimerState(state, now), state);
+});
+
+test('normalizeTimerState falls back on missing or impossible values', () => {
+  const now = 1_800_000_000_000;
+  const fresh = {
+    tab: '',
+    pomodoro: { mode: 'work', remaining: 1500, endAt: 0 },
+    countdown: { total: 1500, remaining: 1500, endAt: 0 },
+    free: { elapsedMs: 0, startAt: 0 },
+  };
+  assert.deepEqual(normalizeTimerState(null, now), fresh);
+  assert.deepEqual(
+    normalizeTimerState(
+      {
+        tab: 3,
+        pomodoro: { mode: 'toString', remaining: 'x', endAt: now + 9_999_999 },
+        countdown: { total: -1, remaining: 1e9, endAt: now + 9_999_999 },
+        free: { elapsedMs: null, startAt: now + 1 },
+      },
+      now
+    ),
+    fresh
+  );
 });
