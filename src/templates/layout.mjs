@@ -1,4 +1,4 @@
-import { esc, newIssueUrl, NEW_TAB } from './components.mjs';
+import { esc } from './components.mjs';
 import { ICON_SPRITE, icon } from './icons.mjs';
 
 const NAV = [
@@ -13,16 +13,6 @@ const MPI_NAV = [
   { key: 'resources', label: 'Resources', href: 'resources.html' },
   { key: 'videos', label: 'Videos', href: 'videos.html' },
   { key: 'drives', label: 'Drives', href: 'drives.html' },
-];
-
-const FOOTER_NAV = [
-  { label: 'Home', href: 'index.html' },
-  { label: 'Workspaces', href: 'index.html#workspaces' },
-  { label: 'Study timer', href: 'timer.html' },
-  { label: 'Calculator', href: 'average.html' },
-  { label: 'MPI resources', href: 'resources.html' },
-  { label: 'Videos', href: 'videos.html' },
-  { label: 'Shared drives', href: 'drives.html' },
 ];
 
 export function layout({
@@ -43,8 +33,6 @@ export function layout({
     const current = item.key === active ? ' aria-current="page"' : '';
     return `<li><a href="${root}${item.href}"${current}>${item.label}</a></li>`;
   }).join('');
-
-  const footerNav = FOOTER_NAV.map((item) => `<li><a href="${root}${item.href}">${item.label}</a></li>`).join('');
 
   const pageTitle = title ? `${title} · ${site.name}` : `${site.name} — Student resource hub`;
   const canonical = path === 'index.html' ? new URL('', baseUrl).href : new URL(path, baseUrl).href;
@@ -137,30 +125,14 @@ ${mpiNav}
 ${body}
 </main>
 <footer class="site-footer">
-  <div class="container footer-grid">
-    <div class="footer-brand">
-      <img src="${root}assets/img/insat-logo.jpg" alt="" width="48" height="48" loading="lazy">
-      <div>
-        <strong>${esc(site.name)}</strong>
-        <p>${esc(site.description)}</p>
-      </div>
-    </div>
-    <nav aria-label="Footer">
-      <h2>Explore</h2>
-      <ul>
-        ${footerNav}
-        <li><a href="${esc(site.repoUrl)}" target="_blank" rel="noopener noreferrer">GitHub repository${NEW_TAB}</a></li>
-      </ul>
-    </nav>
+  <div class="container footer-brand">
+    <img src="${root}assets/img/insat-logo.jpg" alt="" width="48" height="48" loading="lazy">
     <div>
-      <h2>Contact</h2>
-      <ul>
-        <li><a href="${esc(newIssueUrl(site.repoUrl, 'contact.yml', 'Contact / issue'))}" target="_blank" rel="noopener noreferrer">${icon('github')}<span>Open a GitHub issue</span>${NEW_TAB}</a></li>
-      </ul>
+      <strong>${esc(site.name)}</strong>
+      <p>${esc(site.description)}</p>
     </div>
   </div>
   <div class="container footer-bottom">
-    <p>${esc(site.thanks)}</p>
     <p>${esc(site.footerNote)}</p>
   </div>
 </footer>
