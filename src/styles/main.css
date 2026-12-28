@@ -973,13 +973,15 @@ ol {
   color: var(--ink);
 }
 
-.subject-card h3 {
+.subject-card h3,
+.subject-card h4 {
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
 }
 
-.subject-card:hover h3 {
+.subject-card:hover h3,
+.subject-card:hover h4 {
   color: var(--maroon);
 }
 
@@ -1667,4 +1669,12 @@ ol {
   .theme-caption {
     display: none;
   }
+}
+.semester-group + .semester-group {
+  margin-top: 2rem;
+}
+
+.semester-group > h3,
+.semester-group > h2 {
+  margin-bottom: 0.75rem;
 }

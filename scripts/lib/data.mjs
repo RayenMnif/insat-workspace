@@ -149,7 +149,7 @@ export function validateFields(fields) {
         if (!validYear || !library || typeof library !== 'object' || Array.isArray(library)) throw new Error(`Invalid library year for ${field.id}`);
         for (const [type, items] of Object.entries(library)) {
           if (!['videos', 'drives'].includes(type) || !Array.isArray(items) || items.some((item) =>
-            !item || typeof item.title !== 'string' || !item.title.trim() || typeof item.url !== 'string' || !/^https?:\/\//.test(item.url))) {
+            !item || typeof item.title !== 'string' || !item.title.trim() || typeof item.url !== 'string' || !/^https?:\/\//.test(item.url) || (item.semester !== undefined && ![1, 2].includes(item.semester)))) {
             throw new Error(`Invalid ${type} library for ${field.id} year ${year}`);
           }
         }
@@ -163,6 +163,7 @@ export function validateFields(fields) {
         typeof subject.title !== 'string' ||
         !subject.title.trim() ||
         !validYear ||
+        (subject.semester !== undefined && ![1, 2].includes(subject.semester)) ||
         (subject.links !== undefined &&
           (!Array.isArray(subject.links) ||
             subject.links.some(

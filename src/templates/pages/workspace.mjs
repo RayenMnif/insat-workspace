@@ -46,6 +46,18 @@ const sectionDetails = {
   drives: { title: 'Shared drives', icon: 'folder', text: 'Shared folders and study documents from students.', cta: 'Open drives' },
 };
 
+function renderSemesterGroups(subjects, render, headingLevel) {
+  if (!subjects.some((subject) => subject.semester)) return render(subjects, false);
+  const groups = [1, 2].map((semester) => {
+    const items = subjects.filter((subject) => subject.semester === semester);
+    return items.length ? `<section class="semester-group"><h${headingLevel}>Semester ${semester}</h${headingLevel}>
+      ${render(items, true)}
+    </section>` : '';
+  });
+  const ungrouped = subjects.filter((subject) => !subject.semester);
+  if (ungrouped.length) groups.push(render(ungrouped, true));
+  return groups.join('\n');
+}
 export function fieldYearPage({ site, field, year }) {
   const subjects = (field.subjects || []).map((subject, id) => ({ ...subject, id })).filter((subject) => subject.year === year);
   const features = fieldSections.map((section) => {
@@ -56,12 +68,13 @@ export function fieldYearPage({ site, field, year }) {
       <span class="more">${esc(detail.cta)} ${icon('arrow-right')}</span>
     </a>`;
   }).join('\n');
-  const content = subjects.length ? `<ul class="subject-grid">${subjects.map((subject) => `<li>
+  const renderCards = (items) => `<ul class="subject-grid">${items.map((subject) => `<li>
     <a class="subject-card" id="subject-${subject.id}" href="year-${year}/resources.html#subject-${subject.id}">
-      <h3>${esc(subject.title)}</h3><span class="meta">${pluralize(subject.links?.length || 0, 'resource')}</span>
+      <h4>${esc(subject.title)}</h4><span class="meta">${pluralize(subject.links?.length || 0, 'resource')}</span>
       <span class="go">Open resources ${icon('arrow-right')}</span>
     </a>
-  </li>`).join('\n')}</ul>` : `<div class="placeholder-panel">
+  </li>`).join('\n')}</ul>`;
+  const content = subjects.length ? renderSemesterGroups(subjects, renderCards, 3) : `<div class="placeholder-panel">
     <div><h3>Subjects coming soon</h3><p>Year ${year} subjects and resources will appear here when they are added.</p></div>
   </div>`;
   const path = fieldYearPath(field, year);
@@ -94,13 +107,13 @@ export function fieldSectionPage({ site, field, year, section }) {
   const subjects = (field.subjects || []).map((subject, id) => ({ ...subject, id })).filter((subject) => subject.year === year);
   let content;
   if (section === 'resources' && subjects.length) {
-    content = subjects.map((subject) => `<section class="resource-section" id="subject-${subject.id}">
-      <div class="section-title-row"><h2>${esc(subject.title)}</h2></div>
+    content = renderSemesterGroups(subjects, (items, grouped) => items.map((subject) => `<section class="resource-section" id="subject-${subject.id}">
+      <div class="section-title-row"><h${grouped ? 3 : 2}>${esc(subject.title)}</h${grouped ? 3 : 2}></div>
       <div class="panel">${subject.links?.length ? externalLinkList(subject.links) : '<p class="meta">Resources coming soon.</p>'}</div>
-    </section>`).join('\n');
-  } else {
+    </section>`).join('\n'), 2);  } else {
     const items = field.libraries?.[year]?.[section] || [];
-    content = items.length ? `<div class="panel">${externalLinkList(items)}</div>` : `<div class="placeholder-panel">
+    const renderLibrary = (entries) => `<div class="panel">${externalLinkList(entries)}</div>`;
+    content = items.length ? renderSemesterGroups(items, renderLibrary, 2) : `<div class="placeholder-panel">
       <div><h2>Coming soon</h2><p>${esc(detail.title)} for ${esc(field.name)} year ${year} will appear here when added.</p></div>
     </div>`;
   }

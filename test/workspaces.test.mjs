@@ -22,7 +22,11 @@ test('field selectors link to separate year workspaces', () => {
     assert.ok(selector.includes(`href="gl/year-${year}.html"`));
     const page = fieldYearPage({ site, field, year });
     assert.ok(page.includes(`GL Year ${year} Workspace`));
-    assert.match(page, /Subjects coming soon/);
+    if ((field.subjects || []).some((subject) => subject.year === year)) {
+      assert.match(page, /Browse GL subjects/);
+    } else {
+      assert.match(page, /Subjects coming soon/);
+    }
     assert.doesNotMatch(page, /aria-label="Switch year"/);
   }
 });
@@ -50,4 +54,15 @@ test('year libraries display their own videos and drives', () => {
   assert.match(fieldSectionPage({ site, field, year: 3, section: 'videos' }), /https:\/\/example\.test\/video/);
   assert.match(fieldSectionPage({ site, field, year: 3, section: 'drives' }), /https:\/\/example\.test\/drive/);
   assert.match(fieldSectionPage({ site, field, year: 4, section: 'videos' }), /Coming soon/);
+});
+test('GL year 2 subjects are grouped by semester', () => {
+  const field = fields.find((item) => item.id === 'gl');
+  const page = fieldYearPage({ site, field, year: 2 });
+  const resources = fieldSectionPage({ site, field, year: 2, section: 'resources' });
+  assert.equal(field.subjects.filter((subject) => subject.year === 2 && subject.semester === 1).length, 12);
+  assert.equal(field.subjects.filter((subject) => subject.year === 2 && subject.semester === 2).length, 11);
+  for (const html of [page, resources]) {
+    assert.match(html, /Semester 1/);
+    assert.match(html, /Semester 2/);
+  }
 });

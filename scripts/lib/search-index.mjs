@@ -16,14 +16,14 @@ export function buildSearchIndex({ categories, subjects, links, videos, drives, 
         entries.push({ type: 'Workspace', title: `${field.name} Year ${year} Workspace`, meta: `${field.name} · Year ${year}`, url: fieldYearPath(field, year), external: false });
       }
       for (const [year, library] of Object.entries(field.libraries || {})) {
-        for (const item of library.videos || []) entries.push({ type: 'Video', title: item.title, meta: `${field.name} · Year ${year}`, url: item.url, external: true });
-        for (const item of library.drives || []) entries.push({ type: 'Drive', title: item.title, meta: `${field.name} · Year ${year}`, url: item.url, external: true });
+        for (const item of library.videos || []) entries.push({ type: 'Video', title: item.title, meta: `${field.name} · Year ${year}${item.semester ? ` · Semester ${item.semester}` : ''}`, url: item.url, external: true });
+        for (const item of library.drives || []) entries.push({ type: 'Drive', title: item.title, meta: `${field.name} · Year ${year}${item.semester ? ` · Semester ${item.semester}` : ''}`, url: item.url, external: true });
       }
       for (const [index, subject] of (field.subjects || []).entries()) {
         entries.push({
           type: 'Subject',
           title: subject.title,
-          meta: `${field.name} · Year ${subject.year}`,
+          meta: `${field.name} · Year ${subject.year}${subject.semester ? ` · Semester ${subject.semester}` : ''}`,
           url: `fields/${field.id}/year-${subject.year}.html#subject-${index}`,
           external: false,
         });
