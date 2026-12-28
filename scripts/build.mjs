@@ -3,7 +3,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   drivesPage,
+  fieldPage,
   homePage,
+  mpiPage,
   notFoundPage,
   redirectPage,
   resourcesPage,
@@ -164,9 +166,21 @@ export function validate(site, data) {
   }
 }
 
-export function buildSearchIndex({ categories, subjects, links, videos, drives }) {
+export function buildSearchIndex({ categories, subjects, links, videos, drives, fields = [] }) {
   const categoryTitle = new Map(categories.map((category) => [category.id, category.title]));
   const entries = [];
+  for (const field of fields) {
+    const url = field.id === 'mpi' ? 'mpi.html' : `fields/${field.id}.html`;
+    entries.push({ type: 'Workspace', title: `${field.name} Workspace`, meta: field.group === 'preparatory' ? 'First year' : 'Engineering cycle', url, external: false });
+    if (field.id !== 'mpi') {
+      for (const [index, subject] of (field.subjects || []).entries()) {
+        entries.push({ type: 'Subject', title: subject.title, meta: `${field.name} · Year ${subject.year}`, url: `${url}#subject-${index}`, external: false });
+        for (const link of subject.links || []) {
+          entries.push({ type: 'Resource', title: link.title, meta: `${field.name} · ${subject.title}`, url: link.url, external: true });
+        }
+      }
+    }
+  }
   for (const subject of subjects) {
     const category = categoryTitle.get(subject.category);
     entries.push({
@@ -282,7 +296,7 @@ async function verifyInternalLinks(baseUrl) {
   }
 }
 
-async function verifySeo(baseUrl, site, subjects) {
+async function verifySeo(baseUrl, site, subjects, fields) {
   const errors = [];
   const sitemapPath = path.join(DIST, 'sitemap.xml');
   const robotsPath = path.join(DIST, 'robots.txt');
@@ -296,7 +310,7 @@ async function verifySeo(baseUrl, site, subjects) {
   }
 
   const sitemapLocs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  const expectedPaths = ['index.html', 'resources.html', 'videos.html', 'drives.html', ...subjects.map((s) => `subjects/${s.slug}.html`)];
+  const expectedPaths = ['index.html', 'mpi.html', ...fields.filter((f) => f.id !== 'mpi').map((f) => `fields/${f.id}.html`), 'resources.html', 'videos.html', 'drives.html', ...subjects.map((s) => `subjects/${s.slug}.html`)];
   const expectedLocs = expectedPaths.map((p) => (p === 'index.html' ? new URL('', baseUrl).href : new URL(p, baseUrl).href));
   const locSet = new Set(sitemapLocs);
   for (const loc of expectedLocs) {
@@ -382,13 +396,32 @@ async function verifySeo(baseUrl, site, subjects) {
 }
 
 async function build() {
-  const [siteData, subjectsData, links, videosData, drives] = await Promise.all([
+  const [siteData, subjectsData, links, videosData, drives, fields] = await Promise.all([
     readJson('site.json'),
     readJson('subjects.json'),
     readJson('links.json'),
     readJson('videos.json'),
     readJson('drives.json'),
+    readJson('fields.json'),
   ]);
+  if (!Array.isArray(fields) || !fields.some((f) => f.id === 'mpi')) throw new Error('fields.json must contain MPI and the other workspaces');
+  const fieldIds = new Set();
+  for (const field of fields) {
+    if (!field || !SLUG.test(field.id) || fieldIds.has(field.id) || !field.name || !field.description ||
+        !['preparatory', 'engineering'].includes(field.group) || typeof field.available !== 'boolean') {
+      throw new Error(`Invalid field in fields.json: ${JSON.stringify(field)}`);
+    }
+    fieldIds.add(field.id);
+    if (field.subjects !== undefined && !Array.isArray(field.subjects)) throw new Error(`Invalid subjects for ${field.id}`);
+    for (const subject of field.subjects || []) {
+      const validYear = field.group === 'preparatory' ? subject?.year === 1 : [2, 3, 4, 5].includes(subject?.year);
+      if (!subject || typeof subject.title !== 'string' || !subject.title.trim() || !validYear ||
+          (subject.links !== undefined && (!Array.isArray(subject.links) || subject.links.some((link) =>
+            !link || typeof link.title !== 'string' || !link.title.trim() || typeof link.url !== 'string' || !/^https?:\/\//.test(link.url))))) {
+        throw new Error(`Invalid subject in ${field.id}: ${JSON.stringify(subject)}`);
+      }
+    }
+  }
   const videos = videosData.items;
   validate(siteData, { ...subjectsData, links, videos: videosData, drives });
   const baseUrl = getBaseUrl(siteData);
@@ -405,7 +438,7 @@ async function build() {
   await cp(path.join(SRC, 'scripts', 'site.js'), path.join(DIST, 'assets', 'js', 'site.js'));
   await cp(path.join(SRC, 'scripts', 'search.js'), path.join(DIST, 'assets', 'js', 'search.js'));
   await cp(path.join(SRC, 'scripts', 'search-core.js'), path.join(DIST, 'assets', 'js', 'search-core.js'));
-  const searchIndex = buildSearchIndex({ categories, subjects, links, videos, drives });
+  const searchIndex = buildSearchIndex({ categories, subjects, links, videos, drives, fields });
   await writeFile(path.join(DIST, 'assets', 'search-index.json'), JSON.stringify(searchIndex));
   await writeFile(path.join(DIST, '.nojekyll'), '');
 
@@ -417,7 +450,11 @@ async function build() {
 
   await writePage(
     'index.html',
-    homePage({
+    homePage({ site, fields })
+  );
+  await writePage(
+    'mpi.html',
+    mpiPage({
       site,
       categories,
       subjects,
@@ -425,6 +462,9 @@ async function build() {
       stats: { subjects: subjects.length, links: subjectLinks + links.items.length, drives: driveCount },
     })
   );
+  for (const field of fields.filter((f) => f.id !== 'mpi')) {
+    await writePage(`fields/${field.id}.html`, fieldPage({ site, field }));
+  }
   await writePage('resources.html', resourcesPage({ site, categories, subjects, links }));
   await writePage('videos.html', videosPage({ site, videos }));
   await writePage('drives.html', drivesPage({ site, drives }));
@@ -456,6 +496,8 @@ async function build() {
   const homeUrl = new URL('', baseUrl).href;
   const sitemapLocs = [
     homeUrl,
+    new URL('mpi.html', baseUrl).href,
+    ...fields.filter((field) => field.id !== 'mpi').map((field) => new URL(`fields/${field.id}.html`, baseUrl).href),
     new URL('resources.html', baseUrl).href,
     new URL('videos.html', baseUrl).href,
     new URL('drives.html', baseUrl).href,
@@ -476,7 +518,7 @@ Sitemap: ${new URL('sitemap.xml', baseUrl).href}
   await writePage('robots.txt', robots);
 
   await verifyInternalLinks(baseUrl);
-  await verifySeo(baseUrl, site, subjects);
+  await verifySeo(baseUrl, site, subjects, fields);
 
   const html = await listHtmlFiles(DIST);
   console.log(

@@ -1,4 +1,4 @@
-const TYPE_ORDER = { Subject: 0, Resource: 1, Video: 2, Drive: 3 };
+const TYPE_ORDER = { Workspace: 0, Subject: 1, Resource: 2, Video: 3, Drive: 4 };
 
 export function normalize(value) {
   return value

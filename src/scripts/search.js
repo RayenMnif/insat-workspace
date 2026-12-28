@@ -9,7 +9,7 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
   const suggestionsEl = document.querySelector('[data-search-suggestions]');
   if (!form || !input || !statusEl || !listEl) return;
 
-  const TYPE_ICON = { Subject: 'book', Resource: 'file', Video: 'video', Drive: 'folder' };
+  const TYPE_ICON = { Workspace: 'folder', Subject: 'book', Resource: 'file', Video: 'video', Drive: 'folder' };
   const UNAVAILABLE = 'Search is unavailable right now. Please try again later or browse the resources pages.';
   const indexUrl = 'assets/search-index.json';
   let entries = null;
@@ -103,7 +103,7 @@ import { findMatches, highlightSegments, indexEntry } from './search-core.js';
       statusEl.textContent = loadError
         ? UNAVAILABLE
         : entries
-          ? `Search ${entries.length} subjects, resources, videos and drives.`
+          ? `Search ${entries.length} workspaces, subjects, resources, videos and drives.`
           : 'Loading search…';
       if (suggestionsEl && entries) suggestionsEl.hidden = false;
       return;

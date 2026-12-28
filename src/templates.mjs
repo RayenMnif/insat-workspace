@@ -28,6 +28,11 @@ function icon(name, className = '') {
 
 const NAV = [
   { key: 'home', label: 'Home', href: 'index.html', icon: 'home' },
+  { key: 'workspaces', label: 'Workspaces', href: 'index.html#workspaces', icon: 'folder' },
+];
+
+const MPI_NAV = [
+  { key: 'mpi', label: 'MPI workspace', href: 'mpi.html', icon: 'home' },
   { key: 'resources', label: 'Resources', href: 'resources.html', icon: 'book' },
   { key: 'videos', label: 'Videos', href: 'videos.html', icon: 'video' },
   { key: 'drives', label: 'Drives', href: 'drives.html', icon: 'folder' },
@@ -77,10 +82,12 @@ export function layout({
     .map((item) => `<li><a href="${root}${item.href}">${icon(item.icon)}<span>${item.label}</span></a></li>`)
     .join('');
 
-  const pageTitle = title ? `${title} · ${site.name}` : `${site.name} — INSAT MPI resources, exams & videos`;
+  const pageTitle = title ? `${title} · ${site.name}` : `${site.name} — Student resource hub`;
   const canonical = path === 'index.html' ? new URL('', baseUrl).href : new URL(path, baseUrl).href;
   const ogImage = new URL('assets/img/og-image.png', baseUrl).href;
   const robots = noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large';
+  const mpiSection = /^(mpi|resources|videos|drives)\.html$|^subjects\//.test(path);
+  const mpiNav = mpiSection ? `<nav class="workspace-nav" aria-label="MPI workspace"><div class="container"><ul>${MPI_NAV.map((item) => `<li><a href="${root}${item.href}"${active === item.key ? ' aria-current="page"' : ''}>${icon(item.icon)} ${item.label}</a></li>`).join('')}</ul></div></nav>` : '';
   const jsonLdTags = jsonLd
     .map(
       (data) =>
@@ -118,7 +125,7 @@ export function layout({
 <meta property="og:image" content="${esc(ogImage)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(site.name)} — INSAT MPI student resource hub">
+<meta property="og:image:alt" content="${esc(site.name)} — INSAT student resource hub">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(pageTitle)}">
 <meta name="twitter:description" content="${esc(description)}">
@@ -146,6 +153,7 @@ ${ICON_SPRITE}
     ${headerSearch}
   </div>
 </header>
+${mpiNav}
 <main id="main">
 ${body}
 </main>
@@ -232,7 +240,89 @@ function breadcrumbLd(items) {
   };
 }
 
-export function homePage({ site, categories, subjects, videos, stats }) {
+const fieldHref = (field) => field.id === 'mpi' ? 'mpi.html' : `fields/${field.id}.html`;
+
+function campusIllustration() {
+  return `<svg class="campus-art" viewBox="0 0 320 230" aria-hidden="true" focusable="false">
+    <defs><pattern id="art-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="currentColor" stroke-width=".5" opacity=".35"/></pattern></defs>
+    <rect width="320" height="230" fill="url(#art-grid)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M36 176 154 215 285 166 168 132z M36 176v9l118 39 131-49v-9 M154 215v9"/>
+      <path d="M57 164 159 197 260 160V88l-101 34L57 89z M57 89l102 33 101-34-103-34z M159 122v75"/>
+      <path d="m48 88 111 37 111-37-112-38z M76 77V63l82-28 81 27v15 M76 63l82 27 81-28 M158 90v19"/>
+      <path d="m65 108 86 28 M65 127l86 28 M65 146l86 28 M168 136l83-28 M168 155l83-28 M168 174l83-28"/>
+      <path d="M78 112v42m16-37v42m16-37v42m16-37v42m16-37v42m38-37v42m16-47v42m16-47v42m16-47v42m16-47v42"/>
+      <path d="M158 35V18m0 0 20 5-20 5 M28 154l20 6m224-16 22-8" />
+    </g>
+    <g fill="currentColor"><circle cx="36" cy="176" r="2.5"/><circle cx="285" cy="166" r="2.5"/><circle cx="158" cy="35" r="2.5"/></g>
+  </svg>`;
+}
+
+export function homePage({ site, fields }) {
+  const cards = (group) => fields.filter((field) => field.group === group).map((field) => `
+    <li><a class="field-card" href="${fieldHref(field)}">
+      <span class="field-icon">${icon(field.icon)}</span>
+      <span class="field-status ${field.available ? 'is-ready' : ''}">${field.available ? 'Library available' : 'Coming soon'}</span>
+      <h3>${esc(field.name)}</h3>
+      <p>${esc(field.description)}</p>
+      <span class="field-action">Open workspace ${icon('arrow-right')}</span>
+    </a></li>`).join('\n');
+  const body = `<section class="portal-hero">
+    <div class="container portal-hero-inner">
+      <div>
+        <p class="eyebrow">INSAT · Student resource hub</p>
+        <h1>INSAT Workspaces</h1>
+        <p class="lead">Find your field, explore your subjects and keep your study resources together. A student-built workspace for every INSAT program.</p>
+        <a class="btn" href="#workspaces">Explore workspaces ${icon('arrow-right')}</a>
+      </div>
+      <div class="portal-art">${campusIllustration()}</div>
+    </div>
+  </section>
+  <section class="section" id="workspaces">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow">Programs</p><h2>Choose your workspace</h2><p>Select your field to explore its subjects and resources.</p></div>
+      <div class="field-group"><div class="field-group-head"><h3>First year</h3><span>MPI · CBA</span></div>
+      <ul class="field-grid first-year">${cards('preparatory')}</ul></div>
+      <div class="field-group"><div class="field-group-head"><h3>Engineering cycle</h3><span>2nd–5th year</span></div>
+      <ul class="field-grid">${cards('engineering')}</ul></div>
+    </div>
+  </section>`;
+  return layout({ site, baseUrl: site.url, path: 'index.html', title: '', description: site.description, active: 'home', body, jsonLd: [websiteLd(site, site.url)] });
+}
+
+export function fieldPage({ site, field }) {
+  const years = field.group === 'preparatory' ? ['First year'] : ['Second year', 'Third year', 'Fourth year', 'Fifth year'];
+  const firstYear = field.group === 'preparatory' ? 1 : 2;
+  const sections = years.map((year, index) => {
+    const subjects = (field.subjects || []).map((subject, id) => ({ ...subject, id })).filter((subject) => subject.year === index + firstYear);
+    const content = subjects.length ? `<ul class="subject-grid">${subjects.map((subject) => `<li class="panel" id="subject-${subject.id}">
+      <h3>${esc(subject.title)}</h3>
+      ${subject.links?.length ? externalLinkList(subject.links) : '<p class="meta">Resources coming soon.</p>'}
+    </li>`).join('\n')}</ul>` : `<div class="placeholder-panel">
+      <span class="field-icon">${icon('book')}</span>
+      <div><h3>Subjects coming soon</h3><p>Subject pages will be added here when the ${esc(field.name)} curriculum is available.</p></div>
+    </div>`;
+    return `<section class="resource-section" id="year-${index + firstYear}">
+      <div class="section-title-row"><h2>${year}</h2><span class="count-badge">${subjects.length ? pluralize(subjects.length, 'subject') : 'Subject list pending'}</span></div>
+      ${content}
+    </section>`;
+  }).join('\n');
+  const path = `fields/${field.id}.html`;
+  const body = `<div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="../index.html#workspaces">Workspaces</a></li><li aria-current="page">${esc(field.name)}</li></ol></nav>
+    <header class="page-header"><p class="eyebrow">${field.group === 'preparatory' ? 'First year' : 'Engineering cycle'}</p>
+      <h1>${esc(field.name)} Workspace</h1><p class="lead">Your ${esc(field.name)} subject library. Courses, tutorials, practical work and past exams will appear as resources are added.</p>
+    </header>
+  </div>
+  <div class="container page-body">
+    <nav aria-label="Years"><ul class="toc">${years.map((year, index) => `<li><a href="#year-${index + firstYear}">${year}</a></li>`).join('')}</ul></nav>
+    ${sections}
+    <p class="back-link"><a href="../index.html#workspaces">${icon('arrow-left')} Back to workspaces</a></p>
+  </div>`;
+  return layout({ site, baseUrl: site.url, path, root: '../', title: `${field.name} Workspace`, description: `Explore the INSAT ${field.name} workspace for subject lists, course materials, tutorials and past exam resources as the library grows.`, active: 'workspaces', body });
+}
+
+export function mpiPage({ site, categories, subjects, videos, stats }) {
   const baseUrl = site.url;
   const features = site.home.features
     .map(
@@ -279,7 +369,7 @@ ${features}
 <section class="section section-alt">
   <div class="container">
     <div class="section-head">
-      <h2>Browse by field</h2>
+      <h2>Browse MPI subjects</h2>
       <p>Jump straight to the subjects in your program.</p>
     </div>
     <div class="category-grid">
@@ -305,10 +395,10 @@ ${categoryLinks}
   return layout({
     site,
     baseUrl,
-    path: 'index.html',
-    title: '',
-    description: site.description,
-    active: 'home',
+    path: 'mpi.html',
+    title: 'MPI Workspace',
+    description: 'Explore the INSAT MPI workspace for course resources, past exams, videos and shared drives organized by subject.',
+    active: 'mpi',
     body,
     jsonLd: [websiteLd(site, baseUrl)],
   });
@@ -530,7 +620,7 @@ export function searchPage({ site }) {
   <header class="page-header">
     <p class="eyebrow">Search</p>
     <h1>Search the library</h1>
-    <p class="lead">Find a subject, resource, video or shared drive across MPI Workspace.</p>
+    <p class="lead">Find a workspace, subject, resource, video or shared drive across INSAT Workspace.</p>
   </header>
 </div>
 <div class="container page-body">
@@ -544,7 +634,7 @@ export function searchPage({ site }) {
     <button class="btn" type="submit" aria-label="Search">${icon('search')}<span>Search</span></button>
   </form>
   <noscript>
-    <p class="search-status">Search needs JavaScript. You can <a href="resources.html">browse all resources</a>, <a href="videos.html">videos</a> or <a href="drives.html">drives</a> instead.</p>
+    <p class="search-status">Search needs JavaScript. You can <a href="index.html#workspaces">browse workspaces</a>, <a href="resources.html">MPI resources</a>, <a href="videos.html">videos</a> or <a href="drives.html">drives</a> instead.</p>
   </noscript>
   <p class="search-status" role="status" aria-live="polite" data-search-status></p>
   <div class="search-suggestions" data-search-suggestions hidden>
@@ -562,7 +652,7 @@ export function searchPage({ site }) {
     baseUrl,
     path: 'search.html',
     title: 'Search',
-    description: 'Search INSAT MPI resources, subjects, videos and shared drives.',
+    description: 'Search INSAT workspaces, subjects, course resources, videos and shared student drives in the library.',
     noindex: true,
     body,
     scripts: '<script type="module" src="assets/js/search.js"></script>',

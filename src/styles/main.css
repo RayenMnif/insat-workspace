@@ -22,6 +22,213 @@
   --font-serif: Georgia, "Times New Roman", serif;
 }
 
+/* Shared program directory */
+.portal-hero {
+  background: linear-gradient(110deg, #f5f0ea 0%, #fbfaf8 68%, #eee5d8 100%);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.portal-hero-inner {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+
+.portal-hero .lead {
+  max-width: 40rem;
+}
+
+.portal-hero h1 {
+  color: var(--navy-dark);
+}
+
+.portal-art {
+  display: none;
+  color: var(--gold);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, .35);
+}
+
+.campus-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.field-group + .field-group {
+  margin-top: 2.5rem;
+}
+
+.field-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+
+.field-group-head h3 {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+}
+
+.field-group-head > span {
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  list-style: none;
+}
+
+.field-grid.first-year {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.field-grid > li {
+  min-width: 0;
+}
+
+.field-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;
+  padding: 1.35rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.field-card:hover {
+  color: var(--ink);
+  border-color: var(--maroon);
+  box-shadow: 0 4px 16px #2a3a4912;
+}
+
+.field-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius);
+  color: var(--maroon);
+  background: var(--tint);
+  font-size: 1.25rem;
+}
+
+.field-status {
+  position: absolute;
+  top: 1.45rem;
+  right: 1.1rem;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+  padding: .15rem .55rem;
+  font-size: .7rem;
+  font-weight: 600;
+}
+
+.field-status.is-ready {
+  color: var(--maroon);
+  background: var(--tint);
+  border-color: transparent;
+}
+
+.field-card h3 {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  margin: 1rem 0 .3rem;
+}
+
+.field-card p,
+.placeholder-panel p {
+  color: var(--muted);
+  font-size: .925rem;
+}
+
+.field-action {
+  margin-top: auto;
+  color: var(--maroon);
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.workspace-nav {
+  background: var(--tint);
+  border-bottom: 1px solid var(--border);
+}
+
+.workspace-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  list-style: none;
+  padding-block: .25rem;
+}
+
+.workspace-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 44px;
+  padding: .4rem .7rem;
+  border-radius: var(--radius);
+  color: var(--navy);
+  font-size: .875rem;
+  text-decoration: none;
+}
+
+.workspace-nav a:hover,
+.workspace-nav a[aria-current="page"] {
+  color: var(--maroon);
+  background: var(--surface);
+}
+
+.placeholder-panel {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.placeholder-panel p {
+  margin: 0;
+}
+
+@media (min-width: 760px) {
+  .portal-hero-inner {
+    grid-template-columns: 1.7fr 1fr;
+    gap: 3rem;
+  }
+
+  .portal-art {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-card {
+    transition: none;
+  }
+}
+
 *,
 *::before,
 *::after {

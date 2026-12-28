@@ -1,0 +1,10 @@
+[
+  { "id": "mpi", "name": "MPI", "group": "preparatory", "icon": "sigma", "description": "Mathematics, physics and computer science.", "available": true },
+  { "id": "cba", "name": "CBA", "group": "preparatory", "icon": "atom", "description": "Applied Chemistry and Biology", "available": false },
+  { "id": "gl", "name": "GL", "group": "engineering", "icon": "code", "description": "Software Engineering", "available": false },
+  { "id": "rt", "name": "RT", "group": "engineering", "icon": "globe", "description": "ICT Engineering", "available": false },
+  { "id": "iia", "name": "IIA", "group": "engineering", "icon": "atom", "description": "Industrial Informatics and Automation", "available": false },
+  { "id": "imi", "name": "IMI", "group": "engineering", "icon": "file", "description": "Instrumentation and Industrial Maintenance", "available": false },
+  { "id": "ch", "name": "CH", "group": "engineering", "icon": "sigma", "description": "Industrial Chemical Engineering", "available": false },
+  { "id": "bio", "name": "BIO", "group": "engineering", "icon": "atom", "description": "Industrial Biological Engineering", "available": false }
+]
