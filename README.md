@@ -17,7 +17,8 @@ It is made by students and is not an official INSAT website.
 | MPI | Shared drives, 18 subjects with exercises and past exams, videos |
 | GL | Year 2: shared drives, videos and the subject list |
 | IIA, IMI | Year 2: shared drives |
-| CBA, RT, CH, BIO | Pages are ready, files are still needed |
+| CBA, BIO2 | Shared drives |
+| RT, CH | Pages are ready, files are still needed |
 
 The site also has:
 

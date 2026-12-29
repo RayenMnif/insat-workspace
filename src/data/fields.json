@@ -1,6 +1,16 @@
 [
   { "id": "mpi", "name": "MPI", "nameFr": "Mathématiques, physique et informatique", "group": "preparatory", "description": "Mathematics, Physics and Computer Science" },
-  { "id": "cba", "name": "CBA", "nameFr": "Chimie et biologie appliquées", "group": "preparatory", "description": "Applied Chemistry and Biology" },
+  { "id": "cba", "name": "CBA", "nameFr": "Chimie et biologie appliquées", "group": "preparatory", "description": "Applied Chemistry and Biology",
+    "libraries": {
+      "1": {
+        "drives": [
+          {"title":"Examens CBA 2026","url":"https://drive.google.com/drive/folders/1NUYqcXEO-wwmYXb5TrtjFVAm6l9GTQ7X?usp=sharing"},
+          {"title":"CBA BOX","url":"https://docs.google.com/spreadsheets/d/1oZ083d-rmk5PvQCpDYrdRsWDlY_mkQHf1YJ_yDONC8k/htmlview"},
+          {"title":"CBA","url":"https://drive.google.com/drive/folders/1E7NvjJzaDbbUYkBxKF5NbfKxkX1KGu-w?usp=sharing"}
+        ]
+      }
+    }
+  },
   {
     "id": "gl", "name": "GL", "nameFr": "Génie logiciel", "group": "engineering", "description": "Software Engineering",
     "subjects": [
@@ -108,5 +118,15 @@
     }
   },
   { "id": "ch", "name": "CH", "nameFr": "Chimie industrielle", "group": "engineering", "description": "Industrial Chemical Engineering" },
-  { "id": "bio", "name": "BIO", "nameFr": "Biologie industrielle", "group": "engineering", "description": "Industrial Biological Engineering" }
+  { "id": "bio", "name": "BIO", "nameFr": "Biologie industrielle", "group": "engineering", "description": "Industrial Biological Engineering",
+    "libraries": {
+      "2": {
+        "drives": [
+          {"title":"BIO2 23/24","url":"https://drive.google.com/drive/folders/1bVXF8jTO3svnGnYMGffkk_nLhKyJcMKQ?usp=sharing"},
+          {"title":"Drive Oumaima BIO2","url":"https://drive.google.com/drive/folders/1Yenqk91ds8oqiLGEgLpGOXqtBp_MefXF?usp=sharing"},
+          {"title":"BIO2 (2025/2026)","url":"https://drive.google.com/drive/folders/1g8BjJfxhAcMZm6n_HrpR-teJpGCt873h?usp=sharing"}
+        ]
+      }
+    }
+  }
 ]
