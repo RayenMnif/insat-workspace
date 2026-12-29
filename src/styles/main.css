@@ -38,20 +38,20 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --accent: #d8b981;
-  --accent-strong: #eed4a6;
-  --button-hover: #9c1c22;
-  --band: #1f313e;
-  --olive: #a9c795;
-  --heading: #f5f0e7;
-  --paper: #121a21;
-  --tint: #1b2731;
-  --ink: #f5f0e7;
-  --muted: #b9c3ca;
-  --border: #344652;
-  --border-strong: #738a9a;
+  --accent: #f0857e;
+  --accent-strong: #f7aaa4;
+  --button: #a8242a;
+  --button-hover: #bd3138;
+  --olive: #a3c48f;
+  --heading: #f1f4f6;
+  --paper: #14191d;
+  --tint: #1d242a;
+  --ink: #e4e9ec;
+  --muted: #a5b0b8;
+  --border: #303a42;
+  --border-strong: #6f7e89;
   --focus: #d8b981;
-  --selection: rgba(216, 185, 129, 0.28);
+  --selection: rgba(240, 133, 126, 0.28);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
@@ -712,9 +712,9 @@ h3 {
 }
 
 .search-chip[aria-pressed="true"] {
-  border-color: var(--band);
-  background: var(--band);
-  color: #fff;
+  border-color: var(--heading);
+  background: var(--heading);
+  color: var(--paper);
 }
 
 .search-status:not(:empty) {

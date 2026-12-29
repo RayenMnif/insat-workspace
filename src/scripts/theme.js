@@ -26,7 +26,7 @@
     theme = value === 'dark' ? 'dark' : 'light';
     root.setAttribute('data-theme', theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#121a21' : '#830709';
+    if (meta) meta.content = theme === 'dark' ? '#14191d' : '#830709';
     updateControl();
   }
 

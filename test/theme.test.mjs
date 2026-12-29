@@ -58,7 +58,7 @@ test('theme defaults to light and toggles with the icon button', () => {
   assert.equal(state.saved(), 'dark');
   assert.equal(state.button.attributes['aria-pressed'], 'true');
   assert.equal(state.button.attributes['aria-label'], 'Switch to light theme');
-  assert.equal(state.meta.content, '#121a21');
+  assert.equal(state.meta.content, '#14191d');
   state.events.click();
   assert.equal(state.attributes.get('data-theme'), 'light');
   assert.equal(state.saved(), 'light');
