@@ -21,7 +21,7 @@
     {
       "slug": "math-s1",
       "title": "Analyse 1 et Algèbre 1",
-      "summary": "Algebra and analysis for semester 1: groups, rings, polynomials and functions, with DDMaths, Exo7 and BibMath exercises and student folders.",
+      "summary": "Algebra and analysis exercises for semester 1: groups, rings, polynomials and functions, mostly from DDMaths, Exo7 and BibMath.",
       "category": "mathematiques",
       "tags": [
         "mathematics",
@@ -30,54 +30,6 @@
         "math s1"
       ],
       "links": [
-        {
-          "title": "Analyse 1, Drive Zahi (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1GlTKvkOE8MSOu95-wbpz6Zto--UgxlOZ"
-        },
-        {
-          "title": "Analyse 1, Drive BAGABOZ (Marwen) (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1vXEzeZeMcf3UyMtXIH7ZERoRSYSNZ9Rh"
-        },
-        {
-          "title": "Algèbre 1, Drive Syf (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1X04hN898QPn_ET_E48JK9wVe86dinf3v"
-        },
-        {
-          "title": "Analyse 1, Drive Syf (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1UG7bnYdMmPGivLWm4vb6Di72QY1UTWlP"
-        },
-        {
-          "title": "Algèbre 1, Drive Zahi (2025-2026): cours, TD, DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/1Bdn_4LOYP5q6fRfHCrYiZwtXtV3ZK-sl"
-        },
-        {
-          "title": "Analyse 1, Drive Dali Hsol (2025-2026): cours, TD, DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/1UVWfC6KRACyjjkwXyzwmiUKiFRurGIHh"
-        },
-        {
-          "title": "Algèbre 1, Drive BAGABOZ (Marwen) (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1wVtgO-3vKtkkySQENis3pv0pnz-3Tubz"
-        },
-        {
-          "title": "Algèbre 1, Drive ROU7 IL ZIBDA (2025-2026): cours, TD, DS, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/19HdSqwmahW4tHYbpkuT-cj8Jz0OZ-AOK"
-        },
-        {
-          "title": "Analyse 1, Drive ROU7 IL ZIBDA (2025-2026): cours, TD, DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/11dTL9-CZ0GQpo61pVuCir0vJ_lhBmihY"
-        },
-        {
-          "title": "Algèbre 1, Drive Y. Ben Moussa (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1bzDI3aX5qsEGhK8VNwBTTEw5fVghxNa7"
-        },
-        {
-          "title": "Analyse 1, Drive Y. Ben Moussa (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1goB3nEaUlm5UJjw13SH8J47q4jl27r8q"
-        },
-        {
-          "title": "Algèbre 1, Drive Dali Hsol (2025-2026): DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1RCRBi-Zr-BnJSEXtNKuzKDZsZ2pQQFys"
-        },
         {
           "title": "Exo7 - Polynômes",
           "url": "http://exo7.emath.fr/ficpdf/fic00007.pdf"
@@ -207,38 +159,6 @@
         "semester 2"
       ],
       "links": [
-        {
-          "title": "Drive Zahi (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1AckdleMObbfessicnqGYybxkzeGhtDvl"
-        },
-        {
-          "title": "Drive Dali Hsol (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1KIV_XpAzcDsCo4YS8VL1ctI4Fc54hxku"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1D5_UuE-oXRLVbodcQ9xbj_fwkPLBJ9wB"
-        },
-        {
-          "title": "Drive BAGABOZ (Marwen) (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1KRM8TwHq0bAJOdUmnKmDe4jtwVRnErko"
-        },
-        {
-          "title": "Drive Y. Ben Moussa (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1vL5HG4CVKf90bwTC7G-F4nTEDbTqY-09"
-        },
-        {
-          "title": "Drive ROU7 IL ZIBDA (2025-2026): cours, TD, corrigés",
-          "url": "https://drive.google.com/drive/folders/1hGM-P06dMuqtttVn8keRZDcq5wz1vt7i"
-        },
-        {
-          "title": "Drive Graja (2024-2025): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1OLslgOW8yyxnvAX7oatFDDRm-0JXQW1H"
-        },
-        {
-          "title": "Drive Med Ammous (2024-2025): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1chbomTCfboRUQ80U2T6PMiJsVbzoi6yE"
-        },
         {
           "title": "Sous-espace Supplémentaire - Wikipedia",
           "url": "https://fr.wikipedia.org/wiki/Sous-espace_suppl%C3%A9mentaire"
@@ -381,38 +301,6 @@
       ],
       "links": [
         {
-          "title": "Drive Zahi (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1obKTnS18HVepZle9JcO77uSw7aHEnGdG"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/163obUvNnKX_U_qRQSDby99dT-WJSQfuV"
-        },
-        {
-          "title": "Drive Dali Hsol (2025-2026): cours, TD, DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/1ayx5cTj0_mOv5DynBeNLMbEMvI8FYNqF"
-        },
-        {
-          "title": "Drive BAGABOZ (Marwen) (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1peiJMjy_qrBU2NbngaaHb4E0fAkDyLaD"
-        },
-        {
-          "title": "Drive Y. Ben Moussa (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1Ic0RmGk2xF1l6uNCjhhsjo6YDo7UIk6t"
-        },
-        {
-          "title": "Drive ROU7 IL ZIBDA (2025-2026): cours, TD, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1Sve3p87UTQvMe_nwdzovDtMPbRM3wHih"
-        },
-        {
-          "title": "Drive Graja (2024-2025): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1OTWHj64A3stwvSve-btoZshDxp2bU5c3"
-        },
-        {
-          "title": "Drive Alae (2024-2025): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1h2d4elLh0XQR_bhEXs71oQJxes3T9NaU"
-        },
-        {
           "title": "Intégration et dérivée",
           "url": "https://www.bibmath.net/ressources/index.php?action=affiche&quoi=mathsup/feuillesexo/integration-derivee&type=fexo"
         },
@@ -535,38 +423,6 @@
       ],
       "links": [
         {
-          "title": "Drive BAGABOZ (Marwen) (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1rWI4pbY23VNLl4-m5dIlfHotrV3Xse-0"
-        },
-        {
-          "title": "Drive ROU7 IL ZIBDA (2025-2026): cours, TD, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1KpfjUhHgmzuyu1hYsu3uEnaPCHR3AdNf"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1OPUyaJdTMD4D0hYTYFE3gR6Fe_Y2xlcQ"
-        },
-        {
-          "title": "Drive Dali Hsol (2025-2026): DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/14O35lmPltKeUe3nEpNUzBtB_E_yRwpX3"
-        },
-        {
-          "title": "Drive Alae (2024-2025): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1djX74E__VIRm4EZQYnGYkg_W63x2Hq1q"
-        },
-        {
-          "title": "Drive Med Ammous (2024-2025): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1JlNIhLPW3n8fak8nXlTq_zyGzSeF7qBF"
-        },
-        {
-          "title": "MPI 2023-2024: cours, TD, DS",
-          "url": "https://drive.google.com/drive/folders/1WxnhLQUNEyV_ATpI2bw-u1r_qCieQDcb"
-        },
-        {
-          "title": "Support LeMonde Exams 23-24: DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1nAtIILhON0FeH3GHCe8XiiYvcJjjH0ve"
-        },
-        {
           "title": "MEGA - TD algorithmique 1",
           "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/ueYx3SLI"
         },
@@ -604,22 +460,6 @@
         "algorithmique"
       ],
       "links": [
-        {
-          "title": "Drive Zahi (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1ApjcTjOfYXqfBEposaRKhgdabG6QqvL1"
-        },
-        {
-          "title": "Drive Alae (2024-2025): cours, TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1hnIaO1xuR2gbV-yQGg02qUJOeyjqAL-j"
-        },
-        {
-          "title": "Drive Med Ammous (2024-2025): cours, TD, DS, examens",
-          "url": "https://drive.google.com/drive/folders/17X4Zmsgwj7bnTo4hXGFJwNW5brnu-cmL"
-        },
-        {
-          "title": "MPI-EAD 2020-2021: cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1PhTPHqPY1XaQ3DteY2bcHaiuD9h_ZGCY"
-        },
         {
           "title": "Google Drive - Résumés",
           "url": "https://drive.google.com/drive/folders/14JZt_05vnbEbQiNQGEHRpqwafG82E4ji"
@@ -741,7 +581,7 @@
     {
       "slug": "prog1",
       "title": "Prog 1",
-      "summary": "C programming exercises from W3Resource on arrays, structures and pointers, plus student folders with cours, TP and past exams.",
+      "summary": "C programming exercises from W3Resource on arrays, structures and pointers, plus a shared Google Drive folder.",
       "category": "informatique",
       "tags": [
         "computer science",
@@ -750,38 +590,6 @@
         "programmation"
       ],
       "links": [
-        {
-          "title": "Drive Zahi (2025-2026): cours, TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1CJgR-mDF8BBysPvhYaReU3WtK-kR4dCK"
-        },
-        {
-          "title": "Drive Dali Hsol (2025-2026): cours, TD, TP, examens",
-          "url": "https://drive.google.com/drive/folders/1aqGif6VOE0vzuROv_uHClisGzaXnFOYb"
-        },
-        {
-          "title": "Drive ROU7 IL ZIBDA (2025-2026): cours, TP, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/12PhnBlSOujrSx4ULOWa0trJ8QCk9Gyo2"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, TP, examens",
-          "url": "https://drive.google.com/drive/folders/1h3BR06z_zKRmNCmjOFvg5KCpyeG5sUz4"
-        },
-        {
-          "title": "Drive Y. Ben Moussa (2025-2026): cours, TP, examens",
-          "url": "https://drive.google.com/drive/folders/1ZccaS9h2btFBaZGOkk9BzYngtABCdbqR"
-        },
-        {
-          "title": "Drive Med Ammous (2024-2025): cours, TD, TP, corrigés",
-          "url": "https://drive.google.com/drive/folders/1ErusMa8zWAlsPAtbVUoR0TbPR61kg7jy"
-        },
-        {
-          "title": "Drive Alae (2024-2025): cours, TP, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1cdXOA8ij27IMnOXn8qmzuOClhXl5dMyT"
-        },
-        {
-          "title": "Drive Zizou (2024-2025): cours, TD, TP",
-          "url": "https://drive.google.com/drive/folders/17Dg4M8mPO1pFh4GmGzr4wPOGS8dtl1Qu"
-        },
         {
           "title": "Google Drive - Programmation 1",
           "url": "https://drive.google.com/drive/folders/1K8UxpOxWW4hSOtQYsqSrLbmh5khOu7r9"
@@ -824,38 +632,6 @@
         "SL"
       ],
       "links": [
-        {
-          "title": "Drive Zahi (2025-2026): cours, TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1HGR69gU3eOi1Kvy1pic57K5ybWgKJTXO"
-        },
-        {
-          "title": "Drive Dali Hsol (2025-2026): cours, TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1RTZP9m3m-ur4huaCLIcF_2JHn8LGH1w1"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1s986rGQFWe3Uv4csRpkJ3H-2Rqhcddy3"
-        },
-        {
-          "title": "Drive Y. Ben Moussa (2025-2026): cours, TD, TP, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1aSWRShO888lC9t3ACrcgaLL-k1ckhw48"
-        },
-        {
-          "title": "Drive BAGABOZ (Marwen) (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1EDlq4-rFz4beI9kHzkyk9FgEnsj97-kD"
-        },
-        {
-          "title": "Drive Alae (2024-2025): cours, TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1ItDM2cV51_qHx1C8n8f1E4-5ICW77LAS"
-        },
-        {
-          "title": "Drive Graja (2024-2025): cours, TD, TP, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1P5A1l53yPL6IkOXmlycXn0xAruboE0c-"
-        },
-        {
-          "title": "Drive Med Ammous (2024-2025): cours, TD, TP, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1OQPVdfXSY2sqeSlDQXDp_dIOOAdOZyCc"
-        },
         {
           "title": "Google Drive - TD",
           "url": "https://drive.google.com/drive/folders/1Zxxv7YTCcvuPY_bM-n0WQ7b5DQn81Wej"
@@ -914,38 +690,6 @@
       ],
       "links": [
         {
-          "title": "Drive Zahi (2025-2026): cours, TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1EsFeEyJCQXEoVpyEf8VeGOS6VdC2rhBH"
-        },
-        {
-          "title": "Drive BAGABOZ (Marwen) (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1ZlPMAS23UeOG-aCdDejGP4whlsE4olvf"
-        },
-        {
-          "title": "Drive Y. Ben Moussa (2025-2026): cours, TD, TP, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1eJFAYxDqR2frAc5pyZ_mV7-AFX57gbOT"
-        },
-        {
-          "title": "Drive Dali Hsol (2025-2026): cours, TD, DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/1MtKFuGDhOL7T06caa2jz6EnHI1BWuYTB"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/15pvsno-fcIilEu2gmklNZdlKYnRwb1nK"
-        },
-        {
-          "title": "Drive ROU7 IL ZIBDA (2025-2026): cours, TD, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/10gcT8-fPfEkAg0o_9V9JLrGuew4Ty8sF"
-        },
-        {
-          "title": "Drive Graja (2024-2025): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1C7EnZGhMVD4BTv4ymXHNRd9hH1cdTsDJ"
-        },
-        {
-          "title": "Drive Med Ammous (2024-2025): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/16ExPmtJSEgaqlqh6Ldyy7LC2qSOJxDXT"
-        },
-        {
           "title": "Matériel du cours d'électrostatique",
           "url": "https://heavy-macaroon-94f.notion.site/4cc67e8baf004778831a13fd53e64c24?v=0e6d70a5352f4c4d8e251566f055e3d9&p=44f07970526f4407995833bd32d23b43&pm=c"
         },
@@ -971,38 +715,6 @@
         "électrocinétique"
       ],
       "links": [
-        {
-          "title": "Drive Zahi (2025-2026): cours, TD, TP, DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/1ERQldDF8yZO2hhzlqkan3McV0xpdExI7"
-        },
-        {
-          "title": "Drive Dali Hsol (2025-2026): cours, TD, TP, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1rz8GQtQkqwnTV9ZY4BDHpno9MgWb6YbS"
-        },
-        {
-          "title": "Drive BAGABOZ (Marwen) (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1luk3itOE-Ut1p5lkwmMYF3a36VbQJyUO"
-        },
-        {
-          "title": "Drive Y. Ben Moussa (2025-2026): cours, TD, TP, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1n3LaIAC02NafkaVQwFFV-yVR8SXVk5GZ"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, TP, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1Popjo1ijHeQb1s_GxBDJ-9upnpxmOPU6"
-        },
-        {
-          "title": "Drive ROU7 IL ZIBDA (2025-2026): cours, TD, corrigés",
-          "url": "https://drive.google.com/drive/folders/1F3xi58y03VtBRwmVQiyOLhca2kD-m-Df"
-        },
-        {
-          "title": "Drive Alae (2024-2025): cours, TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1ZuO18_i6qQZmbzEfWfjEh7GRlDI4TURY"
-        },
-        {
-          "title": "Drive Graja (2024-2025): cours, TD, TP, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1C2-xCHurwcWbXUZgZskZ6kJiR4Geh2JR"
-        },
         {
           "title": "Electrokinetics Exercises and Solutions",
           "url": "https://www.scribd.com/document/460094873/396-doc"
@@ -1069,38 +781,6 @@
       ],
       "links": [
         {
-          "title": "Drive Zahi (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/16dFXAoMjWVcLo88gus0_ikUtHczyk0Hz"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/12Bu0G09s3oP8_f32t1mEl1s3n6tdNJWt"
-        },
-        {
-          "title": "Drive Alae (2024-2025): cours, TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1Hw8vzttZ9CJt5dDDcgjGxukH_cUtFcnG"
-        },
-        {
-          "title": "Drive Graja (2024-2025): cours, TD, TP, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1C85hA0mM6O36Hjfd6nHC4vdhVTuikP8O"
-        },
-        {
-          "title": "MPI 2023-2024: cours, TD, TP, corrigés",
-          "url": "https://drive.google.com/drive/folders/1hivXebgojOOjVdN5Sm1lynNt0qqKy7kN"
-        },
-        {
-          "title": "Drive Makki Aloulou (2023-2024): cours, TD, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1chiWDVCR_QnbxoWaglhCWDwyWATefil9"
-        },
-        {
-          "title": "INSAT MPI 23/24: cours, TD, résumés",
-          "url": "https://drive.google.com/drive/folders/1A868pSl0Hkk5-OLK-DU9sK16p-mgjzha"
-        },
-        {
-          "title": "Support LeMonde Exams 23-24: DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1mzsGzhLYKmT4jGG3WHz4HFMabY7F5iqJ"
-        },
-        {
           "title": "Polytechnic Mechanics of a Point Exercises",
           "url": "https://www.ensa.ac.ma/docs/pedagogie/MecDuPointMat_Polycop_Ex.pdf"
         },
@@ -1150,38 +830,6 @@
       ],
       "links": [
         {
-          "title": "Drive Zahi (2025-2026): cours, TD, TP, DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/1YkzW5427qPCzJ6I80oarAnxVRDYf4ao1"
-        },
-        {
-          "title": "Drive Y. Ben Moussa (2025-2026): cours, TD, TP, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1E5_hDH0CLMieGc3xo7WLPnk9zwU3-zTL"
-        },
-        {
-          "title": "Drive Dali Hsol (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1vGZgqN94VH_Hnppdq7ghRcv1t7XXSf-5"
-        },
-        {
-          "title": "Drive BAGABOZ (Marwen) (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1wy72aM6t2THR7wo_5lp-sA23BPj6zRvF"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, TP, DS, examens",
-          "url": "https://drive.google.com/drive/folders/1JKyTGE9UvTNfQod-WpK5QrfoZrwsnycO"
-        },
-        {
-          "title": "Drive ROU7 IL ZIBDA (2025-2026): cours, TD, résumés",
-          "url": "https://drive.google.com/drive/folders/1lmNnYKlovzs8EgQE2rTzebz5yY6PszFg"
-        },
-        {
-          "title": "Drive Alae (2024-2025): TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1sWI9EyIQDvDWdRjSG9oIX3iJ54M9Zz8f"
-        },
-        {
-          "title": "Drive Graja (2024-2025): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1C9Qtecv8q7saP27pMDZCoMFjVKqK3f3a"
-        },
-        {
           "title": "Exercices sur les miroirs et dioptres",
           "url": "https://www.cours-et-exercices.com/2009/05/exercice-optique-miroirs-et-dioptres.html"
         },
@@ -1206,7 +854,7 @@
     {
       "slug": "electromag",
       "title": "Électromagnétisme",
-      "summary": "Cours, TD, past exams and a summary shared by students, with videos on magnetostatics, induction and Maxwell's equations.",
+      "summary": "Course notes and a summary (cours et résumé) shared by students, with videos on magnetostatics, induction and Maxwell's equations.",
       "category": "physique",
       "tags": [
         "physics",
@@ -1214,38 +862,6 @@
         "semester 2"
       ],
       "links": [
-        {
-          "title": "Drive Zahi (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1RW9aqw5tA4gnoFiDI0MPkQhLQ1W89gi6"
-        },
-        {
-          "title": "Drive Dali Hsol (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/16QFNoHGy2rFeQsmIavcKSjkEqZhPGhez"
-        },
-        {
-          "title": "Drive BAGABOZ (Marwen) (2025-2026): TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1LjJx7wnfAKoWVkolJiWM4YTYJEgsDfaL"
-        },
-        {
-          "title": "Drive Y. Ben Moussa (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1dN6x37k0r88D0-X5NTaunVMBTKSldJ98"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1x5rgo-gICazndpoSQxTJBOGjH70NlFC7"
-        },
-        {
-          "title": "Drive ROU7 IL ZIBDA (2025-2026): cours, TD, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1LNd2LI-s39KgjfjmSfRkFCEI__2BDBJW"
-        },
-        {
-          "title": "Drive Med Ammous (2024-2025): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1aaVn2donpoW_TzJ86EzScFU2jfp39Axz"
-        },
-        {
-          "title": "Drive Graja (2024-2025): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1Og5J_gfhMZh71Ry0rtaL6dMghWOne7gi"
-        },
         {
           "title": "MEGA - Résumé d'électromagnétisme",
           "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/rLA1WKZT"
@@ -1259,7 +875,7 @@
     {
       "slug": "electronique",
       "title": "Électronique",
-      "summary": "Cours, TD and past exams from student folders, plus a document on the PN junction diode (diode à jonction PN).",
+      "summary": "A document on the PN junction diode (diode à jonction PN) and a Google Drive folder for the second semester.",
       "category": "physique",
       "tags": [
         "physics",
@@ -1267,38 +883,6 @@
         "semester 2"
       ],
       "links": [
-        {
-          "title": "Drive Zahi (2025-2026): cours, TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1pwcP_rWh_r8QCh7gjCjJmUw6fcov9a13"
-        },
-        {
-          "title": "Drive Dali Hsol (2025-2026): cours, TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1KwxtBNMZ9YUwbE5ccRmYxy-uCaIgeugt"
-        },
-        {
-          "title": "Drive Y. Ben Moussa (2025-2026): cours, TD, TP, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1GhRHlUlE6ObBR6Do6XkftTEGOWpQ2OoQ"
-        },
-        {
-          "title": "Drive BAGABOZ (Marwen) (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1ZCqVqsyF1RUBe8-RDVa1v3RkfyMmHhwa"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1Hdo0lkK-d0V5zhGF2QL4Mk0wzklzGoIu"
-        },
-        {
-          "title": "Drive ROU7 IL ZIBDA (2025-2026): cours, TD, corrigés",
-          "url": "https://drive.google.com/drive/folders/1fQO_xZByhX2uOVy2U2Le9NjhqmedEoPs"
-        },
-        {
-          "title": "Drive Alae (2024-2025): cours, TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1gzWJ1I7IgDbXHdbJb3YQUruThjHno2OC"
-        },
-        {
-          "title": "Drive Graja (2024-2025): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1OrkhuS2PZGgaSWK2mO6NVQ5WnwuDdeh-"
-        },
         {
           "title": "Scribd Document: Diode à jonction PN",
           "url": "https://www.scribd.com/document/465568757/TD-01-Diode-a-jonction-pn-corrige-exe5-1-4-pdf"
@@ -1312,7 +896,7 @@
     {
       "slug": "thermo",
       "title": "Thermodynamique",
-      "summary": "Thermodynamics exercises with solutions (exercices corrigés), a TD sheet, and student folders with cours and past exams.",
+      "summary": "Thermodynamics exercises with solutions (exercices corrigés), a TD sheet and two shared folders.",
       "category": "physique",
       "tags": [
         "physics",
@@ -1320,38 +904,6 @@
         "semester 2"
       ],
       "links": [
-        {
-          "title": "Drive Zahi (2025-2026): cours, TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1h4NkKWLMgE7gl1E7Aova4OD66hFhfD_9"
-        },
-        {
-          "title": "Drive Dali Hsol (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1d3gPhNRV3v161WxAXReTOJVKMSVppJNy"
-        },
-        {
-          "title": "Drive BAGABOZ (Marwen) (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1jZ7DxGDbg_fUK69O_g-GqieRlB1GO-3d"
-        },
-        {
-          "title": "Drive Y. Ben Moussa (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1yVJU1hSaXT-VLX9p3O5MP3hcG4VTXmYO"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/1OBk6tCKx3EasxJQ15t5NrHA86-SjebGF"
-        },
-        {
-          "title": "Drive ROU7 IL ZIBDA (2025-2026): cours, TD, corrigés",
-          "url": "https://drive.google.com/drive/folders/1H9d_5QixUbDpPlPrwrTJm-xbDAGney4t"
-        },
-        {
-          "title": "Drive Alae (2024-2025): cours, TD, TP, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1RsvC_JTaSc3EFdeYanLDQOLL3dPJabBC"
-        },
-        {
-          "title": "Drive Graja (2024-2025): cours, TD, DS, corrigés",
-          "url": "https://drive.google.com/drive/folders/1P5zzBUtkD-Ti-p0l6T2L0iV_ZBYu1bKd"
-        },
         {
           "title": "MEGA - TD de thermodynamique",
           "url": "https://mega.nz/folder/STZ2RaaD#e0rphZP5ZlQmcpbN_mKKCw/folder/XChhzCIK"
@@ -1377,7 +929,7 @@
     {
       "slug": "fr1",
       "title": "Français 1",
-      "summary": "Past exams and course files from student folders, plus grammar practice on personal pronouns (pronoms personnels) and a podcast.",
+      "summary": "French grammar practice on personal pronouns (pronoms personnels), with exercises and a podcast.",
       "category": "langues",
       "tags": [
         "languages",
@@ -1385,38 +937,6 @@
         "semester 1"
       ],
       "links": [
-        {
-          "title": "Drive Zahi (2025-2026): cours, TD, DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/1hXI7FQ-JXrwSajyVH3BIh7WtQmqqpTp8"
-        },
-        {
-          "title": "Drive Dali Hsol (2025-2026): cours, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1txPUabb8HUQTW-Q6ldOoYBzBJPbmoNiM"
-        },
-        {
-          "title": "Drive BAGABOZ (Marwen) (2025-2026): DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/15yrXActyh5P2Asm4o_ekzVhX1jfFE16t"
-        },
-        {
-          "title": "Drive Y. Ben Moussa (2025-2026): cours, DS, examens",
-          "url": "https://drive.google.com/drive/folders/1qZtVH5Wfg7MD4scJJzLrQqwCUR0rG-yZ"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, corrigés",
-          "url": "https://drive.google.com/drive/folders/1t6s_SAK8APd2R3A2KVwAK3DY_OiX8Ha7"
-        },
-        {
-          "title": "Drive ROU7 IL ZIBDA (2025-2026): cours, examens",
-          "url": "https://drive.google.com/drive/folders/1fwlunK2LAbG2fy6oWshHkoCGYV12QPSO"
-        },
-        {
-          "title": "Drive Med Ammous (2024-2025): DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1L64sSCuTx585i_MTWG727H75z8Ud1M1z"
-        },
-        {
-          "title": "Drive Alae (2024-2025): DS, examens",
-          "url": "https://drive.google.com/drive/folders/1WrR49-nACFMcirpMyO0-Hys9kL1maDuE"
-        },
         {
           "title": "Podcast Français Facile - Les pronoms compléments en lui/leur",
           "url": "https://www.podcastfrancaisfacile.com/grammaire/les-pronoms-complements-en-lui-leur-exercice.html"
@@ -1434,7 +954,7 @@
     {
       "slug": "eng1",
       "title": "Anglais 1",
-      "summary": "Past exams and course files from student folders, plus an online dictionary and a thesaurus for vocabulary work.",
+      "summary": "An online dictionary and a thesaurus for vocabulary work in the semester 1 English course.",
       "category": "langues",
       "tags": [
         "languages",
@@ -1442,30 +962,6 @@
         "semester 1"
       ],
       "links": [
-        {
-          "title": "Drive Zahi (2025-2026): cours, TD, DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/1wxGxrrPSDOISifUfR8zSsplkieS2f-e9"
-        },
-        {
-          "title": "Drive Y. Ben Moussa (2025-2026): cours, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/14M9HqtQm1Nsv9ybITR1qTbY0uPKM5x5w"
-        },
-        {
-          "title": "Drive BAGABOZ (Marwen) (2025-2026): DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/1u7GCwHPCnBtdhAtdAAUGYTSblJ_V8wz6"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, DS, examens",
-          "url": "https://drive.google.com/drive/folders/1Kxk142IeQVIBvlIdaU07717_7GxkxuXm"
-        },
-        {
-          "title": "Drive Alae (2024-2025): DS, examens",
-          "url": "https://drive.google.com/drive/folders/1tgANDmSuXKkVRSuvL_rmEtY93ep0EMg7"
-        },
-        {
-          "title": "Support LeMonde Exams 23-24: DS, examens",
-          "url": "https://drive.google.com/drive/folders/1n4kwunRQXwLOELSkhOcb-rSEbErOgjHx"
-        },
         {
           "title": "Dictionary.com",
           "url": "https://www.dictionary.com/"
@@ -1479,7 +975,7 @@
     {
       "slug": "droit",
       "title": "Droit",
-      "summary": "Course files, TD and past exams from student folders, plus Jurisite Tunisie, a reference site for Tunisian law.",
+      "summary": "A link to Jurisite Tunisie, a reference site for Tunisian law, for the semester 1 law course.",
       "category": "langues",
       "tags": [
         "humanities",
@@ -1487,38 +983,6 @@
         "semester 1"
       ],
       "links": [
-        {
-          "title": "Drive Zahi (2025-2026): cours, TD, DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/1xDS5N6KqfyQu704EWpYKq1FT4bwQ5Urx"
-        },
-        {
-          "title": "Drive BAGABOZ (Marwen) (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1ifCO0FNYgpo6iB1TUZBIXIPLf4CRS9B4"
-        },
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, DS, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1wSly0M_kplS5ECZ-FrBjmB0pxb04mCPe"
-        },
-        {
-          "title": "Drive ROU7 IL ZIBDA (2025-2026): cours, TD, corrigés",
-          "url": "https://drive.google.com/drive/folders/1nCB--KJ0F7Kqz18nHZItSH5hhXTzikW4"
-        },
-        {
-          "title": "Drive Y. Ben Moussa (2025-2026): cours, DS, examens",
-          "url": "https://drive.google.com/drive/folders/1qlgyZhR9Nnet76Gbp8gJuwXpfaT4mL_f"
-        },
-        {
-          "title": "Drive Med Ammous (2024-2025): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/10smJGwy3KjgNtkEiu_IhsAcWBueyYlNM"
-        },
-        {
-          "title": "Drive Alae (2024-2025): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/1Ptfl2sc17VFnL6vFjDzEM37mb_Xr_8Ma"
-        },
-        {
-          "title": "Drive Graja (2024-2025): cours, TD, corrigés",
-          "url": "https://drive.google.com/drive/folders/1C2qSME6VYYZ6gNTM6q8iyNABfFWZy0Rr"
-        },
         {
           "title": "Jurisite Tunisie",
           "url": "https://www.jurisitetunisie.com/textes/index.html"
@@ -1528,7 +992,7 @@
     {
       "slug": "eco",
       "title": "Économie",
-      "summary": "Cours, TD and past exams from student folders, interactive practice on supply and demand curves, and a video.",
+      "summary": "Interactive practice on supply and demand curves, two Google Drive folders and a video for the economics course.",
       "category": "langues",
       "tags": [
         "humanities",
@@ -1536,38 +1000,6 @@
         "semester 2"
       ],
       "links": [
-        {
-          "title": "Drive Syf (2025-2026): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/148OHpv96jr3xVFFR8Y4rjyVJFdWu0JNN"
-        },
-        {
-          "title": "Drive Zahi (2025-2026): cours, TD, DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/1Ch5XiWyeCepseYkKDq9p1MMhYA0RBYRr"
-        },
-        {
-          "title": "Drive Dali Hsol (2025-2026): cours, TD, DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/1GoT5w7cVPIEujGE1XvdJSy3tMpU7NWBf"
-        },
-        {
-          "title": "Drive BAGABOZ (Marwen) (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1hFRLkC64pVMFbuWkQDIaswiV01g8Lmae"
-        },
-        {
-          "title": "Drive Y. Ben Moussa (2025-2026): cours, TD, DS, examens, corrigés",
-          "url": "https://drive.google.com/drive/folders/1h33zpssftx3GYwe1lnWMhtclXVUla0j2"
-        },
-        {
-          "title": "Drive Med Ammous (2024-2025): cours, TD, DS, examens, corrigés, résumés",
-          "url": "https://drive.google.com/drive/folders/11DgS4q5PFSkXS2MdssjnJhn3bIapRktR"
-        },
-        {
-          "title": "Drive Alae (2024-2025): cours, TD, DS, examens, résumés",
-          "url": "https://drive.google.com/drive/folders/1pmuIL9B4P2pRsC8-hWZ5LHH0MtHByXon"
-        },
-        {
-          "title": "Drive Graja (2024-2025): cours, TD, corrigés",
-          "url": "https://drive.google.com/drive/folders/1Oe7vYthwrK64v46KHxlxFLe4Vj1enJui"
-        },
         {
           "title": "Google Drive - Résumé",
           "url": "https://drive.google.com/drive/folders/1blCRN09hMhZ_gGAC18_NK4F14S_bodez"

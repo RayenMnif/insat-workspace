@@ -7,13 +7,12 @@ import {
   fieldYearPage,
   contentYears,
   fieldYears,
+  singleYear,
   fieldSections,
   fieldYearPath,
   yearSections,
   fieldSectionPath,
   fieldSectionPage,
-  fieldSubjectPath,
-  fieldSubjectPage,
   homePage,
   averagePage,
   mpiPage,
@@ -41,8 +40,6 @@ const LEGACY_REDIRECTS = {
   'yt.html': 'videos.html',
   'old drives.html': 'drives.html',
 };
-
-const pagedSubjects = (field) => (field.subjects || []).filter((subject) => subject.slug);
 
 const escapeXml = (value) =>
   String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[ch]);
@@ -98,15 +95,12 @@ async function build() {
   await writePage('index.html', homePage({ site, fields, drives }));
   await writePage('mpi.html', mpiPage({ site, subjects, videos, stats }));
   for (const field of fields.filter((f) => f.id !== 'mpi')) {
-    await writePage(`fields/${field.id}.html`, fieldPage({ site, field }));
+    if (!singleYear(field)) await writePage(`fields/${field.id}.html`, fieldPage({ site, field }));
     for (const year of fieldYears(field)) {
       await writePage(fieldYearPath(field, year), fieldYearPage({ site, field, year }));
       for (const section of fieldSections) {
         await writePage(fieldSectionPath(field, year, section), fieldSectionPage({ site, field, year, section }));
       }
-    }
-    for (const subject of pagedSubjects(field)) {
-      await writePage(fieldSubjectPath(field, subject), fieldSubjectPage({ site, field, subject }));
     }
   }
   await writePage('resources.html', resourcesPage({ site, categories, subjects, links, videos }));
@@ -146,12 +140,11 @@ async function build() {
     ...fields
       .filter((field) => field.id !== 'mpi' && contentYears(field).length)
       .flatMap((field) => [
-        `fields/${field.id}.html`,
+        ...(singleYear(field) ? [] : [`fields/${field.id}.html`]),
         ...contentYears(field).flatMap((year) => [
           fieldYearPath(field, year),
           ...yearSections(field, year).map((section) => fieldSectionPath(field, year, section)),
         ]),
-        ...pagedSubjects(field).map((subject) => fieldSubjectPath(field, subject)),
       ]),
     'resources.html',
     'videos.html',

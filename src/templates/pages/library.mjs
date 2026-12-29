@@ -2,7 +2,7 @@ import { driveLinkList, directoryRow, esc, externalLinkList, favoritesSection, g
 import { icon } from '../icons.mjs';
 import { breadcrumbLd, collectionLd, layout, subjectLd } from '../layout.mjs';
 import { cleanUrl } from '../url.mjs';
-import { mpiHeader, subjectSemester, subjectSeo } from './workspace.mjs';
+import { mpiHeader, subjectSemester } from './workspace.mjs';
 
 const subjectVideos = (videos, subject) => videos.filter((video) => video.subjects?.includes(subject.slug));
 const semesterName = (subject) => (subjectSemester(subject) ? `Semester ${subjectSemester(subject)}` : '');
@@ -13,7 +13,7 @@ export function resourcesPage({ site, categories, subjects, links, videos = [] }
   const baseUrl = site.url;
   const path = 'resources.html';
   const description =
-    'Cours, TD, TP and past exams (examens, DS) for each first-year MPI subject at INSAT: maths, computer science, physics, languages and law.';
+    'Cours, TD and past exams (examens) for each first-year MPI subject at INSAT: maths, computer science, physics, languages and law.';
   const toc = [...categories.map((cat) => [cat.id, cat.title]), ['external-resources', 'Other websites']]
     .map(([id, title]) => `<li><a href="#${esc(id)}">${esc(title)}</a></li>`)
     .join('');
@@ -36,7 +36,7 @@ export function resourcesPage({ site, categories, subjects, links, videos = [] }
     })
     .join('\n');
 
-  const body = `${mpiHeader({ section: 'resources', title: 'MPI resources', lead: 'Cours, TD, TP, past exams and links for each MPI subject.' })}
+  const body = `${mpiHeader({ section: 'resources', title: 'MPI resources', lead: 'Cours, TD, past exams and links for each MPI subject.' })}
 <div class="container page-body">
   <nav aria-label="On this page"><ul class="toc">${toc}</ul></nav>
 ${sections}
@@ -55,12 +55,22 @@ ${group({ id: 'external-resources', title: links.title, note: pluralize(links.it
   });
 }
 
+const DOC_TYPES = {
+  cours: /\bcours\b/i,
+  TD: /\bTD\b/i,
+  examens: /\bexam/i,
+  corrigés: /corrig|solution/i,
+};
+
 export function subjectPage({ site, subject, category, related = [], videos = [] }) {
   const baseUrl = site.url;
   const path = `subjects/${subject.slug}.html`;
   const semester = semesterName(subject);
   const ownVideos = subjectVideos(videos, subject);
-  const { types, title, description } = subjectSeo({ site, name: subject.title, program: 'MPI', semester: subjectSemester(subject), links: subject.links, videos: ownVideos });
+  // Search titles only name the document types that the links mention.
+  const types = Object.keys(DOC_TYPES).filter((type) => subject.links.some((link) => DOC_TYPES[type].test(link.title)));
+  const title = `${subject.title} MPI${types.length ? `: ${types.join(', ')}` : semester ? `, ${semester.toLowerCase()}` : ''}`;
+  const description = `${subject.title}, MPI at INSAT. ${subject.summary}`;
   const body = `${pageHeader({
     root: '../',
     crumbs: [{ label: 'Workspaces', href: 'index.html' }, { label: 'MPI', href: 'mpi.html' }, { label: 'Resources', href: 'resources.html' }],

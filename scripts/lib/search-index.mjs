@@ -1,4 +1,4 @@
-import { contentYears, fieldSubjectPath, fieldYearPath, pluralize, subjectName, yearName } from '../../src/templates/index.mjs';
+import { contentYears, fieldYearPath, pluralize, singleYear, subjectName, yearName } from '../../src/templates/index.mjs';
 import { cleanUrl } from '../../src/templates/url.mjs';
 
 export function buildSearchIndex({ categories, subjects, links, videos, drives, fields = [] }) {
@@ -15,7 +15,7 @@ export function buildSearchIndex({ categories, subjects, links, videos, drives, 
       external: false,
     });
     if (field.id !== 'mpi') {
-      for (const year of contentYears(field)) {
+      for (const year of singleYear(field) ? [] : contentYears(field)) {
         entries.push({ type: 'Workspace', title: `${yearName(field, year)} Workspace`, meta: field.nameFr, tags: [`year ${year}`], url: cleanUrl(fieldYearPath(field, year)), external: false });
       }
       for (const [year, library] of Object.entries(field.libraries || {})) {
@@ -28,7 +28,7 @@ export function buildSearchIndex({ categories, subjects, links, videos, drives, 
           title: subjectName(subject),
           meta: `${yearName(field, subject.year)}${subject.semester ? `, semester ${subject.semester}` : ''}`,
           tags: subject.tags || [],
-          url: cleanUrl(subject.slug ? fieldSubjectPath(field, subject) : `${fieldYearPath(field, subject.year)}#subject-${index}`),
+          url: cleanUrl(`${fieldYearPath(field, subject.year)}#subject-${index}`),
           external: false,
         });
         for (const link of subject.links || []) {

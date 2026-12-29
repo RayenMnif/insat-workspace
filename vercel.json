@@ -18,6 +18,16 @@
       "source": "/:slug(math-s1|algebre2|analyse2|algo1|algo2|prog1|sl|electrostat|circuit|meca|optique|electromag|electronique|thermo|fr1|eng1|droit|eco)",
       "destination": "/subjects/:slug",
       "permanent": true
+    },
+    {
+      "source": "/fields/cba/year-1",
+      "destination": "/fields/cba",
+      "permanent": true
+    },
+    {
+      "source": "/fields/cba/year-1/:page",
+      "destination": "/fields/cba/:page",
+      "permanent": true
     }
   ]
 }

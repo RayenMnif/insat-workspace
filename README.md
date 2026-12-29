@@ -4,7 +4,7 @@
 
 Every year, INSAT students collect courses, exercises and past exams, and every year most of it gets lost in old group chats. This site keeps it in one place, sorted by program and subject, for the students who come next.
 
-You will find **cours, TD, TP, DS, examens and corrigés** for MPI, CBA, GL, IIA, IMI and BIO: Google Drive and MEGA folders, video playlists, and a page for each subject, such as [Base de données GL2](https://insat-workspace.vercel.app/fields/gl/year-2/base-de-donnees) or [Algèbre 2 MPI](https://insat-workspace.vercel.app/subjects/algebre2).
+You will find **cours, TD, TP, DS, examens and corrigés** for MPI, CBA, GL, IIA, IMI and BIO: Google Drive and MEGA folders, video playlists, and a page for each MPI subject, such as [Algèbre 2](https://insat-workspace.vercel.app/subjects/algebre2).
 
 It is free, has no accounts, and is made by students of INSAT (Institut National des Sciences Appliquées et de Technologie, Tunis). It is not an official INSAT website.
 
@@ -17,11 +17,11 @@ One drive link from your year is already a real contribution.
 | Program | Available now | Missing |
 | --- | --- | --- |
 | [MPI](https://insat-workspace.vercel.app/mpi) | Drives, videos, 18 subjects with cours, TD and past exams | Drives from new cohorts |
-| [CBA](https://insat-workspace.vercel.app/fields/cba) | Drives, subjects | Videos |
-| [GL](https://insat-workspace.vercel.app/fields/gl) | Year 2: drives, videos, subjects | Years 3 to 5 |
-| [IIA](https://insat-workspace.vercel.app/fields/iia) | Years 2 to 4: drives, subjects | Videos, year 5 |
-| [IMI](https://insat-workspace.vercel.app/fields/imi) | Year 2: drives, subjects | Videos, years 3 to 5 |
-| [BIO](https://insat-workspace.vercel.app/fields/bio) | Year 2: drives, subjects | Videos, years 3 to 5 |
+| [CBA](https://insat-workspace.vercel.app/fields/cba) | Drives, subject list | Files for each subject, videos |
+| [GL](https://insat-workspace.vercel.app/fields/gl) | Year 2: drives, videos, subject list | Files for each subject, years 3 to 5 |
+| [IIA](https://insat-workspace.vercel.app/fields/iia) | Years 2 to 4: drives, subject lists | Files for each subject, videos, year 5 |
+| [IMI](https://insat-workspace.vercel.app/fields/imi) | Year 2: drives, subject list | Files for each subject, videos, years 3 to 5 |
+| [BIO](https://insat-workspace.vercel.app/fields/bio) | Year 2: drives, subject list | Files for each subject, videos, years 3 to 5 |
 | [RT](https://insat-workspace.vercel.app/fields/rt) | Nothing yet | Everything |
 | [CH](https://insat-workspace.vercel.app/fields/ch) | Nothing yet | Everything |
 
@@ -92,7 +92,7 @@ All content is JSON in `src/data/`. Search, page counts and the sitemap update o
 
 ### Add drives or videos to a program
 
-In `fields.json`, find the program and add them to its `libraries`, under the year. The year is 1 for CBA and 2 to 5 for the engineering programs.
+In `fields.json`, find the program and add them to its `libraries`, under the year. Use 1 for CBA, which lasts one year, and 2 to 5 for the engineering programs.
 
 ```json
 "libraries": {
@@ -113,18 +113,14 @@ In `fields.json`, add them to the program's `subjects`. Only `title` and `year` 
     "title": "Base de données",
     "year": 2,
     "semester": 1,
-    "slug": "base-de-donnees",
     "tags": ["BD"],
-    "links": [{ "title": "Drive GL2 2025: cours, TD, examens", "url": "https://..." }]
+    "links": [{ "title": "TD 1", "url": "https://..." }]
   }
 ]
 ```
 
-- **`slug`** gives the subject its own page, at `fields/<program>/year-<year>/<slug>`. It needs at least 3 links or videos; without a slug, the links appear on the year's Resources page. Don't change a slug once it is online, or links to the page break.
-- **`tags`** are the short names students use. They appear on the page and work in search.
+- **`tags`** are the short names students use. They work in search.
 - **`fullTitle`** is a clearer name to display. Use it instead of changing `title`, because the calculator saves marks under `title`.
-- **Link titles** should name what is inside (cours, TD, TP, DS, examens, corrigés, résumés). The page's search title and description are built from these words.
-- To show a playlist from `libraries` on a subject page, add `"subjects": ["base-de-donnees"]` to it.
 
 ### Add MPI content
 

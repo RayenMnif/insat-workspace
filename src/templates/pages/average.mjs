@@ -1,6 +1,6 @@
 import { esc, pageHeader } from '../components.mjs';
 import { layout, webAppLd } from '../layout.mjs';
-import { yearName } from './workspace.mjs';
+import { singleYear, yearName } from './workspace.mjs';
 
 const THEORY = { DS: 0.3, Exam: 0.7 };
 const WITH_TP = { DS: 0.25, TP: 0.25, Exam: 0.5 };
@@ -87,7 +87,7 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
       const content = field.subjects.length
         ? `<div class="average-row average-head" aria-hidden="true"><span>Subject</span><span>Mark /20</span><span>Coef.</span></div>
         ${[...groups].sort(([a], [b]) => a.localeCompare(b)).map(([label, subjects]) => `<section data-average-group>
-          ${label ? `<h2 class="average-group-title">${esc(label.replace(/^Year (\d) · /, (_, year) => `${yearName(field, year)} `))} <span data-average-group-value></span></h2>` : ''}
+          ${label ? `<h2 class="average-group-title">${esc(label.replace(/^Year (\d) · /, (_, year) => (singleYear(field) ? '' : `${yearName(field, year)} `)))} <span data-average-group-value></span></h2>` : ''}
           <ol class="average-rows">${renderRows(label, subjects)}</ol>
         </section>`).join('\n')}`
         : '';
