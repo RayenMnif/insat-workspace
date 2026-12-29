@@ -31,6 +31,13 @@ test('current data passes validation and builds a search index', () => {
   assert.ok(index.some((entry) => entry.type === 'Drive'));
 });
 
+test('permanent redirects for old addresses lead to existing pages', async () => {
+  const { redirects } = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const slugs = redirects.flatMap(({ source }) => source.match(/^\/:slug\((.+)\)$/)?.[1].split('|') || []);
+  assert.ok(slugs.length);
+  for (const slug of slugs) assert.ok(subjectsData.subjects.some((subject) => subject.slug === slug), slug);
+});
+
 test('missing site home fields are rejected with a clear error', () => {
   const brokenSite = structuredClone(site);
   delete brokenSite.home.title;

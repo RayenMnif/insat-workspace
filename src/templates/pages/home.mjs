@@ -52,7 +52,7 @@ export function homePage({ site, fields, drives }) {
     site,
     baseUrl: site.url,
     path: 'index.html',
-    title: 'INSAT shared drives, courses and past exams',
+    title: 'INSAT drives: cours, TD, TP and past exams',
     description: site.description,
     active: 'workspaces',
     body,

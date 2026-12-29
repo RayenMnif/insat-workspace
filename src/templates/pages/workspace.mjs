@@ -1,6 +1,6 @@
 import { directoryRow, driveLinkList, emptyState, esc, externalLinkList, favoritesSection, group, newIssueUrl, pageHeader, pluralize } from '../components.mjs';
 import { SECTION_ICONS } from '../icons.mjs';
-import { breadcrumbLd, collectionLd, layout } from '../layout.mjs';
+import { breadcrumbLd, collectionLd, layout, subjectLd } from '../layout.mjs';
 import { cleanUrl } from '../url.mjs';
 
 export const fieldYears = (field) => field.group === 'preparatory' ? [1] : [2, 3, 4, 5];
@@ -17,17 +17,47 @@ export const yearSections = (field, year) => fieldSections.filter((section) => s
 export const contentYears = (field) =>
   fieldYears(field).filter((year) => field.subjects?.some((subject) => subject.year === year) || yearSections(field, year).length);
 
-const pageLd = (site, path, title, description, crumbs) => [
-  collectionLd(site, site.url, path, title, description),
-  breadcrumbLd([['Home', ''], ...crumbs].map(([name, href]) => ({ name, url: new URL(cleanUrl(href), site.url).href }))),
-];
+const crumbsLd = (site, crumbs) =>
+  breadcrumbLd([['Home', ''], ...crumbs].map(([name, href]) => ({ name, url: new URL(cleanUrl(href), site.url).href })));
+const pageLd = (site, path, title, description, crumbs) => [collectionLd(site, site.url, path, title, description), crumbsLd(site, crumbs)];
 
 export const fieldYearPath = (field, year) => `fields/${field.id}/year-${year}.html`;
+export const fieldSubjectPath = (field, subject) => `fields/${field.id}/year-${subject.year}/${subject.slug}.html`;
 export const fieldSectionPath = (field, year, section) => `fields/${field.id}/year-${year}/${section}.html`;
+
+// `title` also keys saved calculator marks, so a clearer name goes in `fullTitle`.
+export const subjectName = (subject) => subject.fullTitle || subject.title;
+export const subjectPlaylists = (field, subject) =>
+  subject.slug ? (field.libraries?.[subject.year]?.videos || []).filter((video) => video.subjects?.includes(subject.slug)) : [];
+
+const DOC_TYPES = {
+  cours: /\bcours\b/i,
+  TD: /\bTD\b/i,
+  TP: /\bTP\b/i,
+  DS: /\bDS\b/,
+  examens: /\bexam/i,
+  corrigés: /corrig|solution/i,
+  résumés: /résumé/i,
+};
+const andList = new Intl.ListFormat('en-GB');
+
+// Search titles and descriptions only name the document types that the links mention.
+export function subjectSeo({ site, name, also = '', program, semester, links, videos }) {
+  const types = Object.keys(DOC_TYPES).filter((type) => links.some((link) => DOC_TYPES[type].test(link.title)));
+  const shown = ['cours', 'TD', 'TP', 'examens'].filter((type) => types.includes(type));
+  const title = () => `${name} ${program}${shown.length ? `: ${shown.join(', ')}` : ''}`;
+  while (shown.length && `${title()} · ${site.name}`.length > 70) shown.pop();
+  const counts = [links.length && pluralize(links.length, 'link'), videos.length && pluralize(videos.length, 'video')].filter(Boolean).join(', ');
+  return {
+    types,
+    title: title(),
+    description: `${name}${also ? ` (${also})` : ''} for ${program} at INSAT${semester ? `, semester ${semester}` : ''}: ${types.length ? andList.format(types) : 'links'} shared by students (${counts}).`,
+  };
+}
 
 const sectionDetails = {
   drives: { seoTitle: 'shared drives', unit: 'drive', title: 'Shared drives', text: 'Google Drive and MEGA folders shared by students.' },
-  resources: { seoTitle: 'courses and past exams', unit: 'link', title: 'Resources', text: 'Course files, tutorials, exercises and past exams organized by subject.' },
+  resources: { seoTitle: 'cours, TD and past exams', unit: 'link', title: 'Resources', text: 'Cours, TD, TP, DS and examens organized by subject.' },
   videos: { seoTitle: 'videos and playlists', unit: 'playlist', title: 'Videos', text: 'Videos and playlists sorted by semester.' },
 };
 
@@ -101,7 +131,7 @@ export function fieldPage({ site, field }) {
     ${group({ title: 'Years', body: `<ul class="directory">${rows}</ul>` })}
   </div>`;
   const title = `${field.name} – ${field.nameFr}`;
-  const description = `${field.nameFr} (${field.description}) at INSAT: drives shared by ${field.name} students, subjects and video playlists, by year.`;
+  const description = `${field.nameFr} (${field.description}) at INSAT: cours, TD, examens and drives shared by students, by year and subject.`;
   return layout({ site, baseUrl: site.url, path, root: '../', title, description, noindex: empty,
     active: 'workspaces', body, jsonLd: pageLd(site, path, title, description, [[field.name, path]]) });
 }
@@ -131,8 +161,8 @@ export function fieldYearPage({ site, field, year }) {
         note: sections.includes('resources') ? pluralize(subjects.length, 'subject') : `${pluralize(subjects.length, 'subject')}, no files yet`,
         body: semesterColumns(subjects, (subject) => subjectItem({
           id: `subject-${subject.id}`,
-          href: subject.links?.length ? cleanUrl(`year-${year}/resources.html#subject-${subject.id}`) : '',
-          title: subject.title,
+          href: subject.slug ? `year-${year}/${subject.slug}` : subject.links?.length ? cleanUrl(`year-${year}/resources.html#subject-${subject.id}`) : '',
+          title: subjectName(subject),
           links: subject.links?.length,
         })),
       })
@@ -169,13 +199,22 @@ export function fieldSectionPage({ site, field, year, section }) {
         });
   } else if (section === 'resources') {
     content = renderSemesterGroups(yearSubjects(field, year), (items, semester = '') => {
-      const missing = items.filter((subject) => !subject.links?.length);
-      return items.filter((subject) => subject.links?.length).map((subject) => group({
+      const paged = items.filter((subject) => subject.slug);
+      const missing = items.filter((subject) => !subject.slug && !subject.links?.length);
+      const rows = paged.map((subject) => directoryRow({
+        href: subject.slug,
+        title: subjectName(subject),
+        lang: 'fr',
+        text: subjectSeo({ site, name: subject.title, program: name, links: subject.links || [], videos: [] }).types.join(', '),
+        meta: [pluralize(subject.links?.length || 0, 'link'), subjectPlaylists(field, subject).length && pluralize(subjectPlaylists(field, subject).length, 'playlist')],
+      })).join('\n');
+      return (rows ? group({ title: semester || `${name} subjects`, note: pluralize(paged.length, 'subject'), body: `<ul class="directory">${rows}</ul>` }) : '')
+        + items.filter((subject) => !subject.slug && subject.links?.length).map((subject) => group({
         id: `subject-${subject.id}`,
-        title: subject.title,
+        title: subjectName(subject),
         note: [semester, pluralize(subject.links.length, 'link')].filter(Boolean).join(', '),
         body: externalLinkList(subject.links),
-      })).join('\n') + (missing.length ? `<p class="meta">No files yet for ${missing.map((subject) => esc(subject.title)).join(', ')}.</p>` : '');
+      })).join('\n') + (missing.length ? `<p class="meta">No files yet for ${missing.map((subject) => esc(subjectName(subject))).join(', ')}.</p>` : '');
     });
   } else {
     content = renderSemesterGroups(field.libraries[year][section], (items, semester = detail.title) => group({
@@ -194,6 +233,35 @@ export function fieldSectionPage({ site, field, year, section }) {
     active: 'workspaces', body,
     jsonLd: pageLd(site, path, title, description, [[field.name, `fields/${field.id}.html`], [name, fieldYearPath(field, year)], [detail.title, path]]),
     scripts: section === 'drives' ? '<script type="module" src="../../../assets/js/favorites.js"></script>' : '' });
+}
+
+export function fieldSubjectPage({ site, field, subject }) {
+  const { year, semester, links = [], tags = [] } = subject;
+  const program = yearName(field, year);
+  const name = subjectName(subject);
+  const videos = subjectPlaylists(field, subject);
+  const also = tags.join(', ');
+  const { types, title, description } = subjectSeo({ site, name, also, program, semester, links, videos });
+  const related = field.subjects.filter((item) => item.slug && item.slug !== subject.slug && item.year === year && item.semester === semester);
+  const path = fieldSubjectPath(field, subject);
+  const section = fieldSectionPath(field, year, 'resources');
+  const body = `${pageHeader({
+    root: '../../../',
+    crumbs: [HOME_CRUMB, { label: field.name, href: `fields/${field.id}.html` }, { label: program, href: fieldYearPath(field, year) }, { label: 'Resources', href: section }],
+    title: name,
+    lang: 'fr',
+    lead: esc(`${program}${semester ? `, semester ${semester}` : ''}.${types.length ? ` Student folders with ${andList.format(types)}.` : ''}${also ? ` Also called ${also}.` : ''}`),
+  })}
+  <div class="container page-body">
+    ${links.length ? group({ title: 'Files and links', note: pluralize(links.length, 'link'), body: externalLinkList(links) }) : ''}
+    ${videos.length ? group({ title: 'Videos', note: pluralize(videos.length, 'playlist'), body: externalLinkList(videos, { source: false }) }) : ''}
+    ${related.length ? group({ title: `More ${program} subjects`, note: semester ? `Semester ${semester}` : '', body: `<ul class="toc">${related.map((item) => `<li><a href="${item.slug}" lang="fr">${esc(subjectName(item))}</a></li>`).join('')}</ul>` }) : ''}
+  </div>`;
+  return layout({ site, baseUrl: site.url, path, root: '../../../', title, description, active: 'workspaces', body,
+    jsonLd: [
+      subjectLd(site, path, { title, description, name, program, types }),
+      crumbsLd(site, [[field.name, `fields/${field.id}.html`], [program, fieldYearPath(field, year)], ['Resources', section], [name, path]]),
+    ] });
 }
 
 // MPI subjects carry their semester as a tag.
@@ -222,7 +290,7 @@ export function mpiPage({ site, subjects, videos, stats }) {
 </div>`;
 
   const title = 'MPI – Mathématiques, physique et informatique';
-  const description = `First-year MPI at INSAT: ${stats.drives} shared drives, ${stats.subjects} subjects with courses, exercises (TD) and past exams, and ${videos.length} videos.`;
+  const description = `First-year MPI at INSAT: ${stats.drives} shared drives, ${stats.subjects} subjects with cours, TD, TP and past exams (examens), and ${videos.length} videos.`;
   return layout({
     site,
     baseUrl,

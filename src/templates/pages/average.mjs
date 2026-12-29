@@ -1,5 +1,5 @@
 import { esc, pageHeader } from '../components.mjs';
-import { layout } from '../layout.mjs';
+import { layout, webAppLd } from '../layout.mjs';
 import { yearName } from './workspace.mjs';
 
 const THEORY = { DS: 0.3, Exam: 0.7 };
@@ -130,14 +130,16 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
   <noscript><p class="meta">The calculator needs JavaScript to run.</p></noscript>
 </div>`;
 
+  const description = 'Calculate your weighted average out of 20 at INSAT (calcul de moyenne), for MPI, CBA, GL, IIA, IMI or BIO: enter each mark and its coefficient.';
   return layout({
     site,
     baseUrl: site.url,
     path: 'average.html',
     title: 'Grade calculator (calcul de moyenne)',
-    description: 'Calculate your weighted average out of 20 for MPI or GL at INSAT (calcul de moyenne): enter each mark and its coefficient.',
+    description,
     active: 'average',
     body,
+    jsonLd: [webAppLd(site, 'average.html', 'INSAT grade calculator', description)],
     scripts: '<script type="module" src="assets/js/average.js"></script>',
   });
 }

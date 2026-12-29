@@ -1,6 +1,6 @@
 import { pageHeader } from '../components.mjs';
 import { icon } from '../icons.mjs';
-import { layout } from '../layout.mjs';
+import { layout, webAppLd } from '../layout.mjs';
 
 export function timerPage({ site }) {
   const body = `${pageHeader({ title: 'Study timer', lead: 'A Pomodoro timer, a countdown and a stopwatch. They keep running if you reload or leave the page.' })}
@@ -78,14 +78,16 @@ export function timerPage({ site }) {
   <noscript><p class="meta">The study timer needs JavaScript to run.</p></noscript>
 </div>`;
 
+  const description = 'Pomodoro timer (25/5/15 minutes), countdown and stopwatch for studying, with your focus time for the last 7 days saved in your browser.';
   return layout({
     site,
     baseUrl: site.url,
     path: 'timer.html',
     title: 'Pomodoro study timer',
-    description: 'Pomodoro timer (25/5/15 minutes), countdown and stopwatch for studying, with your focus time for the last 7 days saved in your browser.',
+    description,
     active: 'timer',
     body,
+    jsonLd: [webAppLd(site, 'timer.html', 'Pomodoro study timer', description)],
     scripts: '<script type="module" src="assets/js/timer.js"></script>',
   });
 }

@@ -12,6 +12,8 @@ import {
   yearSections,
   fieldSectionPath,
   fieldSectionPage,
+  fieldSubjectPath,
+  fieldSubjectPage,
   homePage,
   averagePage,
   mpiPage,
@@ -39,6 +41,8 @@ const LEGACY_REDIRECTS = {
   'yt.html': 'videos.html',
   'old drives.html': 'drives.html',
 };
+
+const pagedSubjects = (field) => (field.subjects || []).filter((subject) => subject.slug);
 
 const escapeXml = (value) =>
   String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[ch]);
@@ -101,6 +105,9 @@ async function build() {
         await writePage(fieldSectionPath(field, year, section), fieldSectionPage({ site, field, year, section }));
       }
     }
+    for (const subject of pagedSubjects(field)) {
+      await writePage(fieldSubjectPath(field, subject), fieldSubjectPage({ site, field, subject }));
+    }
   }
   await writePage('resources.html', resourcesPage({ site, categories, subjects, links, videos }));
   await writePage('videos.html', videosPage({ site, videos, categories, subjects }));
@@ -144,6 +151,7 @@ async function build() {
           fieldYearPath(field, year),
           ...yearSections(field, year).map((section) => fieldSectionPath(field, year, section)),
         ]),
+        ...pagedSubjects(field).map((subject) => fieldSubjectPath(field, subject)),
       ]),
     'resources.html',
     'videos.html',

@@ -2,7 +2,7 @@
   "name": "INSAT Workspace",
   "url": "https://insat-workspace.vercel.app/",
   "tagline": "Unofficial library by INSAT students",
-  "description": "Google Drive and MEGA folders shared by INSAT students, with courses, exercises, past exams and videos sorted by program and subject.",
+  "description": "Unofficial library by INSAT students: Google Drive and MEGA folders with cours, TD, TP, DS and examens, plus videos, sorted by program and subject.",
   "thanks": "Thanks to the INSAT students who contribute to this project.",
   "footerNote": "Made by INSAT students. Not an official INSAT website.",
   "home": {

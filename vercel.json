@@ -2,5 +2,22 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/files",
+      "destination": "/resources",
+      "permanent": true
+    },
+    {
+      "source": "/yt",
+      "destination": "/videos",
+      "permanent": true
+    },
+    {
+      "source": "/:slug(math-s1|algebre2|analyse2|algo1|algo2|prog1|sl|electrostat|circuit|meca|optique|electromag|electronique|thermo|fr1|eng1|droit|eco)",
+      "destination": "/subjects/:slug",
+      "permanent": true
+    }
+  ]
 }

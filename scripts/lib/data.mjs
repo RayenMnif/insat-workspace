@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { subjectPlaylists } from '../../src/templates/index.mjs';
 import { isValidBaseUrl } from './url.mjs';
 
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -144,6 +145,9 @@ export function validate(site, data) {
   }
 }
 
+// Section pages live beside subject pages.
+const RESERVED_SLUGS = ['drives', 'resources', 'videos'];
+
 export function validateFields(fields) {
   if (!Array.isArray(fields) || !fields.some((f) => f.id === 'mpi')) {
     throw new Error('fields.json must contain MPI and the other workspaces');
@@ -175,6 +179,7 @@ export function validateFields(fields) {
         }
       }
     }
+    const pages = new Set();
     if (field.subjects !== undefined && !Array.isArray(field.subjects)) throw new Error(`Invalid subjects for ${field.id}`);
     for (const subject of field.subjects || []) {
       const validYear = field.group === 'preparatory' ? subject?.year === 1 : [2, 3, 4, 5].includes(subject?.year);
@@ -184,6 +189,8 @@ export function validateFields(fields) {
         !subject.title.trim() ||
         !validYear ||
         (subject.semester !== undefined && ![1, 2].includes(subject.semester)) ||
+        (subject.fullTitle !== undefined && (typeof subject.fullTitle !== 'string' || !subject.fullTitle.trim())) ||
+        (subject.slug !== undefined && (typeof subject.slug !== 'string' || !SLUG.test(subject.slug) || RESERVED_SLUGS.includes(subject.slug))) ||
         (subject.links !== undefined &&
           (!Array.isArray(subject.links) ||
             subject.links.some(
@@ -198,6 +205,20 @@ export function validateFields(fields) {
         throw new Error(`Invalid subject in ${field.id}: ${JSON.stringify(subject)}`);
       }
       checkTags(subject.tags, `Subject ${subject.title} in ${field.id}`);
+      if (!subject.slug) continue;
+      const page = `${subject.year}/${subject.slug}`;
+      if (pages.has(page)) throw new Error(`Duplicate subject slug in ${field.id} year ${subject.year}: ${subject.slug}`);
+      pages.add(page);
+      if ((subject.links?.length || 0) + subjectPlaylists(field, subject).length < 3) {
+        throw new Error(`Subject ${subject.title} in ${field.id} needs at least 3 links or videos to have its own page; remove its "slug" until then`);
+      }
+    }
+    for (const [year, library] of Object.entries(field.libraries || {})) {
+      for (const video of library.videos || []) {
+        if (video.subjects !== undefined && (!Array.isArray(video.subjects) || video.subjects.some((slug) => !pages.has(`${year}/${slug}`)))) {
+          throw new Error(`Video "${video.title}" in ${field.id} year ${year} has unknown "subjects": ${JSON.stringify(video.subjects)}`);
+        }
+      }
     }
   }
 }

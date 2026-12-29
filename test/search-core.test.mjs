@@ -29,6 +29,7 @@ const entries = [
 test('normalize folds case and accents', () => {
   assert.equal(normalize('Électrostatique'), 'electrostatique');
   assert.equal(normalize('Algèbre 2'), 'algebre 2');
+  assert.equal(normalize('Système d’exploitation'), "systeme d'exploitation");
 });
 
 test('findMatches ignores accents and puts the subject title first', () => {

@@ -1,9 +1,23 @@
 {
-  "name": "mpi-workspace",
+  "name": "insat-workspace",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Static resource hub for INSAT MPI students",
+  "description": "Unofficial library of shared drives, courses, past exams and videos for INSAT students",
+  "keywords": [
+    "insat",
+    "tunisia",
+    "past-exams",
+    "courses",
+    "student-resources",
+    "static-site"
+  ],
+  "homepage": "https://insat-workspace.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RayenMnif/insat-workspace.git"
+  },
+  "license": "MIT",
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",

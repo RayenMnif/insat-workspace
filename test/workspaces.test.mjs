@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { averagePage, contentYears, yearSections, homePage, fieldPage, fieldYearPage, fieldYears, fieldSectionPage } from '../src/templates/index.mjs';
+import { validateFields } from '../scripts/lib/data.mjs';
+import { averagePage, contentYears, yearSections, homePage, fieldPage, fieldYearPage, fieldYears, fieldSectionPage, fieldSubjectPage } from '../src/templates/index.mjs';
 
 const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
 const [site, fields, drives] = await Promise.all([read('site'), read('fields'), read('drives')]);
@@ -72,7 +73,7 @@ test('pages without content are not indexed', () => {
   const gl = fields.find((item) => item.id === 'gl');
   const rt = fields.find((item) => item.id === 'rt');
   assert.deepEqual(contentYears(gl), [2]);
-  assert.deepEqual(yearSections(gl, 2), ['drives', 'videos']);
+  assert.deepEqual(yearSections(gl, 2), ['drives', 'resources', 'videos']);
   assert.deepEqual(contentYears(rt), []);
   const indexed = /content="index, follow/;
   const hidden = /content="noindex, follow"/;
@@ -81,7 +82,33 @@ test('pages without content are not indexed', () => {
   assert.match(fieldSectionPage({ site, field: gl, year: 2, section: 'drives' }), indexed);
   assert.match(fieldPage({ site, field: rt }), hidden);
   assert.match(fieldYearPage({ site, field: gl, year: 3 }), hidden);
-  assert.match(fieldSectionPage({ site, field: gl, year: 2, section: 'resources' }), hidden);
+  assert.match(fieldSectionPage({ site, field: gl, year: 3, section: 'resources' }), hidden);
+});
+
+test('a subject with a slug gets its own page, linked from its year', () => {
+  const gl = fields.find((item) => item.id === 'gl');
+  const subject = gl.subjects.find((item) => item.slug === 'base-de-donnees');
+  assert.match(fieldYearPage({ site, field: gl, year: 2 }), /href="year-2\/base-de-donnees"/);
+  assert.match(fieldSectionPage({ site, field: gl, year: 2, section: 'resources' }), /href="base-de-donnees"/);
+  const page = fieldSubjectPage({ site, field: gl, subject });
+  assert.match(page, /<title>Base de données GL2: cours, TD, TP, examens · /);
+  assert.match(page, /"@type":"LearningResource"/);
+  assert.ok(page.includes(subject.links[0].url));
+  assert.match(page, /Base de données \(BD\)/);
+  assert.doesNotMatch(page, /href="base-de-donnees"/);
+});
+
+test('subject pages need a free slug and enough content', () => {
+  const link = { title: 'Cours', url: 'https://example.test/course' };
+  const check = (subjects, libraries) => () =>
+    validateFields([fields.find((item) => item.id === 'mpi'), { ...fields.find((item) => item.id === 'rt'), subjects, libraries }]);
+  const subject = { title: 'Réseaux', year: 2, slug: 'reseaux', links: [link, link, link] };
+  assert.doesNotThrow(check([subject]));
+  assert.doesNotThrow(check([{ ...subject, links: [link, link] }], { 2: { videos: [{ ...link, subjects: ['reseaux'] }] } }));
+  assert.throws(check([{ ...subject, links: [link] }]), /at least 3 links or videos/);
+  assert.throws(check([{ ...subject, slug: 'videos' }]), /Invalid subject/);
+  assert.throws(check([subject, subject]), /Duplicate subject slug/);
+  assert.throws(check([subject], { 3: { videos: [{ ...link, subjects: ['reseaux'] }] } }), /unknown "subjects"/);
 });
 
 test('drives belong to each program, not the homepage', () => {

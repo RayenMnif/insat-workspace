@@ -4,6 +4,8 @@
 
 Every year, INSAT students collect courses, exercises and past exams, and every year most of it gets lost in old group chats. This site keeps it in one place, sorted by program and subject, for the students who come next.
 
+You will find **cours, TD, TP, DS, examens and corrigés** for MPI, CBA, GL, IIA, IMI and BIO: Google Drive and MEGA folders, video playlists, and a page for each subject, such as [Base de données GL2](https://insat-workspace.vercel.app/fields/gl/year-2/base-de-donnees) or [Algèbre 2 MPI](https://insat-workspace.vercel.app/subjects/algebre2).
+
 It is free, has no accounts, and is made by students of INSAT (Institut National des Sciences Appliquées et de Technologie, Tunis). It is not an official INSAT website.
 
 **[Open the site](https://insat-workspace.vercel.app/)** · **[Share a drive](https://github.com/RayenMnif/insat-workspace/issues/new?template=add-drive.yml)** · **[Report a problem](https://github.com/RayenMnif/insat-workspace/issues/new?template=contact.yml)**
@@ -14,12 +16,12 @@ One drive link from your year is already a real contribution.
 
 | Program | Available now | Missing |
 | --- | --- | --- |
-| [MPI](https://insat-workspace.vercel.app/mpi) | Drives, videos, 18 subjects with exercises and past exams | Drives from new cohorts |
-| [CBA](https://insat-workspace.vercel.app/fields/cba) | Drives | Subjects, videos |
-| [GL](https://insat-workspace.vercel.app/fields/gl) | Year 2: drives, videos, subject list | Files for each subject, years 3 to 5 |
-| [IIA](https://insat-workspace.vercel.app/fields/iia) | Year 2: drives | Subjects, videos, years 3 to 5 |
-| [IMI](https://insat-workspace.vercel.app/fields/imi) | Year 2: drives | Subjects, videos, years 3 to 5 |
-| [BIO](https://insat-workspace.vercel.app/fields/bio) | Year 2: drives | Subjects, videos, years 3 to 5 |
+| [MPI](https://insat-workspace.vercel.app/mpi) | Drives, videos, 18 subjects with cours, TD and past exams | Drives from new cohorts |
+| [CBA](https://insat-workspace.vercel.app/fields/cba) | Drives, subjects | Videos |
+| [GL](https://insat-workspace.vercel.app/fields/gl) | Year 2: drives, videos, subjects | Years 3 to 5 |
+| [IIA](https://insat-workspace.vercel.app/fields/iia) | Years 2 to 4: drives, subjects | Videos, year 5 |
+| [IMI](https://insat-workspace.vercel.app/fields/imi) | Year 2: drives, subjects | Videos, years 3 to 5 |
+| [BIO](https://insat-workspace.vercel.app/fields/bio) | Year 2: drives, subjects | Videos, years 3 to 5 |
 | [RT](https://insat-workspace.vercel.app/fields/rt) | Nothing yet | Everything |
 | [CH](https://insat-workspace.vercel.app/fields/ch) | Nothing yet | Everything |
 
@@ -103,7 +105,7 @@ In `fields.json`, find the program and add them to its `libraries`, under the ye
 
 ### Add subjects to a program
 
-In `fields.json`, add them to the program's `subjects`. `semester` and `links` are optional.
+In `fields.json`, add them to the program's `subjects`. Only `title` and `year` are required.
 
 ```json
 "subjects": [
@@ -111,10 +113,18 @@ In `fields.json`, add them to the program's `subjects`. `semester` and `links` a
     "title": "Base de données",
     "year": 2,
     "semester": 1,
-    "links": [{ "title": "TD 1", "url": "https://..." }]
+    "slug": "base-de-donnees",
+    "tags": ["BD"],
+    "links": [{ "title": "Drive GL2 2025: cours, TD, examens", "url": "https://..." }]
   }
 ]
 ```
+
+- **`slug`** gives the subject its own page, at `fields/<program>/year-<year>/<slug>`. It needs at least 3 links or videos; without a slug, the links appear on the year's Resources page. Don't change a slug once it is online, or links to the page break.
+- **`tags`** are the short names students use. They appear on the page and work in search.
+- **`fullTitle`** is a clearer name to display. Use it instead of changing `title`, because the calculator saves marks under `title`.
+- **Link titles** should name what is inside (cours, TD, TP, DS, examens, corrigés, résumés). The page's search title and description are built from these words.
+- To show a playlist from `libraries` on a subject page, add `"subjects": ["base-de-donnees"]` to it.
 
 ### Add MPI content
 

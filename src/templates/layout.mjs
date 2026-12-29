@@ -137,6 +137,7 @@ export function websiteLd(site, baseUrl) {
       '@type': 'CollegeOrUniversity',
       name: 'Institut National des Sciences Appliquées et de Technologie',
       alternateName: ['INSAT', 'المعهد الوطني للعلوم التطبيقية والتكنولوجيا'],
+      sameAs: 'https://insat.rnu.tn',
       address: { '@type': 'PostalAddress', addressLocality: 'Tunis', addressCountry: 'TN' },
     },
   };
@@ -151,6 +152,36 @@ export function collectionLd(site, baseUrl, path, name, description) {
     url: new URL(cleanUrl(path), baseUrl).href,
     inLanguage: 'en',
     isPartOf: { '@type': 'WebSite', name: site.name, url: siteUrl(baseUrl) },
+  };
+}
+
+export function subjectLd(site, path, { title, description, name, program, types }) {
+  return {
+    ...collectionLd(site, site.url, path, title, description),
+    mainEntity: {
+      '@type': 'LearningResource',
+      name: `${name} (${program})`,
+      about: name,
+      educationalLevel: `${program}, INSAT`,
+      ...(types.length && { learningResourceType: types }),
+      inLanguage: 'fr',
+      isAccessibleForFree: true,
+    },
+  };
+}
+
+export function webAppLd(site, path, name, description) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name,
+    description,
+    url: new URL(cleanUrl(path), site.url).href,
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    inLanguage: 'en',
+    isAccessibleForFree: true,
   };
 }
 
