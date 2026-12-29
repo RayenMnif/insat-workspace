@@ -1,4 +1,4 @@
-import { GRADES_KEY, computeAverage, parseCoefficient, parseGrade, parseSavedGrades } from './average-core.js';
+import { GRADES_KEY, LEGACY_MATH_KEY, computeAverage, computeFieldScores, migrateMpiScoreMarks, parseCoefficient, parseGrade, parseSavedGrades } from './average-core.js';
 
 const select = document.querySelector('[data-average-program]');
 const panels = [...document.querySelectorAll('[data-average-panel]')];
@@ -6,12 +6,15 @@ const valueEl = document.querySelector('[data-average-value]');
 const metaEl = document.querySelector('[data-average-meta]');
 const messageEl = document.querySelector('[data-average-message]');
 const resetBtn = document.querySelector('[data-average-reset]');
+const scorePanel = document.querySelector('[data-field-scores]');
+const legacyNotice = document.querySelector('[data-legacy-math]');
 
 if (select && panels.length) {
   const activePanel = () => panels.find((panel) => panel.dataset.averagePanel === select.value && !panel.hidden) || panels.find((panel) => !panel.hidden);
 
   const fields = (row) => ({ note: row.querySelector('[data-average-note]'), coef: row.querySelector('[data-average-coef]') });
   const allRows = [...document.querySelectorAll('[data-average-row]')];
+  let legacyMath = null;
 
   function showEmpty() {
     valueEl.textContent = '–';
@@ -21,7 +24,7 @@ if (select && panels.length) {
   function load() {
     let saved;
     try {
-      saved = parseSavedGrades(localStorage.getItem(GRADES_KEY));
+      saved = migrateMpiScoreMarks(parseSavedGrades(localStorage.getItem(GRADES_KEY)));
     } catch {
       return;
     }
@@ -31,6 +34,7 @@ if (select && panels.length) {
       note.value = values ? values.grade : '';
       coef.value = values ? values.coefficient : coef.defaultValue;
     }
+    legacyMath = saved.rows[LEGACY_MATH_KEY] || null;
     if (panels.some((panel) => panel.dataset.averagePanel === saved.program && panel.querySelector('[data-average-row]'))) select.value = saved.program;
   }
 
@@ -40,6 +44,7 @@ if (select && panels.length) {
       const { note, coef } = fields(row);
       if (note.value || coef.value !== coef.defaultValue) rows[row.dataset.averageKey] = { grade: note.value, coefficient: coef.value };
     }
+    if (legacyMath) rows[LEGACY_MATH_KEY] = legacyMath;
     try {
       localStorage.setItem(GRADES_KEY, JSON.stringify({ program: select.value, rows }));
     } catch {
@@ -47,8 +52,32 @@ if (select && panels.length) {
     }
   }
 
-  const averageOf = (container) =>
-    computeAverage([...container.querySelectorAll('[data-average-row]')].map((row) => ({ grade: fields(row).note.value, coefficient: fields(row).coef.value })));
+  const averageOf = (container, options) =>
+    computeAverage([...container.querySelectorAll('[data-average-row]')].map((row) => ({ grade: fields(row).note.value, coefficient: fields(row).coef.value })), options);
+
+  function updateScores(panel) {
+    if (!scorePanel) return;
+    const isMpi = panel.dataset.averagePanel === 'mpi';
+    scorePanel.hidden = !isMpi;
+    scorePanel.parentElement.classList.toggle('has-field-scores', isMpi);
+    if (!isMpi) return;
+    const marks = {};
+    for (const input of panel.querySelectorAll('[data-score-key]')) {
+      const grade = parseGrade(input.value);
+      marks[input.dataset.scoreKey] = grade;
+    }
+    if (legacyNotice) legacyNotice.hidden = !legacyMath;
+    if (legacyMath && Number.isFinite(marks.analyse1) && Number.isFinite(marks.algebre1)) {
+      legacyMath = null;
+      if (legacyNotice) legacyNotice.hidden = true;
+    }
+    const average = averageOf(panel, { round: false }).average;
+    const scores = computeFieldScores(average, marks);
+    for (const output of scorePanel.querySelectorAll('[data-field-score]')) {
+      const score = scores[output.dataset.fieldScore];
+      output.textContent = score === null ? '–' : score.toFixed(2);
+    }
+  }
 
   function showPanel(id) {
     for (const panel of panels) panel.hidden = panel.dataset.averagePanel !== id;
@@ -62,6 +91,7 @@ if (select && panels.length) {
   function update() {
     const panel = activePanel();
     if (!panel || !valueEl || !metaEl || !messageEl) return;
+    updateScores(panel);
     if (!panel.querySelector('[data-average-row]')) {
       showEmpty();
       metaEl.textContent = 'No subjects added for this program yet.';
@@ -115,8 +145,9 @@ if (select && panels.length) {
       const panel = activePanel();
       if (!panel) return;
       const notes = [...panel.querySelectorAll('[data-average-note]')];
-      if (notes.some((note) => note.value) && !window.confirm('Clear your marks for this program? Your coefficients are kept.')) return;
+      if ((notes.some((note) => note.value) || (panel.dataset.averagePanel === 'mpi' && legacyMath)) && !window.confirm('Clear your marks for this program? Your coefficients are kept.')) return;
       for (const note of notes) note.value = '';
+      if (panel.dataset.averagePanel === 'mpi') legacyMath = null;
       update();
       save();
       panel.querySelector('[data-average-note]')?.focus();

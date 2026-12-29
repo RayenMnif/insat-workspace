@@ -1,4 +1,22 @@
 export const GRADES_KEY = 'insat-grades';
+export const LEGACY_MATH_KEY = 'mpi|Semester 1|Math Semester 1';
+
+// Move marks entered in the previous score-only inputs to their subject rows.
+export function migrateMpiScoreMarks(saved) {
+  const rows = { ...saved.rows };
+  const targets = {
+    analyse1: 'mpi|Semester 1|Analyse 1',
+    algebre1: 'mpi|Semester 1|Algèbre 1',
+    prog2: 'mpi|Semester 2|Prog 2',
+    cel: 'mpi|Semester 1|Circuits électriques',
+  };
+  for (const [key, target] of Object.entries(targets)) {
+    const oldKey = `mpi|score|${key}`;
+    if (rows[oldKey]?.grade && !rows[target]?.grade) rows[target] = { ...rows[oldKey], coefficient: rows[target]?.coefficient || '1' };
+    delete rows[oldKey];
+  }
+  return { ...saved, rows };
+}
 
 export function parseGrade(value) {
   if (typeof value === 'number') return Number.isFinite(value) && value >= 0 && value <= 20 ? value : NaN;
@@ -16,7 +34,7 @@ export function parseCoefficient(value) {
   return Number.isFinite(number) && number > 0 ? number : NaN;
 }
 
-export function computeAverage(entries) {
+export function computeAverage(entries, { round = true } = {}) {
   let weighted = 0;
   let totalCoef = 0;
   let count = 0;
@@ -35,7 +53,26 @@ export function computeAverage(entries) {
   }
   if (invalid) return { average: null, totalCoef, count, invalid: true };
   if (!count) return { average: null, totalCoef: 0, count: 0, invalid: false };
-  return { average: Number((weighted / totalCoef).toFixed(2)), totalCoef, count, invalid: false };
+  const average = weighted / totalCoef;
+  return { average: round ? Number(average.toFixed(2)) : average, totalCoef, count, invalid: false };
+}
+
+// Scores use the unrounded overall average and require every component of each formula.
+export function computeFieldScores(mg, marks = {}) {
+  const valid = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 20;
+  const calculate = (keys, formula) => valid(mg) && keys.every((key) => valid(marks[key])) ? formula() : null;
+  const mathKeys = ['analyse1', 'algebre1', 'analyse2', 'algebre2'];
+  const infKeys = ['algo1', 'algo2', 'prog1', 'prog2'];
+  const math = () => mathKeys.reduce((sum, key) => sum + marks[key], 0) / 4;
+  const inf = () => (2 * marks.algo1 + 2 * marks.algo2 + marks.prog1 + marks.prog2) / 6;
+  const electronicsKeys = ['en', 'sl', 'cel', 'mec', 'the'];
+  const electronics = () => (marks.en + marks.sl + marks.cel) / 3 + (marks.mec + marks.the) / 2;
+  return {
+    imi: calculate([...mathKeys, ...electronicsKeys], () => 2 * mg + math() + electronics()),
+    iia: calculate([...mathKeys, ...infKeys, ...electronicsKeys], () => 2 * mg + math() + inf() + electronics()),
+    rt: calculate([...mathKeys, ...infKeys, 'sl'], () => 2 * mg + math() + inf() + marks.sl),
+    gl: calculate([...mathKeys, ...infKeys, 'sl'], () => 2 * mg + math() + 2 * inf() + marks.sl),
+  };
 }
 
 export function parseSavedGrades(raw) {
