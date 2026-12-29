@@ -1,6 +1,7 @@
 import { pageHeader } from '../components.mjs';
 import { icon } from '../icons.mjs';
-import { layout, webAppLd } from '../layout.mjs';
+import { layout, pageScript, webAppLd } from '../layout.mjs';
+import { STUDY_CHARACTER } from '../study-character.mjs';
 
 export function timerPage({ site }) {
   const body = `${pageHeader({ title: 'Study timer', lead: 'A Pomodoro timer, a countdown and a stopwatch. They keep running if you reload or leave the page.' })}
@@ -78,6 +79,7 @@ export function timerPage({ site }) {
       <h3>Focus time, last 7 days</h3>
       <ol class="stats-chart" data-stats-chart></ol>
       <p class="meta" data-stats-empty>Time from all three timers shows here once you pause, reset or finish. Breaks don’t count. Your stats stay in this browser.</p>
+      ${STUDY_CHARACTER}
     </aside>
   </div>
   <noscript><p class="meta">The study timer needs JavaScript to run.</p></noscript>
@@ -93,6 +95,6 @@ export function timerPage({ site }) {
     active: 'timer',
     body,
     jsonLd: [webAppLd(site, 'timer.html', 'Pomodoro study timer', description)],
-    scripts: '<script type="module" src="assets/js/timer.js"></script>',
+    scripts: pageScript('timer.js'),
   });
 }

@@ -16,6 +16,8 @@ import {
   totalStats,
 } from './timer-core.js';
 import { makeIcon } from './search-ui.js';
+import { slideIn } from './slide.js';
+import { characterState, initStudyCharacter } from './study-character.js';
 
 const tabs = [...document.querySelectorAll('[data-timer-tab]')];
 const panels = [...document.querySelectorAll('[data-timer-panel]')];
@@ -60,6 +62,7 @@ if (pomoTime && countdownTime) initTimer();
 
 function initTimer() {
   let stats = loadStats();
+  const character = initStudyCharacter(document.querySelector('[data-study-character]'));
 
   function loadStats() {
     try {
@@ -158,9 +161,11 @@ function initTimer() {
     el.classList.remove('is-complete');
     void el.offsetWidth;
     el.classList.add('is-complete');
+    character.cheer();
   }
 
   function updateTitle() {
+    character.setState(characterState({ pomodoro: pomoRunning, mode: pomoMode, countdown: countdownRunning, free: freeRunning }));
     if (pomoRunning) {
       const seconds = Math.ceil(Math.max(0, pomoEndAt - Date.now()) / 1000);
       document.title = `${formatTime(seconds)} · ${POMODORO_MODES[pomoMode].label} · ${baseTitle}`;
@@ -291,13 +296,17 @@ function initTimer() {
   });
 
   // Tabs
-  function selectTab(name) {
+  function selectTab(name, animate = true) {
+    const before = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+    const now = tabs.findIndex((tab) => tab.dataset.timerTab === name);
+    tabs[now].parentElement.style.setProperty('--tab-index', now);
     for (const tab of tabs) {
       const selected = tab.dataset.timerTab === name;
       tab.setAttribute('aria-selected', String(selected));
       tab.tabIndex = selected ? 0 : -1;
     }
     for (const panel of panels) panel.hidden = panel.dataset.timerPanel !== name;
+    if (animate) slideIn(panels.find((panel) => !panel.hidden), Math.sign(now - before));
   }
 
   for (const tab of tabs) {
@@ -398,6 +407,8 @@ function initTimer() {
 
   function pomoTick() {
     if (pomoEndAt - Date.now() <= 0) {
+      // A page loaded in the background waits until it is shown to end the timer, so the alert is not lost.
+      if (document.prerendering) return;
       completePomodoro();
       return;
     }
@@ -498,6 +509,7 @@ function initTimer() {
 
   function countdownTick() {
     if (countdownEndAt - Date.now() <= 0) {
+      if (document.prerendering) return;
       completeCountdown();
       return;
     }
@@ -626,7 +638,7 @@ function initTimer() {
   });
 
   const saved = loadTimers();
-  if (tabs.some((tab) => tab.dataset.timerTab === saved?.tab)) selectTab(saved.tab);
+  if (tabs.some((tab) => tab.dataset.timerTab === saved?.tab)) selectTab(saved.tab, false);
   applyTimers(saved || normalizeTimerState(null));
   renderStats();
 }

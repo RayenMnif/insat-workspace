@@ -1,6 +1,6 @@
 import { directoryRow, esc, favoritesSection, group, pluralize, siteSearchForm } from '../components.mjs';
 import { PROGRAM_ICONS } from '../icons.mjs';
-import { layout, websiteLd } from '../layout.mjs';
+import { layout, pageScript, websiteLd } from '../layout.mjs';
 import { contentYears, fieldYears, sectionCount } from './workspace.mjs';
 
 // These programs share one colour in the list; the others share the site accent.
@@ -56,7 +56,7 @@ export function homePage({ site, fields, drives }) {
     description: site.description,
     active: 'workspaces',
     body,
-    scripts: '<script type="module" src="assets/js/favorites.js"></script>',
+    scripts: pageScript('favorites.js'),
     showHeaderSearch: false,
     jsonLd: [websiteLd(site, site.url)],
   });

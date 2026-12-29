@@ -8,6 +8,25 @@ const NAV = [
   { key: 'average', label: 'Calculator', href: 'average.html' },
 ];
 
+// What each page script imports, so the browser fetches it all at once instead of file by file.
+export const SCRIPT_IMPORTS = {
+  'average.js': ['average-core.js', 'slide.js'],
+  'favorites.js': ['favorites-core.js', 'search-core.js', 'search-ui.js'],
+  'search.js': ['search-core.js', 'search-ui.js'],
+  'timer.js': ['timer-core.js', 'study-character.js', 'search-core.js', 'search-ui.js', 'slide.js'],
+};
+
+// Page scripts go in the head and hold the first paint, so saved marks or a running timer never flash their empty state.
+export const pageScript = (name, root = '') =>
+  `${SCRIPT_IMPORTS[name].map((file) => `<link rel="modulepreload" href="${root}assets/js/${file}">\n`).join('')}<script type="module" blocking="render" src="${root}assets/js/${name}"></script>`;
+
+// Menu pages load in the background so they open at once: straight away from another menu page, and when pointed at from the rest.
+// Browsers without support ignore this.
+const prerender = (path) => JSON.stringify({ prerender: [{
+  where: { selector_matches: '.site-nav a:not([aria-current="page"])' },
+  eagerness: NAV.some((item) => item.href === path) ? 'immediate' : 'eager',
+}] });
+
 export function layout({
   site,
   baseUrl,
@@ -72,9 +91,13 @@ export function layout({
 <meta name="twitter:image" content="${esc(ogImage)}">
 <link rel="icon" href="${root}assets/img/favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="${root}assets/img/apple-touch-icon.png">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <script src="${root}assets/js/theme.js"></script>
+<script src="${root}assets/js/page-transition.js"></script>
 <link rel="preload" href="${root}assets/fonts/montserrat-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/css/main.css">
+${scripts}
+<script type="speculationrules">${prerender(path)}</script>
 ${jsonLdTags}
 </head>
 <body>
@@ -118,7 +141,6 @@ ${body}
 </footer>
 <button class="to-top" type="button" aria-label="Back to top" title="Back to top" data-to-top>${icon('arrow-up')}</button>
 <script type="module" src="${root}assets/js/site.js"></script>
-${scripts}
 </body>
 </html>
 `;

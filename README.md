@@ -71,8 +71,8 @@ If you would like to help look after your program's pages or review contribution
 
 - **Search** across every program, subject, link, video and drive. It ignores accents and tolerates small typos. Press `/` or `Ctrl`/`Cmd` + `K` to open it.
 - **Favorites**: star a drive to find it again on the homepage.
-- **Study timer** with Pomodoro, countdown and free modes, plus focus stats. It keeps running if you reload or leave the page.
-- **Grade calculator** for your weighted average, per semester and overall. MPI coefficients and DS/TP/exam weights are built in, and some subjects let you switch the TP on or off.
+- **Study timer** with Pomodoro, countdown and free modes, plus focus stats. It keeps running if you reload or leave the page. A small study character (male or female) follows the timer, and can be hidden.
+- **Grade calculator** for your weighted average, per semester and overall. Switch between the years of a program. Coefficients and DS/TP/exam weights are built in for MPI, GL2, RT2 and IMI2. Some MPI subjects let you switch the TP on or off.
 - **Light and dark themes.**
 
 Favorites, marks, timer stats and the theme stay in your browser.
@@ -84,6 +84,7 @@ All content is JSON in `src/data/`. Search, page counts and the sitemap update o
 | File | Contains |
 | --- | --- |
 | `fields.json` | All programs, and the content of every program except MPI |
+| `grading.json` | Calculator subjects, coefficients and weights for GL2, RT2 and IMI2 |
 | `drives.json` | MPI shared drives, by year, and the archive |
 | `subjects.json` | MPI subjects and their links |
 | `videos.json` | MPI videos and playlists |
@@ -121,6 +122,10 @@ In `fields.json`, add them to the program's `subjects`. Only `title` and `year` 
 
 - **`tags`** are the short names students use. They work in search.
 - **`fullTitle`** is a clearer name to display. Use it instead of changing `title`, because the calculator saves marks under `title`.
+
+### Add coefficients to the calculator
+
+In `grading.json`, list the program's subjects as written in its plan d'études, each with a `title`, `year`, `semester` and `coefficient`. `weights` adds the DS, TP and exam boxes; without it, the subject has one mark. If you rename a subject, put its old name in `savedAs` so saved marks are kept.
 
 ### Add MPI content
 

@@ -55,19 +55,20 @@ async function copyAssets() {
   await mkdir(path.join(DIST, 'assets', 'css'), { recursive: true });
   await cp(path.join(SRC, 'styles', 'main.css'), path.join(DIST, 'assets', 'css', 'main.css'));
   await mkdir(path.join(DIST, 'assets', 'js'), { recursive: true });
-  for (const name of ['site.js', 'theme.js', 'search.js', 'search-core.js', 'search-ui.js', 'timer.js', 'timer-core.js', 'timer-clock.js', 'average.js', 'average-core.js', 'favorites.js', 'favorites-core.js']) {
+  for (const name of ['site.js', 'theme.js', 'page-transition.js', 'slide.js', 'search.js', 'search-core.js', 'search-ui.js', 'timer.js', 'timer-core.js', 'timer-clock.js', 'study-character.js', 'average.js', 'average-core.js', 'favorites.js', 'favorites-core.js']) {
     await cp(path.join(SRC, 'scripts', name), path.join(DIST, 'assets', 'js', name));
   }
 }
 
 async function build() {
-  const [siteData, subjectsData, links, videosData, drives, fields] = await Promise.all([
+  const [siteData, subjectsData, links, videosData, drives, fields, grading] = await Promise.all([
     readJson(SRC, 'site.json'),
     readJson(SRC, 'subjects.json'),
     readJson(SRC, 'links.json'),
     readJson(SRC, 'videos.json'),
     readJson(SRC, 'drives.json'),
     readJson(SRC, 'fields.json'),
+    readJson(SRC, 'grading.json'),
   ]);
   validateFields(fields);
   const videos = videosData.items;
@@ -108,7 +109,7 @@ async function build() {
   await writePage('drives.html', drivesPage({ site, drives }));
   await writePage('search.html', searchPage({ site }));
   await writePage('timer.html', timerPage({ site }));
-  await writePage('average.html', averagePage({ site, fields, mpiSubjects: subjects }));
+  await writePage('average.html', averagePage({ site, fields, mpiSubjects: subjects, grading }));
   await writePage('404.html', notFoundPage({ site }));
 
   for (const subject of subjects) {

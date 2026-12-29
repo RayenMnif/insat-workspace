@@ -1,6 +1,6 @@
 import { esc, pageHeader } from '../components.mjs';
-import { layout, webAppLd } from '../layout.mjs';
-import { singleYear, subjectSemester, yearName } from './workspace.mjs';
+import { layout, pageScript, webAppLd } from '../layout.mjs';
+import { fieldYears, singleYear, subjectSemester, yearName } from './workspace.mjs';
 
 const THEORY = { DS: 0.3, Exam: 0.7 };
 const WITH_TP = { DS: 0.25, TP: 0.25, Exam: 0.5 };
@@ -64,13 +64,15 @@ function partInputs(subject) {
     .join('');
 }
 
-export function averagePage({ site, fields = [], mpiSubjects = [] }) {
+// `grading` holds the official subjects of a program's year, and replaces the workspace subjects of that year here.
+export function averagePage({ site, fields = [], mpiSubjects = [], grading = {} }) {
   const programs = fields.map((field) => ({
     ...field,
     subjects: field.id === 'mpi' && !(field.subjects?.length)
       ? mpiCalculatorSubjects(mpiSubjects)
-      : field.subjects || [],
+      : [...(grading[field.id] || []), ...(field.subjects || []).filter((subject) => !grading[field.id]?.some(({ year }) => year === subject.year))],
   }));
+  const gradedNames = programs.filter((field) => field.id === 'mpi' || grading[field.id]).map((field) => (grading[field.id] ? yearName(field, grading[field.id][0].year) : field.name));
   const defaultId = programs.find((field) => field.subjects.length > 0)?.id || programs[0]?.id || '';
   const options = programs
     .map(
@@ -79,7 +81,16 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
     )
     .join('\n');
 
+  const firstYear = (field) => fieldYears(field).find((year) => field.subjects.some((subject) => subject.year === year)) || fieldYears(field)[0];
+  const yearBars = programs
+    .filter((field) => !singleYear(field) && field.subjects.length)
+    .map((field) => `<div class="average-years" role="group" aria-label="${esc(field.name)} year" data-average-years="${esc(field.id)}" hidden>${fieldYears(field)
+      .map((year) => `<button type="button" aria-pressed="${year === firstYear(field)}" data-average-year-button="${year}">${esc(yearName(field, year))}</button>`).join('')}</div>`)
+    .join('\n');
+
+  // One panel per year, so each year has its own average.
   const panels = programs
+    .flatMap((field) => (singleYear(field) ? [field] : fieldYears(field).map((year) => ({ ...field, year, subjects: field.subjects.filter((subject) => subject.year === year) }))))
     .map((field) => {
       const groups = new Map();
       for (const subject of field.subjects) {
@@ -93,7 +104,7 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
           const tpToggle = subject.tpOptional
             ? `<label class="average-tp"><input type="checkbox" data-average-tp${subject.weights.TP ? ' checked' : ''}> TP<span class="visually-hidden"> included for ${esc(subject.title)}</span></label><small class="average-missing" data-average-missing></small>`
             : '';
-          return `<li class="average-row" data-average-row data-average-key="${esc([field.id, label, subject.title].join('|'))}">
+          return `<li class="average-row" data-average-row data-average-key="${esc([field.id, label, subject.savedAs || subject.title].join('|'))}">
           <span class="average-subject">${tpToggle ? `<span class="average-title"><strong>${esc(subject.title)}</strong>${tpToggle}</span>` : `<strong>${esc(subject.title)}</strong>`}${parts ? `<span class="average-parts">${parts}</span>` : ''}</span>
           <label class="average-input"><span class="visually-hidden">Mark out of 20 for ${esc(subject.title)}</span><input type="text" inputmode="decimal" autocomplete="off" data-average-note${field.id === 'mpi' && subject.scoreKey ? ` data-score-key="${esc(subject.scoreKey)}"` : ''}></label>
           <label class="average-input"><span class="visually-hidden">Coefficient for ${esc(subject.title)}</span><input type="text" inputmode="decimal" value="${esc(String(subject.coefficient ?? 1))}" autocomplete="off" data-average-coef></label>
@@ -107,7 +118,7 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
           <ol class="average-rows">${renderRows(label, subjects)}</ol>
         </section>`).join('\n')}`
         : '';
-      return `<div class="average-panel" data-average-panel="${esc(field.id)}"${field.id === defaultId ? '' : ' hidden'}>
+      return `<div class="average-panel" data-average-panel="${esc(field.id)}"${field.year ? ` data-average-year="${field.year}"` : ''}${field.id === defaultId ? '' : ' hidden'}>
         ${field.id === 'mpi' ? '<p class="meta" data-legacy-math hidden>Your saved Math Semester 1 mark cannot be split automatically. Enter Analyse 1 and Algèbre 1 to replace it.</p>' : ''}
         ${content}
       </div>`;
@@ -124,7 +135,8 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
           ${options}
         </select>
       </label>
-      <p class="meta">MPI coefficients are filled in: enter your DS, TP and exam marks, or type the subject mark directly. Tick TP if the subject has one. For other programs, coefficients start at 1, so enter your own. Subjects without a mark are ignored. Your marks are saved in this browser only.</p>
+      ${yearBars}
+      <p class="meta">Coefficients are filled in for ${esc(new Intl.ListFormat('en', { type: 'conjunction' }).format(gradedNames))}. Enter your DS, TP and exam marks where they are shown, or type the subject mark directly. Tick TP if the subject has one. For other programs, coefficients start at 1, so enter your own. Subjects without a mark are ignored. Your marks are saved in this browser only.</p>
       ${panels}
       <button class="btn btn-secondary" type="button" data-average-reset>Reset marks</button>
     </section>
@@ -146,7 +158,7 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
   <noscript><p class="meta">The calculator needs JavaScript to run.</p></noscript>
 </div>`;
 
-  const description = 'Calculate your weighted average out of 20 at INSAT (calcul de moyenne), for MPI, CBA, GL, IIA, IMI or BIO: enter each mark and its coefficient.';
+  const description = 'Calculate your weighted average out of 20 at INSAT (calcul de moyenne), for MPI, CBA, GL, RT, IIA, IMI or BIO: enter each mark and its coefficient.';
   return layout({
     site,
     baseUrl: site.url,
@@ -156,6 +168,6 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
     active: 'average',
     body,
     jsonLd: [webAppLd(site, 'average.html', 'INSAT grade calculator', description)],
-    scripts: '<script type="module" src="assets/js/average.js"></script>',
+    scripts: pageScript('average.js'),
   });
 }

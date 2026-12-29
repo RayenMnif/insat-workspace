@@ -31,6 +31,7 @@
   --radius: 4px;
   --wrap: 68rem;
   --gutter: 1.25rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-heading: Montserrat, var(--font-sans);
 }
@@ -65,6 +66,8 @@ html {
   text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
+  /* Short pages have no scroll bar: keep its place so nothing shifts sideways between pages. */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -254,6 +257,84 @@ h3 {
   top: 0.5rem;
 }
 
+/* Moving between pages: the header stays, the menu line slides, and the content fades in the direction of travel.
+   The page head switches this on, because browsers decide before this file has loaded on a slow connection.
+   page-transition.js adds the types: page for any page change, then forward or back along the menu. */
+.site-header {
+  view-transition-name: site-header;
+}
+
+.site-nav {
+  view-transition-name: site-nav;
+}
+
+.site-nav a[aria-current]::after {
+  view-transition-name: menu-line;
+}
+
+.theme-toggle {
+  view-transition-name: theme-toggle;
+}
+
+::view-transition {
+  background: var(--paper);
+  pointer-events: none;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 180ms;
+}
+
+::view-transition-group(menu-line),
+::view-transition-group(site-nav),
+::view-transition-group(theme-toggle) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(menu-line),
+::view-transition-new(menu-line) {
+  width: 100%;
+  height: 100%;
+}
+
+/* The button turns its own icon, so it must not fade as a picture as well. */
+::view-transition-old(theme-toggle) {
+  display: none;
+}
+
+::view-transition-new(theme-toggle) {
+  animation: none;
+}
+
+:root:active-view-transition-type(forward) {
+  --page-shift: 12px;
+}
+
+:root:active-view-transition-type(back) {
+  --page-shift: -12px;
+}
+
+:root:active-view-transition-type(page)::view-transition-old(root) {
+  animation: page-out 100ms var(--ease-out) both;
+  mix-blend-mode: normal;
+}
+
+:root:active-view-transition-type(page)::view-transition-new(root) {
+  animation: page-in 200ms var(--ease-out) both;
+  mix-blend-mode: normal;
+}
+
+@keyframes page-out {
+  to { opacity: 0; transform: translateX(calc(-1 * var(--page-shift, 0px))); }
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateX(var(--page-shift, 0px)); }
+}
+
 /* Header */
 .site-header {
   position: relative;
@@ -328,11 +409,32 @@ h3 {
   font-weight: 600;
   font-size: 0.9375rem;
   text-decoration: none;
+  position: relative;
+  isolation: isolate;
+  transition: color 180ms ease;
 }
 
 .site-nav a[aria-current] {
-  border-bottom-color: var(--accent);
   color: var(--accent);
+}
+
+.site-nav a[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 3px;
+  background: var(--accent);
+}
+
+.site-nav a::before {
+  content: "";
+  position: absolute;
+  inset: 0.375rem -0.625rem;
+  z-index: -1;
+  border-radius: var(--radius);
+  background: var(--tint);
+  opacity: 0;
+  transition: opacity 180ms ease;
 }
 
 .header-tools {
@@ -359,9 +461,24 @@ h3 {
   color: var(--accent);
 }
 
+/* theme.js sets data-theme before the first paint, so the button takes its place at once instead of pushing the menu. */
+:root[data-theme] .theme-toggle[hidden] {
+  display: grid !important;
+}
+
+.theme-toggle .icon {
+  grid-area: 1 / 1;
+  transition: opacity 250ms ease, transform 250ms var(--ease-out);
+}
+
 :root:not([data-theme="dark"]) .theme-icon-sun,
 :root[data-theme="dark"] .theme-icon-moon {
-  display: none;
+  opacity: 0;
+  transform: rotate(90deg) scale(0.8);
+}
+
+[data-search-toggle] .icon {
+  transition: transform 180ms var(--ease-out);
 }
 
 /* Search */
@@ -382,6 +499,20 @@ h3 {
   border-top: 0;
   border-radius: 0 0 var(--radius) var(--radius);
   box-shadow: var(--shadow);
+  transition: opacity 200ms ease, transform 200ms var(--ease-out), display 200ms allow-discrete;
+}
+
+.header-inner .site-search[hidden] {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+
+@starting-style {
+  .header-inner .site-search:not([hidden]) {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
 .search-box {
@@ -569,7 +700,6 @@ h3 {
 /* Home */
 .masthead {
   background: var(--band);
-  border-bottom: 4px solid var(--gold);
   color: #fff;
 }
 
@@ -757,7 +887,34 @@ h3 {
   color: var(--accent);
 }
 
-.is-green .directory-icon,
+/* The circle is taller than the first line of text, so it moves up to share its center. */
+.directory-badge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: flex-start;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-block: -0.3125rem;
+  color: var(--accent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 50%;
+}
+
+.directory-badge .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.directory-row:focus-visible .directory-badge,
+.directory-row:active .directory-badge {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+  border-color: currentColor;
+}
+
+.is-green .directory-badge,
 .is-green .directory-code {
   color: var(--olive);
 }
@@ -966,6 +1123,7 @@ nav > .toc {
 }
 
 .timer-tabs {
+  position: relative;
   display: flex;
   border-bottom: 1px solid var(--border);
 }
@@ -981,11 +1139,24 @@ nav > .toc {
   font-weight: 600;
   font-size: 0.9375rem;
   outline-offset: -4px;
+  transition: color 180ms ease;
 }
 
 .timer-tab[aria-selected="true"] {
-  border-bottom-color: var(--accent);
   color: var(--accent);
+}
+
+/* One line slides under the chosen tab. */
+.timer-tabs::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: calc(100% / 3);
+  height: 3px;
+  background: var(--accent);
+  transform: translateX(calc(var(--tab-index, 0) * 100%));
+  transition: transform 220ms var(--ease-out);
 }
 
 .timer-panel {
@@ -1179,6 +1350,349 @@ nav > .toc {
   font-weight: 600;
 }
 
+/* Study character: data-state poses it, and only transforms and opacity move. */
+.study-character {
+  position: relative;
+  max-width: 24rem;
+  margin: 1.75rem auto 0;
+}
+
+.study-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.study-character-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: #b9c3ca;
+  font-size: 0.875rem;
+  opacity: 0.65;
+}
+
+.study-character-toggle .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.study-character-toggle:focus-visible {
+  opacity: 1;
+}
+
+.study-character:not(.is-off) .study-character-toggle:focus-visible {
+  outline-color: #d8b981;
+  outline-offset: -4px;
+}
+
+.study-character.is-off .study-scene,
+.study-character.is-off .study-looks {
+  display: none;
+}
+
+.study-character.is-off .study-character-toggle {
+  position: static;
+  color: var(--muted);
+  opacity: 1;
+}
+
+.study-looks {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: max-content;
+  margin: 0.75rem auto 0;
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+}
+
+/* The highlight slides between the two halves. */
+.study-looks::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+[data-look="female"] .study-looks::before {
+  transform: translateX(100%);
+}
+
+.study-looks button {
+  position: relative;
+  min-height: 2.25rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  /* No text cursor inside the buttons, even with the browser’s caret browsing (F7) on. */
+  caret-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The ♂ and ♀ signs are drawn very thin in most fonts. */
+.study-looks button span {
+  font-size: 1rem;
+  -webkit-text-stroke: 0.5px currentColor;
+}
+
+.study-looks button[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+/* The two characters share one spot: the hidden one waits slightly smaller, lower and out of focus. */
+.scene-look {
+  transform-origin: 80px 150px;
+}
+
+[data-look="female"] .scene-look-male,
+[data-look="male"] .scene-look-female {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(4px) scale(0.96);
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+.is-switching .scene-look {
+  transition: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition-property: opacity, transform, filter, visibility;
+}
+
+[data-look="female"] .scene-look-female,
+[data-look="male"] .scene-look-male {
+  transition-delay: 60ms;
+}
+
+.study-character .scene-look.is-entering {
+  transform: translateY(-4px) scale(0.96);
+  transition: none;
+}
+
+.is-switching .study-looks::before,
+.is-switching .study-looks button {
+  transition: transform 400ms cubic-bezier(0.4, 0, 0.2, 1), color 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* How strongly the head bobs and the hands type, from 0 to 1. Fading the strength means neither ever stops mid-move. */
+@property --scene-work {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.scene-look {
+  --scene-move: 900ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.scene-breathe {
+  --scene-work: 0;
+  transform-origin: 76px 150px;
+  transition: --scene-work 900ms ease;
+  animation: scene-breathe 5s ease-in-out infinite;
+}
+
+[data-state="focus"] .scene-breathe {
+  --scene-work: 1;
+}
+
+.scene-lean {
+  transform-origin: 76px 146px;
+  transition: transform var(--scene-move);
+}
+
+[data-state="focus"] .scene-lean {
+  transform: rotate(7deg);
+}
+
+[data-state="break"] .scene-lean {
+  transform: rotate(-8deg);
+}
+
+.scene-head {
+  transform-origin: 82px 86px;
+  animation: scene-bob 1.7s ease-in-out infinite;
+}
+
+/* One arm with a shoulder and an elbow. It is drawn typing, and turns to hold the mug. */
+.scene-arm,
+.scene-forearm,
+.scene-held-mug {
+  transition: transform var(--scene-move);
+}
+
+.scene-arm {
+  transform: rotate(30deg);
+  transform-origin: 80px 102px;
+}
+
+.scene-forearm {
+  transform: rotate(-56deg);
+  transform-origin: 100px 122px;
+}
+
+/* Turns against the arm, so the mug stays upright. */
+.scene-held-mug {
+  transform: rotate(26deg);
+  transform-origin: 142px 110px;
+  transition: transform var(--scene-move), opacity 350ms ease 350ms;
+}
+
+[data-state="focus"] .scene-arm,
+[data-state="focus"] .scene-forearm,
+[data-state="focus"] .scene-held-mug {
+  transform: none;
+}
+
+[data-state="focus"] .scene-held-mug {
+  opacity: 0;
+  transition-delay: 0ms, 200ms;
+}
+
+.scene-desk-mug,
+.scene-hand-far {
+  opacity: 0;
+  transition: opacity 350ms ease 100ms;
+}
+
+[data-state="focus"] .scene-desk-mug,
+[data-state="focus"] .scene-hand-far {
+  opacity: 1;
+  transition-delay: 450ms;
+}
+
+.scene-screen-light,
+.scene-lamp-light {
+  transition: opacity 900ms ease;
+}
+
+.scene-screen-light {
+  opacity: 0;
+}
+
+[data-state="focus"] .scene-screen-light {
+  opacity: 1;
+}
+
+.scene-lamp-light {
+  opacity: 0.6;
+}
+
+[data-state="focus"] .scene-lamp-light {
+  opacity: 1;
+}
+
+[data-state="break"] .scene-lamp-light {
+  opacity: 0.3;
+}
+
+.scene-hand-near,
+.scene-hand-far {
+  animation: scene-type 0.5s ease-in-out infinite alternate;
+}
+
+.scene-hand-far {
+  animation-delay: -0.5s;
+}
+
+.scene-eye-open,
+.scene-eye-closed {
+  transition: opacity 400ms ease 200ms;
+}
+
+.scene-eye-open {
+  transform-origin: 99px 64px;
+  animation: scene-blink 5s linear infinite;
+}
+
+.scene-eye-closed,
+[data-state="break"] .scene-eye-open {
+  opacity: 0;
+}
+
+[data-state="break"] .scene-eye-closed {
+  opacity: 1;
+}
+
+.scene-steam path {
+  opacity: 0.45;
+  animation: scene-steam 5s ease-in-out infinite;
+}
+
+.scene-steam path + path {
+  animation-delay: -2.5s;
+}
+
+.scene-pulse {
+  opacity: 0;
+  transform-origin: 86px 72px;
+}
+
+.is-cheering .scene-pulse {
+  animation: scene-pulse 1.2s ease-out 2;
+}
+
+.is-cheering .scene-bounce {
+  animation: scene-bounce 0.8s ease-in-out 3;
+}
+
+@keyframes scene-breathe {
+  50% { transform: scaleY(1.018); }
+}
+
+@keyframes scene-bob {
+  50% { transform: translateY(calc(var(--scene-work) * 1px)) rotate(calc(var(--scene-work) * 3deg)); }
+}
+
+@keyframes scene-type {
+  from { transform: translateY(calc(var(--scene-work) * -2px)); }
+  to { transform: translateY(calc(var(--scene-work) * 1px)); }
+}
+
+@keyframes scene-blink {
+  0%, 95%, 100% { transform: scaleY(1); }
+  97.5% { transform: scaleY(0.1); }
+}
+
+@keyframes scene-steam {
+  0% { opacity: 0; transform: translateY(4px); }
+  45% { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-7px); }
+}
+
+@keyframes scene-pulse {
+  0% { opacity: 0; transform: scale(0.8); }
+  30% { opacity: 0.5; }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+@keyframes scene-bounce {
+  40% { transform: translateY(-5px); }
+}
+
 /* Grade calculator */
 .field-scores {
   grid-column: 1 / -1;
@@ -1245,8 +1759,75 @@ nav > .toc {
   margin-top: 1.75rem;
 }
 
+/* Year switch under the program menu: the highlight slides to the chosen year. */
+.average-years {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 100%;
+  max-width: 18rem;
+  margin-block: 0.75rem;
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+}
+
+.average-years::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 4);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  transform: translateX(calc(var(--year-index, 0) * 100%));
+  transition: transform 220ms var(--ease-out);
+}
+
+.average-years button {
+  position: relative;
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  caret-color: transparent;
+  user-select: none;
+  transition: color 180ms ease;
+}
+
+.average-years button[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+/* Each semester is a card, with a line halfway between one card and the next. */
+.average-panel {
+  --card-pad: 0.75rem;
+}
+
+.average-panel section {
+  position: relative;
+  padding: 1rem var(--card-pad) 0.625rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+}
+
 .average-panel section + section {
-  margin-top: 2rem;
+  margin-top: 4.5rem;
+}
+
+.average-panel section + section::before {
+  content: "";
+  position: absolute;
+  top: calc(-2.25rem - 2px);
+  right: -1px;
+  left: -1px;
+  border-top: 2px solid var(--border-strong);
 }
 
 .average-group-title {
@@ -1279,7 +1860,7 @@ nav > .toc {
 
 .average-head {
   margin-bottom: 0.75rem;
-  padding-block: 0;
+  padding: 0 calc(var(--card-pad) + 1px);
   color: var(--muted);
   font-size: 0.875rem;
 }
@@ -1461,7 +2042,6 @@ nav > .toc {
 /* Footer */
 .site-footer {
   background: var(--band);
-  border-top: 4px solid var(--gold);
   color: #dfe6ea;
   font-size: 0.9375rem;
 }
@@ -1535,7 +2115,7 @@ nav > .toc {
     gap: 0 0.875rem;
   }
 
-  .directory-row:has(.directory-code) > .directory-icon {
+  .directory-row:has(.directory-code) > .directory-badge {
     grid-row: 1 / span 2;
   }
 
@@ -1545,6 +2125,13 @@ nav > .toc {
 
   .directory-row:has(.directory-code) > .directory-meta {
     grid-area: 1 / 3;
+  }
+}
+
+/* On narrow phones the semester cards use the page margin, so the mark fields keep their width. */
+@media (max-width: 429px) {
+  .average-panel {
+    margin-inline: calc(-1 * var(--card-pad) - 1px);
   }
 }
 
@@ -1611,6 +2198,28 @@ nav > .toc {
   .btn-secondary:hover {
     background: var(--tint);
     color: var(--ink);
+  }
+
+  .site-nav a:hover::before {
+    opacity: 1;
+  }
+
+  [data-search-toggle]:hover .icon {
+    transform: scale(1.08);
+  }
+
+  .study-character-toggle:hover {
+    opacity: 1;
+  }
+
+  .average-years button:hover:not([aria-pressed="true"]),
+  .study-looks button:hover:not([aria-pressed="true"]) {
+    color: var(--accent);
+  }
+
+  .directory-row:hover .directory-badge {
+    background: color-mix(in srgb, currentColor 20%, transparent);
+    border-color: currentColor;
   }
 
   .search-result:hover .result-title {
@@ -1740,6 +2349,14 @@ nav > .toc {
 
   .group:has(.video-grid) > .group-head {
     padding-top: 0;
+  }
+
+  /* On the home page, each heading sits in the middle of the space beside its list. */
+  [data-favorites-section]:has(~ .group .directory-code) > .group-head,
+  .group:has(.directory-code) > .group-head {
+    align-self: center;
+    padding-top: 0;
+    text-align: center;
   }
 
   .timer-layout {

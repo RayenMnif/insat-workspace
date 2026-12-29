@@ -12,6 +12,16 @@
     button.setAttribute('aria-pressed', String(theme === 'dark'));
   }
 
+  // Cross-fades the whole page where the browser can, and switches at once otherwise.
+  function animate(update) {
+    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      update();
+      return;
+    }
+    // Clicking again, or leaving the tab, skips the animation. That is not an error.
+    document.startViewTransition(update).ready.catch(() => {});
+  }
+
   function applyTheme(value) {
     theme = value === 'dark' ? 'dark' : 'light';
     root.setAttribute('data-theme', theme);
@@ -32,15 +42,13 @@
     button.hidden = false;
     updateControl();
     button.addEventListener('click', () => {
-      applyTheme(theme === 'dark' ? 'light' : 'dark');
+      theme = theme === 'dark' ? 'light' : 'dark';
+      animate(() => applyTheme(theme));
       try {
         localStorage.setItem(key, theme);
       } catch {
         // The selected theme still applies for this page if storage is unavailable.
       }
-    });
-    window.addEventListener('storage', (event) => {
-      if (event.key === key || event.key === null) applyTheme(event.newValue);
     });
     const resync = () => {
       try {
@@ -49,6 +57,10 @@
         applyTheme(theme);
       }
     };
+    window.addEventListener('storage', (event) => {
+      if (event.key === key) applyTheme(event.newValue);
+      else if (event.key === null) resync();
+    });
     window.addEventListener('pageshow', resync);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) resync();

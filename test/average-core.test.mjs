@@ -143,3 +143,23 @@ test('six MPI subjects have a TP checkbox and the others keep fixed weights', as
   assert.equal(html.match(/type="checkbox"/g).length, 6);
   assert.equal(html.match(/data-average-tp checked/g).length, 3);
 });
+
+test('official programs total 30 per semester, with complete weights and known saved names', async () => {
+  const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
+  const [grading, fields] = [await read('grading'), await read('fields')];
+  const counts = { gl: [12, 12], rt: [13, 13], imi: [12, 12] };
+  assert.deepEqual(Object.keys(grading), Object.keys(counts));
+  for (const [id, subjects] of Object.entries(grading)) {
+    const known = fields.find((field) => field.id === id).subjects || [];
+    for (const semester of [1, 2]) {
+      const rows = subjects.filter((subject) => subject.semester === semester);
+      assert.equal(rows.length, counts[id][semester - 1]);
+      assert.equal(rows.reduce((sum, subject) => sum + subject.coefficient, 0), 30, `${id} semester ${semester}`);
+      assert.equal(new Set(rows.map((subject) => subject.savedAs || subject.title)).size, rows.length);
+      // Every subject the calculator listed before must still find its saved marks.
+      const keys = rows.map((subject) => subject.savedAs || subject.title);
+      for (const old of known.filter((subject) => subject.year === 2 && subject.semester === semester)) assert.ok(keys.includes(old.title), `${id}: ${old.title}`);
+    }
+    for (const { weights } of subjects) assert.equal(Object.values(weights).reduce((sum, weight) => sum + weight, 0), 1);
+  }
+});

@@ -98,11 +98,13 @@ export function parseSavedGrades(raw) {
   try {
     const value = JSON.parse(raw);
     if (typeof value?.program === 'string') saved.program = value.program;
+    if (value?.years && typeof value.years === 'object') saved.years = value.years;
     for (const [key, row] of Object.entries(value?.rows ?? {})) {
       if (typeof row?.grade === 'string' && typeof row?.coefficient === 'string') {
         saved.rows[key] = { grade: row.grade, coefficient: row.coefficient };
         if (Array.isArray(row.parts)) saved.rows[key].parts = row.parts.map(String);
         if (typeof row.hasTp === 'boolean') saved.rows[key].hasTp = row.hasTp;
+        if (row.official === true) saved.rows[key].official = true;
       }
     }
   } catch {

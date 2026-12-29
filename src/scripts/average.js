@@ -1,4 +1,5 @@
 import { GRADES_KEY, LEGACY_MATH_KEY, computeAverage, computeFieldScores, migrateMpiScoreMarks, parseCoefficient, parseGrade, parseSavedGrades, restoreTpMarks } from './average-core.js';
+import { slideIn } from './slide.js';
 
 const select = document.querySelector('[data-average-program]');
 const panels = [...document.querySelectorAll('[data-average-panel]')];
@@ -11,7 +12,9 @@ if (scorePanel && window.matchMedia('(min-width: 860px)').matches) scorePanel.op
 const legacyNotice = document.querySelector('[data-legacy-math]');
 
 if (select && panels.length) {
-  const activePanel = () => panels.find((panel) => panel.dataset.averagePanel === select.value && !panel.hidden) || panels.find((panel) => !panel.hidden);
+  const yearBars = [...document.querySelectorAll('[data-average-years]')];
+  const years = Object.fromEntries(yearBars.map((bar) => [bar.dataset.averageYears, bar.querySelector('[aria-pressed="true"]').dataset.averageYearButton]));
+  const activePanel = () => panels.find((panel) => !panel.hidden);
 
   const fields = (row) => ({ note: row.querySelector('[data-average-note]'), coef: row.querySelector('[data-average-coef]'), parts: [...row.querySelectorAll('[data-average-part]')], tp: row.querySelector('[data-average-tp]') });
   const allRows = [...document.querySelectorAll('[data-average-row]')];
@@ -36,11 +39,16 @@ if (select && panels.length) {
       if (tp) tp.checked = marks.hasTp;
       note.value = values ? values.grade : '';
       note.readOnly = false;
-      // Rows saved before DS/TP/exam marks existed have no parts, and their coefficient 1 was only the old default.
-      coef.value = values && (values.parts || values.coefficient !== '1') ? values.coefficient : coef.defaultValue;
+      // Rows saved before the official coefficients were added have no marks in parts, and their coefficient 1 was only the old default.
+      coef.value = values && (values.official || values.parts?.length || values.coefficient !== '1') ? values.coefficient : coef.defaultValue;
       parts.forEach((part, index) => { part.value = marks?.parts?.[index] ?? ''; });
     }
     legacyMath = saved.rows[LEGACY_MATH_KEY] || null;
+    for (const bar of yearBars) {
+      const id = bar.dataset.averageYears;
+      const year = saved.years?.[id];
+      if ([...bar.children].some((button) => button.dataset.averageYearButton === year)) years[id] = year;
+    }
     if (panels.some((panel) => panel.dataset.averagePanel === saved.program && panel.querySelector('[data-average-row]'))) select.value = saved.program;
   }
 
@@ -49,12 +57,12 @@ if (select && panels.length) {
     for (const row of allRows) {
       const { note, coef, parts, tp } = fields(row);
       if (note.value || coef.value !== coef.defaultValue || parts.some((part) => part.value) || (tp && tp.checked !== tp.defaultChecked)) {
-        rows[row.dataset.averageKey] = { grade: note.value, coefficient: coef.value, parts: parts.map((part) => part.value), ...(tp && { hasTp: tp.checked }) };
+        rows[row.dataset.averageKey] = { grade: note.value, coefficient: coef.value, parts: parts.map((part) => part.value), ...(tp && { hasTp: tp.checked }), ...(coef.defaultValue !== '1' && { official: true }) };
       }
     }
     if (legacyMath) rows[LEGACY_MATH_KEY] = legacyMath;
     try {
-      localStorage.setItem(GRADES_KEY, JSON.stringify({ program: select.value, rows }));
+      localStorage.setItem(GRADES_KEY, JSON.stringify({ program: select.value, years, rows }));
     } catch {
       // The calculator still works for this visit if storage is unavailable.
     }
@@ -123,7 +131,14 @@ if (select && panels.length) {
   }
 
   function showPanel(id) {
-    for (const panel of panels) panel.hidden = panel.dataset.averagePanel !== id;
+    for (const panel of panels) panel.hidden = panel.dataset.averagePanel !== id || (panel.dataset.averageYear || '') !== (years[id] || '');
+    for (const bar of yearBars) {
+      bar.hidden = bar.dataset.averageYears !== id;
+      const buttons = [...bar.children];
+      const index = buttons.findIndex((button) => button.dataset.averageYearButton === years[bar.dataset.averageYears]);
+      bar.style.setProperty('--year-index', index);
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    }
     update();
   }
 
@@ -138,7 +153,7 @@ if (select && panels.length) {
     updateScores(panel);
     if (!panel.querySelector('[data-average-row]')) {
       showEmpty();
-      metaEl.textContent = 'No subjects added for this program yet.';
+      metaEl.textContent = 'No subjects added for this year yet.';
       messageEl.textContent = '';
       return;
     }
@@ -178,6 +193,18 @@ if (select && panels.length) {
     save();
   });
 
+  for (const bar of yearBars) {
+    bar.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-average-year-button]');
+      if (!button) return;
+      const direction = Math.sign(button.dataset.averageYearButton - years[select.value]);
+      years[select.value] = button.dataset.averageYearButton;
+      showPanel(select.value);
+      slideIn(activePanel(), direction);
+      save();
+    });
+  }
+
   document.addEventListener('input', (event) => {
     if (!event.target.matches('[data-average-note], [data-average-coef], [data-average-part], [data-average-tp]')) return;
     update();
@@ -189,7 +216,7 @@ if (select && panels.length) {
       const panel = activePanel();
       if (!panel) return;
       const notes = [...panel.querySelectorAll('[data-average-note], [data-average-part]')];
-      if ((notes.some((note) => note.value) || (panel.dataset.averagePanel === 'mpi' && legacyMath)) && !window.confirm('Clear your marks for this program? Your coefficients are kept.')) return;
+      if ((notes.some((note) => note.value) || (panel.dataset.averagePanel === 'mpi' && legacyMath)) && !window.confirm('Clear the marks shown here? Your coefficients are kept.')) return;
       for (const note of notes) note.value = '';
       if (panel.dataset.averagePanel === 'mpi') legacyMath = null;
       update();

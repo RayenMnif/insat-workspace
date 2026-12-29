@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { averagePage, contentYears, yearSections, homePage, fieldPage, fieldYearPage, fieldYears, fieldSectionPage, subjectPage } from '../src/templates/index.mjs';
+import { SCRIPT_IMPORTS } from '../src/templates/layout.mjs';
 
 const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
 const [site, fields, drives, { subjects }] = await Promise.all([read('site'), read('fields'), read('drives'), read('subjects')]);
@@ -106,6 +107,10 @@ test('calculator shows GL2 but keeps the keys that saved marks use', () => {
   const html = averagePage({ site, fields });
   assert.match(html, /average-group-title">GL2 Semester 1 /);
   assert.match(html, /data-average-key="gl\|Year 2 · Semester 1\|/);
+  assert.match(html, /data-average-year-button="5">GL5</);
+  // Each year is its own panel; MPI and CBA last one year and have no switch.
+  assert.equal(html.match(/data-average-panel="iia" data-average-year=/g).length, 4);
+  assert.doesNotMatch(html, /data-average-years="(mpi|cba)"/);
 });
 
 test('subject titles fit in 70 characters whatever the links mention', () => {
@@ -118,4 +123,13 @@ test('subject titles fit in 70 characters whatever the links mention', () => {
 
 test('every page has exactly one back to top button', () => {
   for (const html of [averagePage({ site, fields }), fieldPage({ site, field: fields.find((field) => field.id === 'iia') })]) assert.equal(html.match(/data-to-top/g).length, 1);
+});
+
+test('page scripts preload exactly the files they import', async () => {
+  const importsOf = async (name) => {
+    const source = await readFile(new URL(`../src/scripts/${name}`, import.meta.url), 'utf8');
+    const direct = [...source.matchAll(/from '\.\/([\w-]+\.js)'/g)].map(([, file]) => file);
+    return [...new Set([...direct, ...(await Promise.all(direct.map(importsOf))).flat()])];
+  };
+  for (const [name, files] of Object.entries(SCRIPT_IMPORTS)) assert.deepEqual([...files].sort(), (await importsOf(name)).sort(), name);
 });

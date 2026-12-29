@@ -1,6 +1,6 @@
 import { driveLinkList, directoryRow, esc, externalLinkList, favoritesSection, group, pageHeader, pluralize, videoCard } from '../components.mjs';
 import { icon } from '../icons.mjs';
-import { breadcrumbLd, collectionLd, layout, subjectLd } from '../layout.mjs';
+import { breadcrumbLd, collectionLd, layout, pageScript, subjectLd } from '../layout.mjs';
 import { cleanUrl } from '../url.mjs';
 import { mpiHeader, subjectSemester } from './workspace.mjs';
 
@@ -191,7 +191,7 @@ export function searchPage({ site }) {
     description: 'Search INSAT workspaces, subjects, course resources, videos and shared student drives in the library.',
     noindex: true,
     body,
-    scripts: '<script type="module" src="assets/js/search.js"></script>',
+    scripts: pageScript('search.js'),
     showHeaderSearch: false,
   });
 }
@@ -227,7 +227,7 @@ ${archiveGroups}
     description,
     active: 'workspaces',
     body,
-    scripts: '<script type="module" src="assets/js/favorites.js"></script>',
+    scripts: pageScript('favorites.js'),
     jsonLd: [collectionLd(site, baseUrl, path, 'INSAT MPI shared drives', description), mpiCrumbs(baseUrl, [['Drives', path]])],
   });
 }

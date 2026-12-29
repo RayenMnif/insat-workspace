@@ -57,10 +57,10 @@ export function driveLinkList(items) {
   return `<ul class="link-list">\n${rows}\n</ul>`;
 }
 
-// One line of a directory: optional icon and short code, name with details under it, and what is inside.
+// One line of a directory: optional icon (in a circle when it stands for a program) and short code, name with details under it, and what is inside.
 export function directoryRow({ href, icon: name = '', code = '', title, lang = '', text = '', meta = [], empty = false, green = false }) {
   return `<li><a class="directory-row${empty ? ' is-empty' : ''}${green ? ' is-green' : ''}" href="${esc(href)}">
-  ${name ? icon(name, 'directory-icon') : ''}
+  ${name && code ? `<span class="directory-badge">${icon(name)}</span>` : name ? icon(name, 'directory-icon') : ''}
   ${code ? `<span class="directory-code">${esc(code)}</span>` : ''}
   <span class="directory-main"><strong${lang ? ` lang="${lang}"` : ''}>${esc(title)}</strong>${text ? `<span>${esc(text)}</span>` : ''}</span>
   <span class="directory-meta">${meta.filter(Boolean).map((line) => `<span>${esc(line)}</span>`).join('')}</span>

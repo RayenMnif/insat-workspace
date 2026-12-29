@@ -1,6 +1,6 @@
 import { directoryRow, driveLinkList, emptyState, esc, externalLinkList, favoritesSection, group, newIssueUrl, pageHeader, pluralize } from '../components.mjs';
 import { SECTION_ICONS } from '../icons.mjs';
-import { breadcrumbLd, collectionLd, layout } from '../layout.mjs';
+import { breadcrumbLd, collectionLd, layout, pageScript } from '../layout.mjs';
 import { cleanUrl } from '../url.mjs';
 
 export const fieldYears = (field) => field.group === 'preparatory' ? [1] : [2, 3, 4, 5];
@@ -205,7 +205,7 @@ export function fieldSectionPage({ site, field, year, section }) {
   return layout({ site, baseUrl: site.url, path, root: rootOf(path), title, description, noindex: !count,
     active: 'workspaces', body,
     jsonLd: pageLd(site, path, title, description, [...yearCrumbs(field, year), [detail.title, path]]),
-    scripts: section === 'drives' ? `<script type="module" src="${rootOf(path)}assets/js/favorites.js"></script>` : '' });
+    scripts: section === 'drives' ? pageScript('favorites.js', rootOf(path)) : '' });
 }
 
 // MPI subjects carry their semester as a tag.
