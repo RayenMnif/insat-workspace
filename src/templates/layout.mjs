@@ -64,7 +64,7 @@ export function layout({
 <meta property="og:image" content="${esc(ogImage)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="INSAT logo and the words INSAT Workspace: courses, past exams, videos and shared drives">
+<meta property="og:image:alt" content="INSAT Workspace: courses, past exams, videos and shared drives">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(pageTitle)}">
 <meta name="twitter:description" content="${esc(description)}">
