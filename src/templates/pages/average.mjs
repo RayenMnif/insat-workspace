@@ -86,13 +86,13 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
       <h2 id="average-result-title">Weighted average</h2>
       <p class="average-value is-empty"><span data-average-value>–</span><span class="average-out">/20</span></p>
       <p class="meta" data-average-meta>Enter a mark to see your average.</p>
-      <section class="field-scores" data-field-scores hidden aria-labelledby="field-scores-title">
-        <h3 id="field-scores-title">MPI field scores</h3>
+      <details class="field-scores" data-field-scores hidden>
+        <summary>MPI field scores</summary>
         <dl class="field-score-list">${[['imi', 'IMI', 100], ['iia', 'IIA', 120], ['rt', 'RT', 100], ['gl', 'GL', 120]].map(([key, name, max]) =>
           `<div><dt>${name}</dt><dd><span data-field-score="${key}">–</span><small>/${max}</small></dd></div>`
         ).join('')}</dl>
         <p class="meta">Scores use the current weighted average and are provisional while marks are missing. Each score appears once its required marks are entered.</p>
-      </section>
+      </details>
       <p class="average-message" role="status" aria-live="polite" data-average-message></p>
     </aside>
   </div>

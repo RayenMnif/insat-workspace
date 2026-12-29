@@ -7,6 +7,7 @@ const metaEl = document.querySelector('[data-average-meta]');
 const messageEl = document.querySelector('[data-average-message]');
 const resetBtn = document.querySelector('[data-average-reset]');
 const scorePanel = document.querySelector('[data-field-scores]');
+if (scorePanel && window.matchMedia('(min-width: 860px)').matches) scorePanel.open = true;
 const legacyNotice = document.querySelector('[data-legacy-math]');
 
 if (select && panels.length) {

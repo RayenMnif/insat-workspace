@@ -1174,8 +1174,14 @@ nav > .toc {
   border-top: 1px solid var(--border);
 }
 
-.field-scores h3 {
+.field-scores summary {
+  cursor: pointer;
+  font-weight: 600;
   font-size: 0.95rem;
+}
+
+.field-scores[open] summary {
+  margin-bottom: 0.5rem;
 }
 
 .field-score-list {
@@ -1216,10 +1222,6 @@ nav > .toc {
 
 .field-scores .meta {
   margin-bottom: 0;
-}
-
-.average-result.has-field-scores {
-  display: block;
 }
 
 .average-result.has-field-scores .average-value {
