@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { computeAverage, computeFieldScores, LEGACY_MATH_KEY, migrateMpiScoreMarks, parseCoefficient, parseGrade, parseSavedGrades } from '../src/scripts/average-core.js';
-import { mpiCalculatorSubjects } from '../src/templates/pages/average.mjs';
+import { computeAverage, computeFieldScores, LEGACY_MATH_KEY, migrateMpiScoreMarks, parseCoefficient, parseGrade, parseSavedGrades, restoreTpMarks } from '../src/scripts/average-core.js';
+import { averagePage, mpiCalculatorSubjects } from '../src/templates/pages/average.mjs';
 
 test('parseGrade accepts decimal marks and rejects invalid values', () => {
   assert.equal(parseGrade('12,5'), 12.5);
@@ -122,4 +122,24 @@ test('previous score-only marks move to subject rows without overwriting existin
   assert.equal(migrated.rows['mpi|Semester 1|Circuits électriques'].grade, '16');
   assert.equal(migrated.rows['mpi|score|analyse1'], undefined);
   assert.equal(migrated.rows[LEGACY_MATH_KEY].grade, '12');
+});
+
+test('optional TP marks are restored, including marks saved before the TP choice existed', () => {
+  assert.deepEqual(restoreTpMarks(undefined, true), { hasTp: true, parts: ['', '', ''] });
+  assert.deepEqual(restoreTpMarks({ parts: ['12', '14'] }, false), { hasTp: false, parts: ['12', '', '14'] });
+  assert.deepEqual(restoreTpMarks({ parts: ['12', '16', '14'] }, true), { hasTp: true, parts: ['12', '16', '14'] });
+  const row = { grade: '13.4', coefficient: '4', parts: ['12', '16', '14'], hasTp: false };
+  const saved = parseSavedGrades(JSON.stringify({ program: 'mpi', rows: { row } })).rows.row;
+  assert.deepEqual(saved, row);
+  assert.deepEqual(restoreTpMarks(saved, true), { hasTp: false, parts: ['12', '16', '14'] });
+});
+
+test('six MPI subjects have a TP checkbox and the others keep fixed weights', async () => {
+  const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
+  const { subjects } = await read('subjects');
+  const rows = mpiCalculatorSubjects(subjects).filter((row) => row.tpOptional);
+  assert.deepEqual(rows.map((row) => row.title).sort(), ['Circuits électriques', 'Mécanique', 'Optique', 'Systèmes logiques', 'Thermodynamique', 'Électrostatique'].sort());
+  const html = averagePage({ site: await read('site'), fields: await read('fields'), mpiSubjects: subjects });
+  assert.equal(html.match(/type="checkbox"/g).length, 6);
+  assert.equal(html.match(/data-average-tp checked/g).length, 3);
 });

@@ -4,6 +4,7 @@ export const ICON_SPRITE = `<svg xmlns="http://www.w3.org/2000/svg" class="icon-
   <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="icon-external" viewBox="0 0 24 24"><path d="M8 16 16 8"/><path d="M9 8h7v7"/></symbol>
   <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></symbol>
+  <symbol id="icon-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5"/><path d="m6 11 6-6 6 6"/></symbol>
   <symbol id="icon-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="icon-file" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5V20H6z"/><path d="M13 3.5V9h5"/><path d="M9 13h6M9 16.5h6"/></symbol>
   <symbol id="icon-play-fill" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8.5 6 18 12l-9.5 6z"/></symbol>

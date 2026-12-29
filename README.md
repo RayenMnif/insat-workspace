@@ -72,7 +72,7 @@ If you would like to help look after your program's pages or review contribution
 - **Search** across every program, subject, link, video and drive. It ignores accents and tolerates small typos. Press `/` or `Ctrl`/`Cmd` + `K` to open it.
 - **Favorites**: star a drive to find it again on the homepage.
 - **Study timer** with Pomodoro, countdown and free modes, plus focus stats. It keeps running if you reload or leave the page.
-- **Grade calculator** for your weighted average, per semester and overall. MPI coefficients and DS/TP/exam weights are built in.
+- **Grade calculator** for your weighted average, per semester and overall. MPI coefficients and DS/TP/exam weights are built in, and some subjects let you switch the TP on or off.
 - **Light and dark themes.**
 
 Favorites, marks, timer stats and the theme stay in your browser.

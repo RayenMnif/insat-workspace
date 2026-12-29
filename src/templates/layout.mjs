@@ -116,6 +116,7 @@ ${body}
     <ul>${footerLinks}</ul>
   </div>
 </footer>
+<button class="to-top" type="button" aria-label="Back to top" title="Back to top" data-to-top>${icon('arrow-up')}</button>
 <script type="module" src="${root}assets/js/site.js"></script>
 ${scripts}
 </body>

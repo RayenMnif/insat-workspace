@@ -5,6 +5,28 @@ const toggle = document.querySelector('[data-search-toggle]');
 const panel = document.querySelector('[data-search-panel]');
 if (panel) initSiteSearch();
 
+const toTop = document.querySelector('[data-to-top]');
+if (toTop) initToTop();
+
+function initToTop() {
+  // An invisible marker at the top of the page tells when the reader has scrolled past it, without a scroll listener.
+  const marker = document.createElement('div');
+  marker.className = 'to-top-marker';
+  marker.setAttribute('aria-hidden', 'true');
+  document.body.prepend(marker);
+  new IntersectionObserver(([entry]) => toTop.classList.toggle('is-visible', !entry.isIntersecting)).observe(marker);
+
+  toTop.addEventListener('click', () => {
+    // The style sheet decides between smooth and instant, following the reduced motion setting.
+    window.scrollTo({ top: 0 });
+    document.querySelector('.brand')?.focus({ preventScroll: true });
+  });
+
+  // Keep clear of a result bar that sticks to the bottom of small screens.
+  const bar = document.querySelector('[data-bottom-bar]');
+  if (bar) new ResizeObserver(() => toTop.style.setProperty('--bottom-bar', `${bar.offsetHeight}px`)).observe(bar);
+}
+
 function initSiteSearch() {
   // The home page has no toggle: its search field is always visible.
   const inline = !toggle;

@@ -115,3 +115,7 @@ test('subject titles fit in 70 characters whatever the links mention', () => {
     assert.ok(title.length <= 70, `${title} (${title.length})`);
   }
 });
+
+test('every page has exactly one back to top button', () => {
+  for (const html of [averagePage({ site, fields }), fieldPage({ site, field: fields.find((field) => field.id === 'iia') })]) assert.equal(html.match(/data-to-top/g).length, 1);
+});

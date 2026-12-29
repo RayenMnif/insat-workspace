@@ -263,6 +263,7 @@ h3 {
 }
 
 .header-inner {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -369,12 +370,13 @@ h3 {
   max-width: 36rem;
 }
 
-.header-tools .site-search {
+.header-inner .site-search {
   position: absolute;
   top: 100%;
-  right: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
-  width: min(32rem, calc(100vw - 2 * var(--gutter)));
-  padding: 0.75rem;
+  left: max(var(--gutter), env(safe-area-inset-left));
+  right: max(var(--gutter), env(safe-area-inset-right));
+  max-width: none;
+  padding: 0.5rem;
   background: var(--paper);
   border: 1px solid var(--border);
   border-top: 0;
@@ -455,6 +457,11 @@ h3 {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+}
+
+.header-inner .site-search .btn {
+  padding-inline: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .site-search-status {
@@ -1199,6 +1206,7 @@ nav > .toc {
 
 .field-score-list > div {
   min-width: 0;
+  text-align: center;
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1218,12 +1226,6 @@ nav > .toc {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-.field-score-list small {
-  color: var(--muted);
-  font-size: 0.7rem;
-  font-weight: 400;
 }
 
 .field-scores .meta {
@@ -1320,6 +1322,43 @@ nav > .toc {
   padding: 0 0.125rem;
 }
 
+.average-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+
+.average-tp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.average-row .average-tp input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.average-parts input:disabled {
+  border-color: var(--border);
+  background: var(--tint);
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.average-missing {
+  color: var(--accent);
+  font-size: 0.8125rem;
+}
+
 .average-row input[readonly] {
   background: var(--tint);
 }
@@ -1378,6 +1417,47 @@ nav > .toc {
   margin-top: 2rem;
 }
 
+/* Back to top */
+.to-top-marker {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 15rem;
+  pointer-events: none;
+}
+
+.to-top {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--accent);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.8);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+
+.to-top .icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
 /* Footer */
 .site-footer {
   background: var(--band);
@@ -1428,6 +1508,10 @@ nav > .toc {
 
 /* Phones and tablets: the nav becomes a row of evenly sized tabs under the brand. */
 @media (max-width: 859px) {
+  .to-top {
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + var(--bottom-bar, 0px));
+  }
+
   .site-nav ul {
     gap: 0;
   }
@@ -1518,6 +1602,7 @@ nav > .toc {
   }
 
   .icon-button:hover,
+  .to-top:hover,
   .directory-row:hover,
   .link-list a:hover,
   .subject-list li > a:hover,
@@ -1597,6 +1682,19 @@ nav > .toc {
     align-self: stretch;
   }
 
+  /* A compact search bar under the search icon, ending at the edge of the content. */
+  .header-inner .site-search {
+    left: auto;
+    width: 20rem;
+  }
+
+  .header-inner .site-search input,
+  .header-inner .site-search .btn {
+    height: 2.25rem;
+    min-height: 0;
+    font-size: 0.9375rem;
+  }
+
   .site-nav ul,
   .site-nav li {
     height: 100%;
@@ -1673,6 +1771,45 @@ nav > .toc {
   .average-value {
     margin-block: 0.5rem;
     font-size: 3rem;
+  }
+}
+
+/* Wide enough for the search bar to start right under the search icon and run to the edge of the page. */
+@media (min-width: 1270px) {
+  .header-inner .site-search {
+    left: calc(100% - var(--gutter) - 2.125rem);
+    right: calc((100% - 100vw) / 2 + 1rem);
+    width: auto;
+    max-width: 20rem;
+  }
+
+  .header-inner .search-field input {
+    padding-left: 2.125rem;
+  }
+
+  .header-inner .search-field > .icon {
+    left: 0.5rem;
+  }
+
+  /* The bar can be narrow, so its results open in a wider box of their own. */
+  .header-inner .site-search-results {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 20rem;
+    margin-top: 0.375rem;
+    padding: 0.75rem;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+}
+
+/* No room for the button beside the field: Enter still searches. */
+@media (min-width: 1270px) and (max-width: 1479px) {
+  .header-inner .site-search .btn {
+    display: none;
   }
 }
 

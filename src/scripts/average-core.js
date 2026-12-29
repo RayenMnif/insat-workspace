@@ -29,6 +29,13 @@ export function migrateMpiScoreMarks(saved) {
   return { ...saved, rows };
 }
 
+// DS, TP and exam marks of a subject whose TP is optional. Marks saved before the TP choice existed have DS and exam only.
+export function restoreTpMarks(row, defaultHasTp) {
+  const parts = row?.parts || [];
+  const [ds = '', tp = '', exam = ''] = parts.length === 2 ? [parts[0], '', parts[1]] : parts;
+  return { hasTp: row?.hasTp ?? defaultHasTp, parts: [ds, tp, exam] };
+}
+
 export function parseGrade(value) {
   if (typeof value === 'number') return Number.isFinite(value) && value >= 0 && value <= 20 ? value : NaN;
   const text = String(value ?? '').trim().replace(',', '.');
@@ -95,6 +102,7 @@ export function parseSavedGrades(raw) {
       if (typeof row?.grade === 'string' && typeof row?.coefficient === 'string') {
         saved.rows[key] = { grade: row.grade, coefficient: row.coefficient };
         if (Array.isArray(row.parts)) saved.rows[key].parts = row.parts.map(String);
+        if (typeof row.hasTp === 'boolean') saved.rows[key].hasTp = row.hasTp;
       }
     }
   } catch {

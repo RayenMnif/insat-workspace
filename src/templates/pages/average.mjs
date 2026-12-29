@@ -27,6 +27,9 @@ const MPI_GRADING = {
   eco: { coefficient: 1.5, weights: THEORY },
 };
 
+// Subjects whose TP can be switched on or off; `weights` above decides how each one starts.
+const TP_OPTIONAL = new Set(['sl', 'circuit', 'optique', 'electrostat', 'meca', 'thermo']);
+
 // Second-semester subjects that have no page of their own.
 const MPI_FOLLOW_UPS = {
   prog1: { title: 'Prog 2', semester: 2, scoreKey: 'prog2', coefficient: 2, weights: PRACTICAL },
@@ -44,9 +47,21 @@ export function mpiCalculatorSubjects(mpiSubjects) {
       title: subject.title,
       semester: subjectSemester(subject),
       ...MPI_GRADING[subject.slug],
+      ...(TP_OPTIONAL.has(subject.slug) && { tpOptional: true }),
     };
     return MPI_FOLLOW_UPS[subject.slug] ? [row, MPI_FOLLOW_UPS[subject.slug]] : [row];
   });
+}
+
+const partInput = (subject, name, weight, attributes = '') =>
+  `<label><span>${name} <span data-average-weight>${weight ? `${weight * 100}%` : 'off'}</span><span class="visually-hidden"> mark for ${esc(subject.title)}</span></span><input type="text" inputmode="decimal" autocomplete="off" data-average-part="${weight}"${attributes}></label>`;
+
+function partInputs(subject) {
+  if (!subject.tpOptional) return Object.entries(subject.weights || {}).map(([name, weight]) => partInput(subject, name, weight)).join('');
+  return Object.keys(WITH_TP)
+    .map((name) => partInput(subject, name, subject.weights[name] || 0,
+      ` data-weight-tp="${WITH_TP[name]}" data-weight-no-tp="${THEORY[name] || 0}"${subject.weights[name] ? '' : ' disabled'}`))
+    .join('');
 }
 
 export function averagePage({ site, fields = [], mpiSubjects = [] }) {
@@ -74,11 +89,12 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
       }
       const renderRows = (label, subjects) => subjects
         .map((subject) => {
-          const parts = Object.entries(subject.weights || {})
-            .map(([name, weight]) => `<label><span>${name} ${weight * 100}%<span class="visually-hidden"> mark for ${esc(subject.title)}</span></span><input type="text" inputmode="decimal" autocomplete="off" data-average-part="${weight}"></label>`)
-            .join('');
+          const parts = partInputs(subject);
+          const tpToggle = subject.tpOptional
+            ? `<label class="average-tp"><input type="checkbox" data-average-tp${subject.weights.TP ? ' checked' : ''}> TP<span class="visually-hidden"> included for ${esc(subject.title)}</span></label><small class="average-missing" data-average-missing></small>`
+            : '';
           return `<li class="average-row" data-average-row data-average-key="${esc([field.id, label, subject.title].join('|'))}">
-          <span class="average-subject"><strong>${esc(subject.title)}</strong>${parts ? `<span class="average-parts">${parts}</span>` : ''}</span>
+          <span class="average-subject">${tpToggle ? `<span class="average-title"><strong>${esc(subject.title)}</strong>${tpToggle}</span>` : `<strong>${esc(subject.title)}</strong>`}${parts ? `<span class="average-parts">${parts}</span>` : ''}</span>
           <label class="average-input"><span class="visually-hidden">Mark out of 20 for ${esc(subject.title)}</span><input type="text" inputmode="decimal" autocomplete="off" data-average-note${field.id === 'mpi' && subject.scoreKey ? ` data-score-key="${esc(subject.scoreKey)}"` : ''}></label>
           <label class="average-input"><span class="visually-hidden">Coefficient for ${esc(subject.title)}</span><input type="text" inputmode="decimal" value="${esc(String(subject.coefficient ?? 1))}" autocomplete="off" data-average-coef></label>
         </li>`;
@@ -108,19 +124,19 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
           ${options}
         </select>
       </label>
-      <p class="meta">MPI coefficients are filled in: enter your DS, TP and exam marks, or type the subject mark directly. For other programs, coefficients start at 1, so enter your own. Subjects without a mark are ignored. Your marks are saved in this browser only.</p>
+      <p class="meta">MPI coefficients are filled in: enter your DS, TP and exam marks, or type the subject mark directly. Tick TP if the subject has one. For other programs, coefficients start at 1, so enter your own. Subjects without a mark are ignored. Your marks are saved in this browser only.</p>
       ${panels}
       <button class="btn btn-secondary" type="button" data-average-reset>Reset marks</button>
     </section>
 
-    <aside class="average-result" aria-labelledby="average-result-title">
+    <aside class="average-result" data-bottom-bar aria-labelledby="average-result-title">
       <h2 id="average-result-title">Weighted average</h2>
       <p class="average-value is-empty"><span data-average-value>–</span><span class="average-out">/20</span></p>
       <p class="meta" data-average-meta>Enter a mark to see your average.</p>
       <details class="field-scores" data-field-scores hidden>
         <summary>MPI field scores</summary>
-        <dl class="field-score-list">${[['imi', 'IMI', 100], ['iia', 'IIA', 120], ['rt', 'RT', 100], ['gl', 'GL', 120]].map(([key, name, max]) =>
-          `<div><dt>${name}</dt><dd><span data-field-score="${key}">–</span><small>/${max}</small></dd></div>`
+        <dl class="field-score-list">${[['imi', 'IMI'], ['iia', 'IIA'], ['rt', 'RT'], ['gl', 'GL']].map(([key, name]) =>
+          `<div><dt>${name}</dt><dd><span data-field-score="${key}">–</span></dd></div>`
         ).join('')}</dl>
         <p class="meta">Scores use the current weighted average and are provisional while marks are missing. Each score appears once its required marks are entered.</p>
       </details>
