@@ -1260,6 +1260,11 @@ nav > .toc {
   padding-block: 0.375rem;
 }
 
+/* Line the mark and coefficient fields up with the DS/TP/exam inputs. */
+.average-row:has(.average-parts) {
+  align-items: end;
+}
+
 .average-rows .average-row + .average-row {
   border-top: 1px solid var(--border);
 }
@@ -1305,6 +1310,7 @@ nav > .toc {
 }
 
 .average-parts input {
+  display: block;
   padding: 0 0.125rem;
 }
 
