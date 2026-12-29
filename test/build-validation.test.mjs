@@ -107,18 +107,19 @@ test('pages emit absolute canonicals, shared metadata and JSON-LD', () => {
     category: subjectsData.categories[0],
     related: [subjectsData.subjects[1]],
   });
-  assert.match(subjectHtml, /<link rel="canonical" href="https:\/\/insat-workspace\.vercel\.app\/subjects\/math-s1\.html">/);
+  assert.match(subjectHtml, /<link rel="canonical" href="https:\/\/insat-workspace\.vercel\.app\/subjects\/math-s1">/);
   assert.match(subjectHtml, /property="og:image"/);
   assert.match(subjectHtml, /application\/ld\+json/);
   assert.match(subjectHtml, /More Mathématiques subjects/);
 
   const notFoundHtml = notFoundPage({ site });
   assert.match(notFoundHtml, /content="noindex, follow"/);
-  assert.match(notFoundHtml, /href="\/resources\.html"/);
+  assert.match(notFoundHtml, /href="\/resources"/);
 
   const redirectHtml = redirectPage('subjects/math-s1.html', site.url);
   assert.match(redirectHtml, /content="noindex, follow"/);
-  assert.match(redirectHtml, /rel="canonical" href="https:\/\/insat-workspace\.vercel\.app\/subjects\/math-s1\.html"/);
+  assert.match(redirectHtml, /rel="canonical" href="https:\/\/insat-workspace\.vercel\.app\/subjects\/math-s1"/);
+  assert.match(redirectHtml, /content="0; url=subjects\/math-s1"/);
 });
 
 test('videos appear on the subjects they name, and unknown subjects are rejected', () => {

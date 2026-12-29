@@ -6,7 +6,7 @@ import { contentYears, fieldYears, sectionCount } from './workspace.mjs';
 // These programs share one colour in the list; the others share the site accent.
 const CHEMISTRY_BIOLOGY = ['cba', 'ch', 'bio'];
 
-const fieldHref = (field) => (field.id === 'mpi' ? 'mpi.html' : `fields/${field.id}.html`);
+const fieldHref = (field) => (field.id === 'mpi' ? 'mpi' : `fields/${field.id}`);
 
 export function homePage({ site, fields, drives }) {
   const mpiDrives = [...drives.groups, ...drives.archive.groups].reduce((sum, item) => sum + item.items.length, 0);

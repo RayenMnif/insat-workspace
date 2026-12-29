@@ -1,12 +1,13 @@
 import { driveLinkList, directoryRow, esc, externalLinkList, favoritesSection, group, pageHeader, pluralize, videoCard } from '../components.mjs';
 import { icon } from '../icons.mjs';
 import { breadcrumbLd, collectionLd, layout } from '../layout.mjs';
+import { cleanUrl } from '../url.mjs';
 import { mpiHeader, subjectSemester } from './workspace.mjs';
 
 const subjectVideos = (videos, subject) => videos.filter((video) => video.subjects?.includes(subject.slug));
 const semesterName = (subject) => (subjectSemester(subject) ? `Semester ${subjectSemester(subject)}` : '');
 const mpiCrumbs = (baseUrl, items) =>
-  breadcrumbLd([['Home', ''], ['MPI', 'mpi.html'], ...items].map(([name, href]) => ({ name, url: new URL(href, baseUrl).href })));
+  breadcrumbLd([['Home', ''], ['MPI', 'mpi.html'], ...items].map(([name, href]) => ({ name, url: new URL(cleanUrl(href), baseUrl).href })));
 
 export function resourcesPage({ site, categories, subjects, links, videos = [] }) {
   const baseUrl = site.url;
@@ -24,7 +25,7 @@ export function resourcesPage({ site, categories, subjects, links, videos = [] }
         .map((subject) => {
           const videoCount = subjectVideos(videos, subject).length;
           return directoryRow({
-            href: `subjects/${subject.slug}.html`,
+            href: `subjects/${subject.slug}`,
             title: subject.title,
             text: subject.summary,
             meta: [semesterName(subject), pluralize(subject.links.length, 'link'), videoCount && pluralize(videoCount, 'video')],
@@ -80,7 +81,7 @@ ${ownVideos.length
 ${related.length
     ? group({
         title: `More ${category.title} subjects`,
-        body: `<ul class="toc">${related.map((item) => `<li><a href="../subjects/${esc(item.slug)}.html">${esc(item.title)}</a></li>`).join('')}</ul>`,
+        body: `<ul class="toc">${related.map((item) => `<li><a href="../subjects/${esc(item.slug)}">${esc(item.title)}</a></li>`).join('')}</ul>`,
       })
     : ''}
 </div>`;
@@ -141,7 +142,7 @@ export function searchPage({ site }) {
   const baseUrl = site.url;
   const body = `${pageHeader({ title: 'Search the library', lead: 'Subjects, course files, videos and shared drives for every program.' })}
 <div class="container page-body">
-  <form class="search-box search-page" action="search.html" method="get" role="search" data-search-form>
+  <form class="search-box search-page" action="search" method="get" role="search" data-search-form>
     <label class="visually-hidden" for="search-page-q">Search subjects, resources, videos and drives</label>
     <span class="search-field">
       ${icon('search')}
@@ -151,7 +152,7 @@ export function searchPage({ site }) {
     <button class="btn" type="submit">Search</button>
   </form>
   <noscript>
-    <p class="search-status">Search needs JavaScript. You can <a href="index.html#workspaces">browse workspaces</a>, <a href="resources.html">MPI resources</a>, <a href="videos.html">videos</a> or <a href="drives.html">drives</a> instead.</p>
+    <p class="search-status">Search needs JavaScript. You can <a href="${cleanUrl('index.html')}#workspaces">browse workspaces</a>, <a href="resources">MPI resources</a>, <a href="videos">videos</a> or <a href="drives">drives</a> instead.</p>
   </noscript>
   <p class="search-status" role="status" aria-live="polite" data-search-status></p>
   <div class="search-options" data-search-suggestions hidden>

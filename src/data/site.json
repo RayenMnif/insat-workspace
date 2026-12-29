@@ -13,17 +13,17 @@
       {
         "title": "Shared drives",
         "text": "Google Drive and MEGA folders from each MPI cohort.",
-        "href": "drives.html"
+        "href": "drives"
       },
       {
         "title": "Resources",
         "text": "Exercises, past exams and course notes by subject.",
-        "href": "resources.html"
+        "href": "resources"
       },
       {
         "title": "Videos",
         "text": "Videos and playlists for maths, computer science and physics.",
-        "href": "videos.html"
+        "href": "videos"
       }
     ]
   },

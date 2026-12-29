@@ -1,5 +1,6 @@
 import { sourceName } from '../scripts/favorites-core.js';
 import { icon } from './icons.mjs';
+import { cleanUrl } from './url.mjs';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
@@ -17,9 +18,9 @@ export function newIssueUrl(repoUrl, template) {
 
 // The top of every page: where you are, what it is, and the pages beside it. `lead` is HTML.
 export function pageHeader({ root = '', crumbs = [], title, lang = '', lead = '', tabs = [], tabsLabel = '' }) {
-  const path = crumbs.map((item) => `<li><a href="${esc(root + item.href)}">${esc(item.label)}</a></li>`).join('');
+  const path = crumbs.map((item) => `<li><a href="${esc(root + cleanUrl(item.href))}">${esc(item.label)}</a></li>`).join('');
   const links = tabs
-    .map((tab) => `<li><a href="${esc(root + tab.href)}"${tab.current ? ' aria-current="page"' : ''}>${esc(tab.label)}</a></li>`)
+    .map((tab) => `<li><a href="${esc(root + cleanUrl(tab.href))}"${tab.current ? ' aria-current="page"' : ''}>${esc(tab.label)}</a></li>`)
     .join('');
   return `<div class="page-header${links ? ' has-tabs' : ''}"><div class="container">
   ${path ? `<nav class="breadcrumb" aria-label="Breadcrumb"><ol>${path}</ol></nav>` : ''}
@@ -92,7 +93,7 @@ export function emptyState({ title, text, href, action }) {
 
 // site.js fills the results as you type; without it the form opens the search page.
 export function siteSearchForm(root, { hidden = false } = {}) {
-  return `<form class="site-search" id="site-search-panel" action="${root}search.html" method="get" role="search" data-search-panel data-search-root="${root}"${hidden ? ' hidden' : ''}>
+  return `<form class="site-search" id="site-search-panel" action="${root}search" method="get" role="search" data-search-panel data-search-root="${root}"${hidden ? ' hidden' : ''}>
   <div class="search-box">
     <label class="visually-hidden" for="site-search">Search subjects, resources, videos and drives</label>
     <span class="search-field">
@@ -104,7 +105,7 @@ export function siteSearchForm(root, { hidden = false } = {}) {
   <div class="site-search-results" data-site-search-results hidden>
     <p class="site-search-status" role="status" aria-live="polite" data-site-search-status></p>
     <ul class="site-search-list" data-site-search-list></ul>
-    <a class="site-search-more" href="${root}search.html" data-site-search-more hidden></a>
+    <a class="site-search-more" href="${root}search" data-site-search-more hidden></a>
   </div>
 </form>`;
 }

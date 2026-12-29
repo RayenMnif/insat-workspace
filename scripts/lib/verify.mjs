@@ -1,5 +1,6 @@
-import { access, readFile, readdir } from 'node:fs/promises';
+import { stat, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import { cleanUrl } from '../../src/templates/url.mjs';
 
 export async function listHtmlFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -57,10 +58,25 @@ export async function verifyInternalLinks(dist, baseUrl) {
         continue;
       }
       try {
-        await access(resolved);
+        const info = await stat(resolved);
+        if (info.isDirectory()) {
+          // Clean URLs prefer foo.html over a same-named directory without index.html.
+          try {
+            await stat(`${resolved}.html`);
+            resolved = `${resolved}.html`;
+          } catch {
+            resolved = path.join(resolved, 'index.html');
+            await stat(resolved);
+          }
+        }
       } catch {
-        errors.push(`${path.relative(dist, file)}: broken link "${raw}"`);
-        continue;
+        try {
+          await stat(`${resolved}.html`);
+          resolved = `${resolved}.html`;
+        } catch {
+          errors.push(`${path.relative(dist, file)}: broken link "${raw}"`);
+          continue;
+        }
       }
       if (fragment && resolved.endsWith('.html')) {
         const target = pages.get(resolved);
@@ -159,7 +175,7 @@ export async function verifySeo(dist, baseUrl, expectedLocs) {
         indexable += 1;
         const h1Count = (html.match(/<h1[\s>]/g) || []).length;
         if (h1Count !== 1) errors.push(`${rel}: expected exactly one h1, found ${h1Count}`);
-        const expectedCanonical = rel === 'index.html' ? new URL('', baseUrl).href : new URL(rel, baseUrl).href;
+        const expectedCanonical = new URL(cleanUrl(rel), baseUrl).href;
         if (canonical !== expectedCanonical) errors.push(`${rel}: canonical is ${canonical}, expected ${expectedCanonical}`);
         if (!locSet.has(canonical)) errors.push(`${rel}: indexable page is not in sitemap.xml`);
         if (titles.has(title)) errors.push(`${rel}: duplicate title with ${titles.get(title)}`);

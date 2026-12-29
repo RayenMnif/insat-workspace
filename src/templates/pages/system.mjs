@@ -1,5 +1,6 @@
 import { esc, pageHeader } from '../components.mjs';
 import { layout } from '../layout.mjs';
+import { cleanUrl } from '../url.mjs';
 
 export function notFoundPage({ site }) {
   const baseUrl = site.url;
@@ -7,9 +8,9 @@ export function notFoundPage({ site }) {
   const body = `${pageHeader({ title: 'Page not found', lead: 'This address does not exist, or the page has moved.' })}
 <div class="container page-body">
   <div class="actions">
-    <a class="btn" href="${root}index.html">Browse workspaces</a>
-    <a class="btn btn-secondary" href="${root}resources.html">MPI resources</a>
-    <a class="btn btn-secondary" href="${root}search.html">Search</a>
+    <a class="btn" href="${root}">Browse workspaces</a>
+    <a class="btn btn-secondary" href="${root}resources">MPI resources</a>
+    <a class="btn btn-secondary" href="${root}search">Search</a>
   </div>
 </div>`;
 
@@ -26,7 +27,8 @@ export function notFoundPage({ site }) {
 }
 
 export function redirectPage(target, baseUrl = 'https://example.invalid/') {
-  const canonical = new URL(target, baseUrl).href;
+  const cleanTarget = cleanUrl(target);
+  const canonical = new URL(cleanTarget, baseUrl).href;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,11 +36,11 @@ export function redirectPage(target, baseUrl = 'https://example.invalid/') {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redirecting…</title>
 <meta name="robots" content="noindex, follow">
-<meta http-equiv="refresh" content="0; url=${esc(target)}">
+<meta http-equiv="refresh" content="0; url=${esc(cleanTarget)}">
 <link rel="canonical" href="${esc(canonical)}">
 </head>
 <body>
-<p>This page has moved. <a href="${esc(target)}">Continue</a>.</p>
+<p>This page has moved. <a href="${esc(cleanTarget)}">Continue</a>.</p>
 </body>
 </html>
 `;

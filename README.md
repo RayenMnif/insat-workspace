@@ -45,7 +45,7 @@ You need Node.js 20 or newer. There are no packages to install.
 ```bash
 npm test             # run the tests
 npm run build        # generate dist/
-npm run preview      # serve dist/ at http://localhost:8080 (needs Python 3)
+npm run preview      # serve dist/ at http://localhost:8080 with clean URLs
 npm run check-links  # look for dead external links (needs the network)
 ```
 

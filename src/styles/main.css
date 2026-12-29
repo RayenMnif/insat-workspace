@@ -1386,6 +1386,23 @@ nav > .toc {
   outline-color: var(--gold);
 }
 
+/* Phones and tablets: the nav becomes a row of evenly sized tabs under the brand. */
+@media (max-width: 859px) {
+  .site-nav ul {
+    gap: 0;
+  }
+
+  .site-nav li {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .site-nav a {
+    justify-content: center;
+    padding-inline: 0.25rem;
+  }
+}
+
 @media (max-width: 599px) {
   /* Program names are long: the code and count share a line above them. */
   .directory-row:has(.directory-code) {

@@ -1,6 +1,7 @@
 import { directoryRow, driveLinkList, emptyState, esc, externalLinkList, favoritesSection, group, newIssueUrl, pageHeader, pluralize } from '../components.mjs';
 import { SECTION_ICONS } from '../icons.mjs';
 import { breadcrumbLd, collectionLd, layout } from '../layout.mjs';
+import { cleanUrl } from '../url.mjs';
 
 export const fieldYears = (field) => field.group === 'preparatory' ? [1] : [2, 3, 4, 5];
 // Students name a program and year together: GL2, IIA3.
@@ -18,7 +19,7 @@ export const contentYears = (field) =>
 
 const pageLd = (site, path, title, description, crumbs) => [
   collectionLd(site, site.url, path, title, description),
-  breadcrumbLd([['Home', ''], ...crumbs].map(([name, href]) => ({ name, url: new URL(href, site.url).href }))),
+  breadcrumbLd([['Home', ''], ...crumbs].map(([name, href]) => ({ name, url: new URL(cleanUrl(href), site.url).href }))),
 ];
 
 export const fieldYearPath = (field, year) => `fields/${field.id}/year-${year}.html`;
@@ -80,7 +81,7 @@ export function fieldPage({ site, field }) {
     const subjects = (field.subjects || []).filter((subject) => subject.year === year).length;
     const meta = [count('drives', 'drive'), subjects && pluralize(subjects, 'subject'), count('videos', 'playlist')].filter(Boolean);
     return directoryRow({
-      href: `${field.id}/year-${year}.html`,
+      href: cleanUrl(`${field.id}/year-${year}.html`),
       title: yearName(field, year),
       text: `Year ${year}`,
       meta: meta.length ? meta : ['Nothing shared yet'],
@@ -122,7 +123,7 @@ export function fieldYearPage({ site, field, year }) {
   const sections = yearSections(field, year);
   const rows = sections.map((section) => {
     const { title, text, unit } = sectionDetails[section];
-    return directoryRow({ href: `year-${year}/${section}.html`, icon: SECTION_ICONS[section], title, text, meta: [pluralize(sectionCount(field, year, section), unit)] });
+    return directoryRow({ href: cleanUrl(`year-${year}/${section}.html`), icon: SECTION_ICONS[section], title, text, meta: [pluralize(sectionCount(field, year, section), unit)] });
   }).join('\n');
   const subjectGroup = subjects.length
     ? group({
@@ -130,7 +131,7 @@ export function fieldYearPage({ site, field, year }) {
         note: sections.includes('resources') ? pluralize(subjects.length, 'subject') : `${pluralize(subjects.length, 'subject')}, no files yet`,
         body: semesterColumns(subjects, (subject) => subjectItem({
           id: `subject-${subject.id}`,
-          href: subject.links?.length ? `year-${year}/resources.html#subject-${subject.id}` : '',
+          href: subject.links?.length ? cleanUrl(`year-${year}/resources.html#subject-${subject.id}`) : '',
           title: subject.title,
           links: subject.links?.length,
         })),
@@ -201,12 +202,12 @@ export const subjectSemester = (subject) => Number(subject.tags?.find((tag) => /
 export function mpiPage({ site, subjects, videos, stats }) {
   const baseUrl = site.url;
   const counts = {
-    'drives.html': pluralize(stats.drives, 'drive'),
-    'resources.html': pluralize(stats.links, 'link'),
-    'videos.html': pluralize(videos.length, 'video'),
+    drives: pluralize(stats.drives, 'drive'),
+    resources: pluralize(stats.links, 'link'),
+    videos: pluralize(videos.length, 'video'),
   };
   const rows = site.home.features
-    .map((feature) => directoryRow({ href: feature.href, icon: SECTION_ICONS[feature.href.replace('.html', '')], title: feature.title, text: feature.text, meta: [counts[feature.href]] }))
+    .map((feature) => directoryRow({ href: feature.href, icon: SECTION_ICONS[feature.href], title: feature.title, text: feature.text, meta: [counts[feature.href]] }))
     .join('\n');
   const bySemester = subjects.map((subject) => ({ ...subject, semester: subjectSemester(subject) }));
 
@@ -216,7 +217,7 @@ export function mpiPage({ site, subjects, videos, stats }) {
   ${group({
     title: 'MPI subjects',
     note: pluralize(subjects.length, 'subject'),
-    body: semesterColumns(bySemester, (subject) => subjectItem({ href: `subjects/${subject.slug}.html`, title: subject.title, links: subject.links.length })),
+    body: semesterColumns(bySemester, (subject) => subjectItem({ href: cleanUrl(`subjects/${subject.slug}.html`), title: subject.title, links: subject.links.length })),
   })}
 </div>`;
 

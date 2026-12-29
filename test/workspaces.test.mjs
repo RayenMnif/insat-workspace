@@ -9,8 +9,8 @@ const [site, fields, drives] = await Promise.all([read('site'), read('fields'), 
 test('directory links to every requested workspace', () => {
   const html = homePage({ site, fields, drives });
   assert.deepEqual(fields.map((field) => field.id), ['mpi', 'cba', 'gl', 'rt', 'iia', 'imi', 'ch', 'bio']);
-  assert.match(html, /href="mpi\.html"/);
-  for (const field of fields.slice(1)) assert.ok(html.includes(`href="fields/${field.id}.html"`));
+  assert.match(html, /href="mpi"/);
+  for (const field of fields.slice(1)) assert.ok(html.includes(`href="fields/${field.id}"`));
 });
 
 test('field selectors link to separate year workspaces', () => {
@@ -19,7 +19,7 @@ test('field selectors link to separate year workspaces', () => {
   assert.deepEqual(fieldYears(field), [2, 3, 4, 5]);
   assert.deepEqual(fieldYears(fields.find((item) => item.id === 'cba')), [1]);
   for (const year of fieldYears(field)) {
-    assert.ok(selector.includes(`href="gl/year-${year}.html"`));
+    assert.ok(selector.includes(`href="gl/year-${year}"`));
     const page = fieldYearPage({ site, field, year });
     assert.ok(page.includes(`GL${year} Workspace`));
     if ((field.subjects || []).some((subject) => subject.year === year)) {
@@ -42,9 +42,9 @@ test('year workspaces only render subjects for their year', () => {
   assert.match(page, /Example subject/);
   const resources = fieldSectionPage({ site, field, year: 3, section: 'resources' });
   assert.match(resources, /https:\/\/example\.test\/course/);
-  assert.match(page, /href="year-3\/resources.html#subject-0"/);
-  assert.match(page, /href="[^"]*year-3\/videos.html"/);
-  assert.match(page, /href="[^"]*year-3\/drives.html"/);
+  assert.match(page, /href="year-3\/resources#subject-0"/);
+  assert.match(page, /href="[^"]*year-3\/videos"/);
+  assert.match(page, /href="[^"]*year-3\/drives"/);
   assert.doesNotMatch(page, /Other subject/);
 });
 test('year libraries display their own videos and drives', () => {

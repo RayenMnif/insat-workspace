@@ -1,5 +1,6 @@
 import { esc, newIssueUrl, NEW_TAB, siteSearchForm } from './components.mjs';
 import { ICON_SPRITE, icon } from './icons.mjs';
+import { cleanUrl } from './url.mjs';
 
 const NAV = [
   { key: 'workspaces', label: 'Workspaces', href: 'index.html' },
@@ -23,18 +24,18 @@ export function layout({
 }) {
   const nav = NAV.map((item) => {
     const current = item.key === active ? ` aria-current="${item.href === path ? 'page' : 'true'}"` : '';
-    return `<li><a href="${root}${item.href}"${current}>${item.label}</a></li>`;
+    return `<li><a href="${root}${cleanUrl(item.href)}"${current}>${item.label}</a></li>`;
   }).join('');
 
   const pageTitle = `${title} · ${site.name}`;
-  const canonical = path === 'index.html' ? new URL('', baseUrl).href : new URL(path, baseUrl).href;
+  const canonical = new URL(cleanUrl(path), baseUrl).href;
   const ogImage = new URL('assets/img/og-image.png', baseUrl).href;
   const robots = noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large';
   const jsonLdTags = jsonLd
     .map((data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`)
     .join('\n');
   const headerSearch = showHeaderSearch
-    ? `<a class="icon-button" href="${root}search.html" aria-label="Search" title="Search" aria-controls="site-search-panel" aria-expanded="false" data-search-toggle>${icon('search')}</a>
+    ? `<a class="icon-button" href="${root}search" aria-label="Search" title="Search" aria-controls="site-search-panel" aria-expanded="false" data-search-toggle>${icon('search')}</a>
     ${siteSearchForm(root, { hidden: true })}`
     : '';
   const footerLinks = [
@@ -81,7 +82,7 @@ ${jsonLdTags}
 ${ICON_SPRITE}
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="${root}index.html">
+    <a class="brand" href="${root}${cleanUrl('index.html')}">
       <img src="${root}assets/img/insat-logo.jpg" alt="" width="48" height="48" draggable="false">
       <span class="brand-text">
         <span class="brand-name">${esc(site.name)}</span>
@@ -147,7 +148,7 @@ export function collectionLd(site, baseUrl, path, name, description) {
     '@type': 'CollectionPage',
     name,
     description,
-    url: new URL(path, baseUrl).href,
+    url: new URL(cleanUrl(path), baseUrl).href,
     inLanguage: 'en',
     isPartOf: { '@type': 'WebSite', name: site.name, url: siteUrl(baseUrl) },
   };

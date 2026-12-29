@@ -1,11 +1,12 @@
 import { contentYears, fieldYearPath, pluralize, yearName } from '../../src/templates/index.mjs';
+import { cleanUrl } from '../../src/templates/url.mjs';
 
 export function buildSearchIndex({ categories, subjects, links, videos, drives, fields = [] }) {
   const categoryTitle = new Map(categories.map((category) => [category.id, category.title]));
   const subjectTitle = new Map(subjects.map((subject) => [subject.slug, subject.title]));
   const entries = [];
   for (const field of fields) {
-    const url = field.id === 'mpi' ? 'mpi.html' : `fields/${field.id}.html`;
+    const url = cleanUrl(field.id === 'mpi' ? 'mpi.html' : `fields/${field.id}.html`);
     entries.push({
       type: 'Workspace',
       title: `${field.name} Workspace`,
@@ -15,7 +16,7 @@ export function buildSearchIndex({ categories, subjects, links, videos, drives, 
     });
     if (field.id !== 'mpi') {
       for (const year of contentYears(field)) {
-        entries.push({ type: 'Workspace', title: `${yearName(field, year)} Workspace`, meta: field.nameFr, tags: [`year ${year}`], url: fieldYearPath(field, year), external: false });
+        entries.push({ type: 'Workspace', title: `${yearName(field, year)} Workspace`, meta: field.nameFr, tags: [`year ${year}`], url: cleanUrl(fieldYearPath(field, year)), external: false });
       }
       for (const [year, library] of Object.entries(field.libraries || {})) {
         for (const item of library.videos || []) entries.push({ type: 'Video', title: item.title, meta: `${yearName(field, year)}${item.semester ? `, semester ${item.semester}` : ''}`, url: item.url, external: true });
@@ -27,7 +28,7 @@ export function buildSearchIndex({ categories, subjects, links, videos, drives, 
           title: subject.title,
           meta: `${yearName(field, subject.year)}${subject.semester ? `, semester ${subject.semester}` : ''}`,
           tags: subject.tags || [],
-          url: `fields/${field.id}/year-${subject.year}.html#subject-${index}`,
+          url: cleanUrl(`fields/${field.id}/year-${subject.year}.html#subject-${index}`),
           external: false,
         });
         for (const link of subject.links || []) {
@@ -43,7 +44,7 @@ export function buildSearchIndex({ categories, subjects, links, videos, drives, 
       title: subject.title,
       meta: `${category}, ${pluralize(subject.links.length, 'link')}`,
       tags: subject.tags || [],
-      url: `subjects/${subject.slug}.html`,
+      url: cleanUrl(`subjects/${subject.slug}.html`),
       external: false,
     });
     for (const link of subject.links) {
