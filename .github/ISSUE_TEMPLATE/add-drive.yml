@@ -9,7 +9,7 @@ body:
     id: year
     attributes:
       label: Program and year
-      placeholder: e.g. MPI 2025–2026 or RT year 3
+      placeholder: e.g. MPI 2025–2026 or RT3
     validations:
       required: true
   - type: input
