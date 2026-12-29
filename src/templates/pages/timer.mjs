@@ -34,8 +34,8 @@ export function timerPage({ site }) {
       <div class="timer-panel" id="timer-panel-countdown" role="tabpanel" aria-labelledby="timer-tab-countdown" data-timer-panel="countdown" hidden>
         <div class="countdown-inputs">
           <label class="countdown-field"><span>Hours</span><input type="number" min="0" max="99" value="0" inputmode="numeric" data-countdown-hours></label>
-          <label class="countdown-field"><span>Minutes</span><input type="number" min="0" max="59" value="25" inputmode="numeric" data-countdown-minutes></label>
-          <label class="countdown-field"><span>Seconds</span><input type="number" min="0" max="59" value="0" inputmode="numeric" data-countdown-seconds></label>
+          <label class="countdown-field"><span>Minutes</span><input type="number" min="0" value="25" inputmode="numeric" data-countdown-minutes></label>
+          <label class="countdown-field"><span>Seconds</span><input type="number" min="0" value="0" inputmode="numeric" data-countdown-seconds></label>
         </div>
         <div class="timer-display-wrap">
           <div class="timer-time" role="timer" aria-atomic="true" data-countdown-time>25:00</div>
@@ -60,6 +60,11 @@ export function timerPage({ site }) {
         </div>
         <p class="timer-message" data-free-message>Counts up until you stop it.</p>
       </div>
+
+      <div class="timer-notify">
+        <button class="btn btn-secondary" type="button" data-timer-notify hidden>Notify me when a timer ends</button>
+        <p class="meta" role="status" data-timer-notify-message></p>
+      </div>
     </section>
 
     <aside class="timer-stats" aria-labelledby="timer-stats-title">
@@ -72,7 +77,7 @@ export function timerPage({ site }) {
       </dl>
       <h3>Focus time, last 7 days</h3>
       <ol class="stats-chart" data-stats-chart></ol>
-      <p class="meta" data-stats-empty>Finish a focus session and it will show here. Your stats stay in this browser.</p>
+      <p class="meta" data-stats-empty>Time from all three timers shows here once you pause, reset or finish. Breaks don’t count. Your stats stay in this browser.</p>
     </aside>
   </div>
   <noscript><p class="meta">The study timer needs JavaScript to run.</p></noscript>

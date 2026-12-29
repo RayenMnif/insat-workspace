@@ -12,6 +12,7 @@ import {
   normalizeStats,
   normalizeTimerState,
   recentDays,
+  studySeconds,
   totalStats,
 } from './timer-core.js';
 import { makeIcon } from './search-ui.js';
@@ -42,6 +43,9 @@ const freeTime = document.querySelector('[data-free-time]');
 const freeLabel = document.querySelector('[data-free-label]');
 const freeStart = document.querySelector('[data-free-start]');
 const freeReset = document.querySelector('[data-free-reset]');
+
+const notifyButton = document.querySelector('[data-timer-notify]');
+const notifyMessage = document.querySelector('[data-timer-notify-message]');
 
 const statTodaySessions = document.querySelector('[data-stat-today-sessions]');
 const statTodayFocus = document.querySelector('[data-stat-today-focus]');
@@ -182,17 +186,18 @@ function initTimer() {
     const today = dayStats(stats, now);
     const total = totalStats(stats);
     statTodaySessions.textContent = String(today.sessions);
-    statTodayFocus.textContent = formatDuration(today.focusSeconds);
+    statTodayFocus.textContent = formatDuration(studySeconds(today));
     statTodayCountdowns.textContent = String(today.countdowns);
-    statTotalFocus.textContent = formatDuration(total.focusSeconds);
+    statTotalFocus.textContent = formatDuration(studySeconds(total));
 
     const days = recentDays(stats, 7, now);
-    const max = Math.max(1, ...days.map((day) => day.focusSeconds));
+    const max = Math.max(1, ...days.map(studySeconds));
     const fragment = document.createDocumentFragment();
     for (const day of days) {
+      const seconds = studySeconds(day);
       const column = document.createElement('li');
       column.className = `stats-day${day.isToday ? ' is-today' : ''}`;
-      column.title = `${day.label}: ${day.sessions} focus ${day.sessions === 1 ? 'session' : 'sessions'}, ${formatDuration(day.focusSeconds)}, ${day.countdowns} ${day.countdowns === 1 ? 'countdown' : 'countdowns'}`;
+      column.title = `${day.label}: ${day.sessions} focus ${day.sessions === 1 ? 'session' : 'sessions'}, ${formatDuration(seconds)}, ${day.countdowns} ${day.countdowns === 1 ? 'countdown' : 'countdowns'}`;
       const text = document.createElement('span');
       text.className = 'visually-hidden';
       text.textContent = column.title;
@@ -200,7 +205,7 @@ function initTimer() {
       bar.className = 'stats-bar';
       bar.setAttribute('aria-hidden', 'true');
       const fill = document.createElement('span');
-      fill.style.height = day.focusSeconds > 0 ? `${Math.max(6, Math.round((day.focusSeconds / max) * 100))}%` : '0%';
+      fill.style.height = seconds > 0 ? `${Math.max(6, Math.round((seconds / max) * 100))}%` : '0%';
       bar.append(fill);
       const label = document.createElement('span');
       label.className = 'stats-day-label';
@@ -210,33 +215,80 @@ function initTimer() {
       fragment.append(column);
     }
     statsChart.replaceChildren(fragment);
-    const hasHistory = days.some((day) => day.focusSeconds > 0);
+    const hasHistory = days.some((day) => studySeconds(day) > 0);
     statsChart.hidden = !hasHistory;
     statsEmpty.hidden = hasHistory;
   }
 
-  function playChime(endedAt) {
-    // A timer that ended while the page was closed is old news.
-    if (Date.now() - endedAt > 60_000) return;
+  let audio = null;
+
+  async function unlockAudio() {
     try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = 660;
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.55);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.6);
-      setTimeout(() => ctx.close(), 800);
+      audio ??= new (window.AudioContext || window.webkitAudioContext)();
+      await audio.resume();
     } catch {
       // Sound is optional.
     }
   }
+
+  // Browsers only allow sound after a click, so any click, including the one on Start, readies the chime.
+  document.addEventListener('click', unlockAudio);
+
+  async function playChime() {
+    const askedAt = Date.now();
+    await unlockAudio();
+    // Sound that was blocked until a later click must not play then.
+    if (audio?.state !== 'running' || Date.now() - askedAt > 2000) return;
+    for (let note = 0; note < 6; note += 1) {
+      const at = audio.currentTime + Math.floor(note / 2) * 1.2 + (note % 2) * 0.3;
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.frequency.value = note % 2 ? 880 : 660;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.4, at + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.7);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(at);
+      osc.stop(at + 0.75);
+    }
+  }
+
+  function alertEnd(message, endedAt) {
+    // A sleeping phone or laptop reports the end late, but after ten minutes it is old news.
+    if (Date.now() - endedAt > 10 * 60_000) return;
+    playChime();
+    if (!document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+      const notification = new Notification(message, { tag: 'insat-timer' });
+      notification.onclick = () => {
+        window.focus();
+        notification.close();
+      };
+    } catch {
+      // Chrome on Android has no page notifications.
+    }
+  }
+
+  function canAskToNotify() {
+    if (!('Notification' in window) || Notification.permission !== 'default') return false;
+    try {
+      // Shows nothing without permission, and throws where pages cannot send notifications (Chrome on Android).
+      new Notification('');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  notifyButton.hidden = !canAskToNotify();
+  notifyButton.addEventListener('click', async () => {
+    const permission = await Notification.requestPermission();
+    if (permission === 'default') return;
+    notifyButton.hidden = true;
+    notifyMessage.textContent = permission === 'granted'
+      ? 'You’ll get a notification when a timer ends in a background tab.'
+      : 'Notifications are blocked. You can allow them in your browser’s site settings.';
+  });
 
   // Tabs
   function selectTab(name) {
@@ -299,16 +351,17 @@ function initTimer() {
 
   function pausePomodoro() {
     if (!pomoRunning) return;
-    pomoRemaining = Math.max(0, (pomoEndAt - Date.now()) / 1000);
+    const before = pomoRemaining;
+    pomoRemaining = Math.max(0, Math.ceil((pomoEndAt - Date.now()) / 1000));
     pomoRunning = false;
     stopPomoInterval();
     renderPomodoro();
     saveTimers();
+    if (pomoMode === 'work') record({ focusSeconds: before - pomoRemaining });
   }
 
   function selectPomodoroMode(mode) {
-    stopPomoInterval();
-    pomoRunning = false;
+    pausePomodoro();
     pomoMode = mode;
     pomoRemaining = POMODORO_MODES[mode].seconds;
     pomoMessage.textContent = '';
@@ -326,6 +379,7 @@ function initTimer() {
     stopPomoInterval();
     pomoRunning = false;
     const finishedMode = pomoMode;
+    const focusSeconds = pomoRemaining;
     const date = new Date(pomoEndAt);
     if (finishedMode === 'work') {
       pomoMode = nextPomodoroMode(finishedMode, dayStats(stats, date).sessions + 1);
@@ -336,9 +390,9 @@ function initTimer() {
     }
     pomoRemaining = POMODORO_MODES[pomoMode].seconds;
     saveTimers();
-    if (finishedMode === 'work') record({ date, sessions: 1, focusSeconds: POMODORO_MODES.work.seconds });
+    if (finishedMode === 'work') record({ date, sessions: 1, focusSeconds });
     flash(pomoTime);
-    playChime(pomoEndAt);
+    alertEnd(pomoMessage.textContent, pomoEndAt);
     renderPomodoro();
   }
 
@@ -370,7 +424,13 @@ function initTimer() {
   pomoReset.addEventListener('click', () => selectPomodoroMode(pomoMode));
 
   for (const button of pomoModeButtons) {
-    button.addEventListener('click', () => selectPomodoroMode(button.dataset.pomodoroMode));
+    button.addEventListener('click', () => {
+      const mode = button.dataset.pomodoroMode;
+      if (mode === pomoMode) return;
+      const midFocus = pomoMode === 'work' && (pomoRunning || pomoRemaining < POMODORO_MODES.work.seconds);
+      if (midFocus && !window.confirm('Leave this focus session? Your time so far is kept, but it won’t count as a finished session.')) return;
+      selectPomodoroMode(mode);
+    });
   }
 
   // Countdown
@@ -413,23 +473,26 @@ function initTimer() {
 
   function pauseCountdown() {
     if (!countdownRunning) return;
-    countdownRemaining = Math.max(0, (countdownEndAt - Date.now()) / 1000);
+    const before = countdownRemaining;
+    countdownRemaining = Math.max(0, Math.ceil((countdownEndAt - Date.now()) / 1000));
     countdownRunning = false;
     stopCountdownInterval();
     renderCountdown();
     saveTimers();
+    record({ countdownSeconds: before - countdownRemaining });
   }
 
   function completeCountdown() {
     if (finishedElsewhere('countdown', countdownEndAt)) return;
     stopCountdownInterval();
     countdownRunning = false;
+    const seconds = countdownRemaining;
     countdownRemaining = 0;
     saveTimers();
-    record({ date: new Date(countdownEndAt), countdowns: 1, countdownSeconds: countdownTotal });
+    record({ date: new Date(countdownEndAt), countdowns: 1, countdownSeconds: seconds });
     countdownMessage.textContent = 'Time’s up!';
     flash(countdownTime);
-    playChime(countdownEndAt);
+    alertEnd(countdownMessage.textContent, countdownEndAt);
     renderCountdown();
   }
 
@@ -478,8 +541,7 @@ function initTimer() {
   });
 
   countdownReset.addEventListener('click', () => {
-    stopCountdownInterval();
-    countdownRunning = false;
+    pauseCountdown();
     readCountdownInputs();
     countdownRemaining = countdownTotal;
     countdownMessage.textContent = '';
@@ -509,11 +571,13 @@ function initTimer() {
 
   function pauseFree() {
     if (!freeRunning) return;
+    const before = Math.floor(freeElapsedMs / 1000);
     freeElapsedMs += Date.now() - freeStartAt;
     freeRunning = false;
     stopFreeInterval();
     renderFree();
     saveTimers();
+    record({ focusSeconds: Math.floor(freeElapsedMs / 1000) - before });
   }
 
   function freeTick() {
@@ -536,12 +600,21 @@ function initTimer() {
     });
 
     freeReset.addEventListener('click', () => {
-      stopFreeInterval();
-      freeRunning = false;
+      pauseFree();
       freeElapsedMs = 0;
       renderFree();
       saveTimers();
     });
+  }
+
+  try {
+    new Worker(new URL('./timer-clock.js', import.meta.url)).onmessage = () => {
+      if (!document.hidden) return;
+      if (pomoRunning) pomoTick();
+      if (countdownRunning) countdownTick();
+    };
+  } catch {
+    // Without a worker, a timer in a background tab may end up to a minute late.
   }
 
   window.addEventListener('storage', (event) => {

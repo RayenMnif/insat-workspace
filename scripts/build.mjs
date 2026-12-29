@@ -55,7 +55,7 @@ async function copyAssets() {
   await mkdir(path.join(DIST, 'assets', 'css'), { recursive: true });
   await cp(path.join(SRC, 'styles', 'main.css'), path.join(DIST, 'assets', 'css', 'main.css'));
   await mkdir(path.join(DIST, 'assets', 'js'), { recursive: true });
-  for (const name of ['site.js', 'theme.js', 'search.js', 'search-core.js', 'search-ui.js', 'timer.js', 'timer-core.js', 'average.js', 'average-core.js', 'favorites.js', 'favorites-core.js']) {
+  for (const name of ['site.js', 'theme.js', 'search.js', 'search-core.js', 'search-ui.js', 'timer.js', 'timer-core.js', 'timer-clock.js', 'average.js', 'average-core.js', 'favorites.js', 'favorites-core.js']) {
     await cp(path.join(SRC, 'scripts', name), path.join(DIST, 'assets', 'js', name));
   }
 }

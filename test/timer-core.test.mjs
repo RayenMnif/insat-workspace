@@ -12,6 +12,7 @@ import {
   normalizeStats,
   normalizeTimerState,
   recentDays,
+  studySeconds,
   totalStats,
 } from '../src/scripts/timer-core.js';
 
@@ -30,9 +31,11 @@ test('formatDuration shows compact durations', () => {
   assert.equal(formatDuration(7200), '2h');
 });
 
-test('countdownSeconds clamps inputs', () => {
+test('countdownSeconds accepts 90 minutes and caps the total', () => {
   assert.equal(countdownSeconds(1, 2, 3), 3723);
-  assert.equal(countdownSeconds(-2, 75, 99), 59 * 60 + 59);
+  assert.equal(countdownSeconds(0, 90, 0), 5400);
+  assert.equal(countdownSeconds(-2, 'x', 99), 99);
+  assert.equal(countdownSeconds(500, 0, 0), 99 * 3600 + 59 * 60 + 59);
 });
 
 test('stats record and total study time per day', () => {
@@ -42,6 +45,7 @@ test('stats record and total study time per day', () => {
   addStudyTime(stats, { date: now, countdowns: 1, countdownSeconds: 600 });
   assert.equal(dateKey(now), '2026-12-28');
   assert.deepEqual(dayStats(stats, now), { sessions: 1, focusSeconds: 1500, countdowns: 1, countdownSeconds: 600 });
+  assert.equal(studySeconds(dayStats(stats, now)), 2100);
   assert.deepEqual(totalStats(stats), { sessions: 1, focusSeconds: 1500, countdowns: 1, countdownSeconds: 600 });
 });
 

@@ -1071,8 +1071,9 @@ nav > .toc {
 
 .timer-progress span {
   display: block;
-  width: 0;
   height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
   background: var(--accent);
 }
 
@@ -1096,6 +1097,11 @@ nav > .toc {
   min-height: 1.6em;
   margin-top: 1rem;
   color: var(--muted);
+}
+
+.timer-notify {
+  margin-top: 1rem;
+  text-align: center;
 }
 
 .timer-stats dl {

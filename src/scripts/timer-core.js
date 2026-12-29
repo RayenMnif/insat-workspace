@@ -76,6 +76,11 @@ export function addStudyTime(stats, { date = new Date(), sessions = 0, focusSeco
   return stats;
 }
 
+// Everything studied, whichever timer it was. The free timer is stored with the focus time.
+export function studySeconds(day) {
+  return day.focusSeconds + day.countdownSeconds;
+}
+
 export function totalStats(stats) {
   return Object.values(stats.days).reduce(
     (sum, day) => ({
@@ -104,14 +109,13 @@ export function recentDays(stats, count = 7, now = new Date()) {
   return days;
 }
 
+const MAX_COUNTDOWN = 99 * 3600 + 59 * 60 + 59;
+
+// 90 minutes is a normal way to write 1 h 30, so only the total is capped.
 export function countdownSeconds(hours, minutes, seconds) {
-  const h = Math.min(99, Math.max(0, Math.floor(Number(hours) || 0)));
-  const m = Math.min(59, Math.max(0, Math.floor(Number(minutes) || 0)));
-  const s = Math.min(59, Math.max(0, Math.floor(Number(seconds) || 0)));
-  return h * 3600 + m * 60 + s;
+  return Math.min(MAX_COUNTDOWN, count(hours) * 3600 + count(minutes) * 60 + count(seconds));
 }
 
-const MAX_COUNTDOWN = countdownSeconds(99, 59, 59);
 const within = (value, max, fallback) => (Number.isFinite(value) && value >= 0 && value <= max ? value : fallback);
 
 // Times are epoch milliseconds; 0 means the timer is not running.
