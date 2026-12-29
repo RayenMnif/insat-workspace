@@ -623,7 +623,7 @@
       "tags": [
         "computer science",
         "electronics",
-        "semester 1"
+        "semester 2"
       ],
       "links": [
         {
@@ -819,7 +819,7 @@
       "tags": [
         "physics",
         "optics",
-        "semester 2"
+        "semester 1"
       ],
       "links": [
         {
@@ -968,12 +968,12 @@
     {
       "slug": "droit",
       "title": "Droit",
-      "summary": "A link to Jurisite Tunisie, a reference site for Tunisian law, for the semester 2 law course.",
+      "summary": "A link to Jurisite Tunisie, a reference site for Tunisian law, for the semester 1 law course.",
       "category": "langues",
       "tags": [
         "humanities",
         "law",
-        "semester 2"
+        "semester 1"
       ],
       "links": [
         {

@@ -71,7 +71,7 @@ test('MPI score components use the semester subject rows', async () => {
   const rows = mpiCalculatorSubjects(subjects);
   const expected = {
     analyse1: 1, algebre1: 1, analyse2: 2, algebre2: 2, prog1: 1, prog2: 2,
-    algo1: 1, algo2: 2, cel: 1, en: 2, sl: 1, mec: 1, the: 2,
+    algo1: 1, algo2: 2, cel: 1, en: 2, sl: 2, mec: 1, the: 2,
   };
   for (const [key, semester] of Object.entries(expected)) {
     const matches = rows.filter((row) => row.scoreKey === key);
@@ -80,6 +80,31 @@ test('MPI score components use the semester subject rows', async () => {
   }
   assert.equal(rows.find((row) => row.scoreKey === 'cel').title, 'Circuits électriques');
   assert.ok(!rows.some((row) => row.title === 'Math Semester 1'));
+});
+
+test('MPI rows carry coefficients totalling 30 per semester and exam weights totalling 1', async () => {
+  const { subjects } = JSON.parse(await readFile(new URL('../src/data/subjects.json', import.meta.url), 'utf8'));
+  const rows = mpiCalculatorSubjects(subjects);
+  assert.equal(rows.length, 22);
+  for (const semester of [1, 2]) {
+    assert.equal(rows.filter((row) => row.semester === semester).reduce((sum, row) => sum + row.coefficient, 0), 30);
+  }
+  for (const row of rows) assert.equal(Object.values(row.weights).reduce((sum, weight) => sum + weight, 0), 1, row.title);
+});
+
+test('parseSavedGrades keeps DS/TP/exam marks', () => {
+  const rows = { 'mpi|Semester 1|Analyse 1': { grade: '12.8', coefficient: '3', parts: ['10', '14'] } };
+  assert.deepEqual(parseSavedGrades(JSON.stringify({ program: 'mpi', rows })).rows, rows);
+});
+
+test('marks follow subjects that moved to the other semester', () => {
+  const sl = { grade: '13', coefficient: '3.5', parts: ['12', '14', '13'] };
+  const { rows } = migrateMpiScoreMarks({ program: 'mpi', rows: {
+    'mpi|Semester 1|Systèmes logiques': sl,
+    'mpi|Semester 2|Droit': { grade: '9', coefficient: '1' },
+    'mpi|Semester 1|Droit': { grade: '15', coefficient: '1.5' },
+  } });
+  assert.deepEqual(rows, { 'mpi|Semester 2|Systèmes logiques': sl, 'mpi|Semester 1|Droit': { grade: '15', coefficient: '1.5' } });
 });
 
 test('previous score-only marks move to subject rows without overwriting existing marks', () => {

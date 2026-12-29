@@ -13,7 +13,7 @@ const legacyNotice = document.querySelector('[data-legacy-math]');
 if (select && panels.length) {
   const activePanel = () => panels.find((panel) => panel.dataset.averagePanel === select.value && !panel.hidden) || panels.find((panel) => !panel.hidden);
 
-  const fields = (row) => ({ note: row.querySelector('[data-average-note]'), coef: row.querySelector('[data-average-coef]') });
+  const fields = (row) => ({ note: row.querySelector('[data-average-note]'), coef: row.querySelector('[data-average-coef]'), parts: [...row.querySelectorAll('[data-average-part]')] });
   const allRows = [...document.querySelectorAll('[data-average-row]')];
   let legacyMath = null;
 
@@ -30,10 +30,13 @@ if (select && panels.length) {
       return;
     }
     for (const row of allRows) {
-      const { note, coef } = fields(row);
+      const { note, coef, parts } = fields(row);
       const values = saved.rows[row.dataset.averageKey];
       note.value = values ? values.grade : '';
-      coef.value = values ? values.coefficient : coef.defaultValue;
+      note.readOnly = false;
+      // Rows saved before DS/TP/exam marks existed have no parts, and their coefficient 1 was only the old default.
+      coef.value = values && (values.parts || values.coefficient !== '1') ? values.coefficient : coef.defaultValue;
+      parts.forEach((part, index) => { part.value = values?.parts?.[index] ?? ''; });
     }
     legacyMath = saved.rows[LEGACY_MATH_KEY] || null;
     if (panels.some((panel) => panel.dataset.averagePanel === saved.program && panel.querySelector('[data-average-row]'))) select.value = saved.program;
@@ -42,8 +45,10 @@ if (select && panels.length) {
   function save() {
     const rows = {};
     for (const row of allRows) {
-      const { note, coef } = fields(row);
-      if (note.value || coef.value !== coef.defaultValue) rows[row.dataset.averageKey] = { grade: note.value, coefficient: coef.value };
+      const { note, coef, parts } = fields(row);
+      if (note.value || coef.value !== coef.defaultValue || parts.some((part) => part.value)) {
+        rows[row.dataset.averageKey] = { grade: note.value, coefficient: coef.value, parts: parts.map((part) => part.value) };
+      }
     }
     if (legacyMath) rows[LEGACY_MATH_KEY] = legacyMath;
     try {
@@ -55,6 +60,18 @@ if (select && panels.length) {
 
   const averageOf = (container, options) =>
     computeAverage([...container.querySelectorAll('[data-average-row]')].map((row) => ({ grade: fields(row).note.value, coefficient: fields(row).coef.value })), options);
+
+  // The subject mark is filled in, and locked, once all its DS/TP/exam marks are valid.
+  function fillMark(row) {
+    const { note, parts } = fields(row);
+    if (!parts.length) return;
+    const { average, count, invalid } = computeAverage(parts.map((part) => ({ grade: part.value, coefficient: part.dataset.averagePart })), { round: false });
+    const complete = !invalid && count === parts.length;
+    if (complete) note.value = String(Number(average.toFixed(4)));
+    else if (note.readOnly) note.value = '';
+    note.readOnly = complete;
+    for (const part of parts) part.setAttribute('aria-invalid', String(Number.isNaN(parseGrade(part.value))));
+  }
 
   function updateScores(panel) {
     if (!scorePanel) return;
@@ -92,6 +109,7 @@ if (select && panels.length) {
   function update() {
     const panel = activePanel();
     if (!panel || !valueEl || !metaEl || !messageEl) return;
+    panel.querySelectorAll('[data-average-row]').forEach(fillMark);
     updateScores(panel);
     if (!panel.querySelector('[data-average-row]')) {
       showEmpty();
@@ -112,7 +130,7 @@ if (select && panels.length) {
       coef.setAttribute('aria-invalid', String(grade !== null && Number.isNaN(parseCoefficient(coef.value))));
     }
     const result = averageOf(panel);
-    if (result.invalid) {
+    if (result.invalid || panel.querySelector('[data-average-part][aria-invalid="true"]')) {
       showEmpty();
       metaEl.textContent = '';
       messageEl.textContent = 'Check your marks (0–20) and coefficients (greater than 0).';
@@ -136,7 +154,7 @@ if (select && panels.length) {
   });
 
   document.addEventListener('input', (event) => {
-    if (!event.target.matches('[data-average-note], [data-average-coef]')) return;
+    if (!event.target.matches('[data-average-note], [data-average-coef], [data-average-part]')) return;
     update();
     save();
   });
@@ -145,13 +163,13 @@ if (select && panels.length) {
     resetBtn.addEventListener('click', () => {
       const panel = activePanel();
       if (!panel) return;
-      const notes = [...panel.querySelectorAll('[data-average-note]')];
+      const notes = [...panel.querySelectorAll('[data-average-note], [data-average-part]')];
       if ((notes.some((note) => note.value) || (panel.dataset.averagePanel === 'mpi' && legacyMath)) && !window.confirm('Clear your marks for this program? Your coefficients are kept.')) return;
       for (const note of notes) note.value = '';
       if (panel.dataset.averagePanel === 'mpi') legacyMath = null;
       update();
       save();
-      panel.querySelector('[data-average-note]')?.focus();
+      notes[0]?.focus();
     });
   }
 

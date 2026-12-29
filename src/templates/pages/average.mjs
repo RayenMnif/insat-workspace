@@ -2,22 +2,50 @@ import { esc, pageHeader } from '../components.mjs';
 import { layout } from '../layout.mjs';
 import { yearName } from './workspace.mjs';
 
+const THEORY = { DS: 0.3, Exam: 0.7 };
+const WITH_TP = { DS: 0.25, TP: 0.25, Exam: 0.5 };
+const PRACTICAL = { TP: 0.5, Exam: 0.5 };
+
+// Coefficients and weights come from https://github.com/taherdk10/calculmpi
+const MPI_GRADING = {
+  algebre2: { scoreKey: 'algebre2', coefficient: 3, weights: THEORY },
+  analyse2: { scoreKey: 'analyse2', coefficient: 3, weights: THEORY },
+  algo1: { scoreKey: 'algo1', coefficient: 3, weights: THEORY },
+  algo2: { scoreKey: 'algo2', coefficient: 3.5, weights: THEORY },
+  prog1: { scoreKey: 'prog1', coefficient: 2.5, weights: PRACTICAL },
+  sl: { scoreKey: 'sl', coefficient: 3.5, weights: WITH_TP },
+  electrostat: { coefficient: 3, weights: THEORY },
+  circuit: { scoreKey: 'cel', coefficient: 4, weights: WITH_TP },
+  meca: { scoreKey: 'mec', coefficient: 4, weights: THEORY },
+  optique: { coefficient: 3, weights: WITH_TP },
+  electromag: { coefficient: 3.5, weights: THEORY },
+  electronique: { scoreKey: 'en', coefficient: 3.5, weights: WITH_TP },
+  thermo: { scoreKey: 'the', coefficient: 3.5, weights: THEORY },
+  fr1: { coefficient: 1.5, weights: THEORY },
+  eng1: { coefficient: 1.5, weights: THEORY },
+  droit: { coefficient: 1.5, weights: THEORY },
+  eco: { coefficient: 1.5, weights: THEORY },
+};
+
+// Second-semester subjects that have no page of their own.
+const MPI_FOLLOW_UPS = {
+  prog1: { title: 'Prog 2', semester: 2, scoreKey: 'prog2', coefficient: 2, weights: PRACTICAL },
+  fr1: { title: 'Français 2', semester: 2, coefficient: 1.5, weights: THEORY },
+  eng1: { title: 'Anglais 2', semester: 2, coefficient: 1.5, weights: THEORY },
+};
+
 export function mpiCalculatorSubjects(mpiSubjects) {
-  const scoreKeys = {
-    algebre2: 'algebre2', analyse2: 'analyse2', algo1: 'algo1', algo2: 'algo2', prog1: 'prog1',
-    sl: 'sl', circuit: 'cel', electronique: 'en', meca: 'mec', thermo: 'the',
-  };
   return mpiSubjects.flatMap((subject) => {
     if (subject.slug === 'math-s1') return [
-      { title: 'Analyse 1', semester: 1, scoreKey: 'analyse1' },
-      { title: 'Algèbre 1', semester: 1, scoreKey: 'algebre1' },
+      { title: 'Analyse 1', semester: 1, scoreKey: 'analyse1', coefficient: 3, weights: THEORY },
+      { title: 'Algèbre 1', semester: 1, scoreKey: 'algebre1', coefficient: 3, weights: THEORY },
     ];
     const row = {
       title: subject.title,
-      scoreKey: scoreKeys[subject.slug],
       semester: Number(subject.tags?.find((tag) => /^semester [12]$/.test(tag))?.slice(-1)) || undefined,
+      ...MPI_GRADING[subject.slug],
     };
-    return subject.slug === 'prog1' ? [row, { title: 'Prog 2', semester: 2, scoreKey: 'prog2' }] : [row];
+    return MPI_FOLLOW_UPS[subject.slug] ? [row, MPI_FOLLOW_UPS[subject.slug]] : [row];
   });
 }
 
@@ -46,8 +74,11 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
       }
       const renderRows = (label, subjects) => subjects
         .map((subject) => {
+          const parts = Object.entries(subject.weights || {})
+            .map(([name, weight]) => `<label><span>${name} ${weight * 100}%<span class="visually-hidden"> mark for ${esc(subject.title)}</span></span><input type="text" inputmode="decimal" autocomplete="off" data-average-part="${weight}"></label>`)
+            .join('');
           return `<li class="average-row" data-average-row data-average-key="${esc([field.id, label, subject.title].join('|'))}">
-          <span class="average-subject"><strong>${esc(subject.title)}</strong></span>
+          <span class="average-subject"><strong>${esc(subject.title)}</strong>${parts ? `<span class="average-parts">${parts}</span>` : ''}</span>
           <label class="average-input"><span class="visually-hidden">Mark out of 20 for ${esc(subject.title)}</span><input type="text" inputmode="decimal" autocomplete="off" data-average-note${field.id === 'mpi' && subject.scoreKey ? ` data-score-key="${esc(subject.scoreKey)}"` : ''}></label>
           <label class="average-input"><span class="visually-hidden">Coefficient for ${esc(subject.title)}</span><input type="text" inputmode="decimal" value="${esc(String(subject.coefficient ?? 1))}" autocomplete="off" data-average-coef></label>
         </li>`;
@@ -77,7 +108,7 @@ export function averagePage({ site, fields = [], mpiSubjects = [] }) {
           ${options}
         </select>
       </label>
-      <p class="meta">Coefficients start at 1, so enter the ones from your program. Subjects without a mark are ignored. Your marks are saved in this browser only.</p>
+      <p class="meta">MPI coefficients are filled in: enter your DS, TP and exam marks, or type the subject mark directly. For other programs, coefficients start at 1, so enter your own. Subjects without a mark are ignored. Your marks are saved in this browser only.</p>
       ${panels}
       <button class="btn btn-secondary" type="button" data-average-reset>Reset marks</button>
     </section>

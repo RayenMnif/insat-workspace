@@ -1,7 +1,14 @@
 export const GRADES_KEY = 'insat-grades';
 export const LEGACY_MATH_KEY = 'mpi|Semester 1|Math Semester 1';
 
-// Move marks entered in the previous score-only inputs to their subject rows.
+// Subjects once listed in the wrong semester; saved marks still use the old key.
+const MOVED_ROWS = {
+  'mpi|Semester 1|Systèmes logiques': 'mpi|Semester 2|Systèmes logiques',
+  'mpi|Semester 2|Optique': 'mpi|Semester 1|Optique',
+  'mpi|Semester 2|Droit': 'mpi|Semester 1|Droit',
+};
+
+// Move marks saved under earlier keys to their current subject rows.
 export function migrateMpiScoreMarks(saved) {
   const rows = { ...saved.rows };
   const targets = {
@@ -13,6 +20,10 @@ export function migrateMpiScoreMarks(saved) {
   for (const [key, target] of Object.entries(targets)) {
     const oldKey = `mpi|score|${key}`;
     if (rows[oldKey]?.grade && !rows[target]?.grade) rows[target] = { ...rows[oldKey], coefficient: rows[target]?.coefficient || '1' };
+    delete rows[oldKey];
+  }
+  for (const [oldKey, target] of Object.entries(MOVED_ROWS)) {
+    if (rows[oldKey] && !rows[target]) rows[target] = rows[oldKey];
     delete rows[oldKey];
   }
   return { ...saved, rows };
@@ -83,6 +94,7 @@ export function parseSavedGrades(raw) {
     for (const [key, row] of Object.entries(value?.rows ?? {})) {
       if (typeof row?.grade === 'string' && typeof row?.coefficient === 'string') {
         saved.rows[key] = { grade: row.grade, coefficient: row.coefficient };
+        if (Array.isArray(row.parts)) saved.rows[key].parts = row.parts.map(String);
       }
     }
   } catch {
