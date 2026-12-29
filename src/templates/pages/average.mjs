@@ -1,6 +1,6 @@
 import { esc, pageHeader } from '../components.mjs';
 import { layout, webAppLd } from '../layout.mjs';
-import { singleYear, yearName } from './workspace.mjs';
+import { singleYear, subjectSemester, yearName } from './workspace.mjs';
 
 const THEORY = { DS: 0.3, Exam: 0.7 };
 const WITH_TP = { DS: 0.25, TP: 0.25, Exam: 0.5 };
@@ -42,7 +42,7 @@ export function mpiCalculatorSubjects(mpiSubjects) {
     ];
     const row = {
       title: subject.title,
-      semester: Number(subject.tags?.find((tag) => /^semester [12]$/.test(tag))?.slice(-1)) || undefined,
+      semester: subjectSemester(subject),
       ...MPI_GRADING[subject.slug],
     };
     return MPI_FOLLOW_UPS[subject.slug] ? [row, MPI_FOLLOW_UPS[subject.slug]] : [row];

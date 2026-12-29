@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { averagePage, contentYears, yearSections, homePage, fieldPage, fieldYearPage, fieldYears, fieldSectionPage } from '../src/templates/index.mjs';
+import { averagePage, contentYears, yearSections, homePage, fieldPage, fieldYearPage, fieldYears, fieldSectionPage, subjectPage } from '../src/templates/index.mjs';
 
 const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
-const [site, fields, drives] = await Promise.all([read('site'), read('fields'), read('drives')]);
+const [site, fields, drives, { subjects }] = await Promise.all([read('site'), read('fields'), read('drives'), read('subjects')]);
 
 test('directory links to every requested workspace', () => {
   const html = homePage({ site, fields, drives });
@@ -106,4 +106,12 @@ test('calculator shows GL2 but keeps the keys that saved marks use', () => {
   const html = averagePage({ site, fields });
   assert.match(html, /average-group-title">GL2 Semester 1 /);
   assert.match(html, /data-average-key="gl\|Year 2 · Semester 1\|/);
+});
+
+test('subject titles fit in 70 characters whatever the links mention', () => {
+  const links = ['Cours', 'TD', 'Examens', 'Corrigés'].map((title) => ({ title, url: 'https://example.test/' }));
+  for (const subject of subjects) {
+    const [, title] = subjectPage({ site, subject: { ...subject, links } }).match(/<title>([^<]*)</);
+    assert.ok(title.length <= 70, `${title} (${title.length})`);
+  }
 });

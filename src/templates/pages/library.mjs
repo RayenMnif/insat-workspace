@@ -67,9 +67,9 @@ export function subjectPage({ site, subject, category, related = [], videos = []
   const path = `subjects/${subject.slug}.html`;
   const semester = semesterName(subject);
   const ownVideos = subjectVideos(videos, subject);
-  // Search titles only name the document types that the links mention.
+  // Search titles only name document types that the links mention, at most 3 to stay within the build's 70 characters.
   const types = Object.keys(DOC_TYPES).filter((type) => subject.links.some((link) => DOC_TYPES[type].test(link.title)));
-  const title = `${subject.title} MPI${types.length ? `: ${types.join(', ')}` : semester ? `, ${semester.toLowerCase()}` : ''}`;
+  const title = `${subject.title} MPI${types.length ? `: ${types.slice(0, 3).join(', ')}` : semester ? `, ${semester.toLowerCase()}` : ''}`;
   const description = `${subject.title}, MPI at INSAT. ${subject.summary}`;
   const body = `${pageHeader({
     root: '../',
