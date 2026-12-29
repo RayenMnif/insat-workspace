@@ -1,6 +1,6 @@
 {
   "name": "INSAT Workspace",
-  "url": "https://rayenmnif.github.io/insat-workspace/",
+  "url": "https://insat-workspace.vercel.app/",
   "tagline": "Unofficial library by INSAT students",
   "description": "Google Drive and MEGA folders shared by INSAT students, with courses, exercises, past exams and videos sorted by program and subject.",
   "thanks": "Thanks to the INSAT students who contribute to this project.",

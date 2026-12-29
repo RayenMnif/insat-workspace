@@ -1,12 +1,11 @@
 # INSAT Workspace
 
-[![INSAT Workspace: courses, past exams, videos and shared drives](src/assets/img/og-image.png)](https://rayenmnif.github.io/insat-workspace/)
+[![INSAT Workspace: courses, past exams, videos and shared drives](src/assets/img/og-image.png)](https://insat-workspace.vercel.app/)
 
 Shared drives, courses, past exams and videos for students of INSAT (Institut National des Sciences Appliquées et de Technologie, Tunis), sorted by program and subject.
 
-**[Open the site](https://rayenmnif.github.io/insat-workspace/)** or **[suggest a drive](https://github.com/RayenMnif/insat-workspace/issues/new?template=add-drive.yml)**
+**[Open the site](https://insat-workspace.vercel.app/)** or **[suggest a drive](https://github.com/RayenMnif/insat-workspace/issues/new?template=add-drive.yml)**
 
-This project builds on [MPI-Ressources-workspace](https://github.com/MedAminHaffouz/MPI-Ressources-workspace) by [MedAminHaffouz](https://github.com/MedAminHaffouz), the original MPI resource site. Nearly all the MPI drives, links and videos here were first collected there. See [Credits](#credits).
 
 It is made by students and is not an official INSAT website.
 
@@ -125,16 +124,16 @@ Addresses from the original MPI site, such as `algo1.html` and `files.html`, red
 
 ## Deployment
 
-Every push to `master` runs the tests, builds the site and publishes it to GitHub Pages (`.github/workflows/deploy.yml`). A failed test or check stops the deployment.
+The site is deployed on Vercel (`vercel.json`). Every push to `master` triggers a Vercel deployment; pull requests get their own preview URL. `.github/workflows/ci.yml` runs the tests and checks the build on every push and pull request.
 
 <details>
-<summary>Set it up on a fork or a new domain</summary>
+<summary>Set it up on Vercel</summary>
 
-1. In **Settings → Pages**, set **Source** to **GitHub Actions**.
-2. Set the site address, including the trailing slash. Either change `url` in `src/data/site.json`, or add a repository variable named `SITE_URL` in **Settings → Secrets and variables → Actions**, which takes priority.
+1. Import the repository in the Vercel dashboard. Vercel reads the build command (`npm run build`) and output directory (`dist`) from `vercel.json`; the framework preset is Other.
+2. Set the site address, including the trailing slash. Either change `url` in `src/data/site.json` (default `https://insat-workspace.vercel.app/`), or add a `SITE_URL` environment variable in **Project Settings → Environment Variables**, which takes priority. Update it if Vercel gives the project a different domain.
 3. Change `repoUrl` in `src/data/site.json` so the footer and issue links point to your repository.
-4. Push to `master`, or start the workflow from the **Actions** tab.
-5. To help search engines find the site, add it to [Google Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters), then submit `sitemap.xml`. On a project page (`<user>.github.io/<repo>/`), crawlers don't read the site's own `robots.txt`, so submit the sitemap by hand.
+4. Deploy from the dashboard or push to `master`.
+5. To help search engines find the site, add it to [Google Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters), then submit `sitemap.xml`.
 
 </details>
 
