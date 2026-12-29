@@ -1,5 +1,5 @@
 import { esc, newIssueUrl, NEW_TAB, siteSearchForm } from './components.mjs';
-import { ICON_SPRITE, icon } from './icons.mjs';
+import { ICON_SPRITE, THEME_ICON, icon } from './icons.mjs';
 import { cleanUrl } from './url.mjs';
 
 const NAV = [
@@ -117,8 +117,7 @@ ${ICON_SPRITE}
     </nav>
     <div class="header-tools">
       <button class="icon-button theme-toggle" type="button" hidden data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
-        ${icon('sun', 'theme-icon-sun')}
-        ${icon('moon', 'theme-icon-moon')}
+        ${THEME_ICON}
       </button>
       ${headerSearch}
     </div>
