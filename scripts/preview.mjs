@@ -1,8 +1,9 @@
 // Local preview of dist/ with the same clean URLs Vercel serves.
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findFile } from './lib/find-file.mjs';
 
 const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const TYPES = {
@@ -19,33 +20,13 @@ const TYPES = {
   '.woff2': 'font/woff2',
 };
 
-async function findFile(pathname) {
-  const target = path.join(DIST, decodeURIComponent(pathname));
-  if (target !== DIST && !target.startsWith(DIST + path.sep)) return null;
-  try {
-    const info = await stat(target);
-    if (info.isDirectory()) {
-      const index = path.join(target, 'index.html');
-      await stat(index);
-      return index;
-    }
-    return target;
-  } catch {
-    try {
-      await stat(`${target}.html`);
-      return `${target}.html`;
-    } catch {
-      return null;
-    }
-  }
-}
-
 createServer(async (req, res) => {
-  const { pathname } = new URL(req.url, 'http://localhost');
-  const file = await findFile(pathname);
   try {
+    const { pathname } = new URL(req.url, 'http://localhost');
+    const target = path.join(DIST, decodeURIComponent(pathname));
+    const file = target.startsWith(DIST + path.sep) ? await findFile(target) : null;
     const body = await readFile(file ?? path.join(DIST, '404.html'));
-    res.writeHead(file ? 200 : 404, { 'content-type': TYPES[path.extname(file ?? '.html')] || 'application/octet-stream' });
+    res.writeHead(file ? 200 : 404, { 'content-type': TYPES[path.extname(file ?? '404.html')] || 'application/octet-stream' });
     res.end(body);
   } catch {
     res.writeHead(404, { 'content-type': 'text/plain' });

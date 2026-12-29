@@ -83,7 +83,7 @@ function initSiteSearch() {
     for (const { entry } of matches.slice(0, MAX_RESULTS)) fragment.append(resultItem(entry, query, root));
     listEl.append(fragment);
     moreEl.hidden = false;
-    moreEl.href = `${root}search.html?q=${encodeURIComponent(query)}`;
+    moreEl.href = `${root}search?q=${encodeURIComponent(query)}`;
     moreEl.textContent =
       matches.length > MAX_RESULTS
         ? `View all ${matches.length} results`

@@ -1,6 +1,7 @@
-import { stat, readFile, readdir } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { cleanUrl } from '../../src/templates/url.mjs';
+import { findFile } from './find-file.mjs';
 
 export async function listHtmlFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -57,26 +58,10 @@ export async function verifyInternalLinks(dist, baseUrl) {
         errors.push(`${path.relative(dist, file)}: ${raw} points outside dist`);
         continue;
       }
-      try {
-        const info = await stat(resolved);
-        if (info.isDirectory()) {
-          // Clean URLs prefer foo.html over a same-named directory without index.html.
-          try {
-            await stat(`${resolved}.html`);
-            resolved = `${resolved}.html`;
-          } catch {
-            resolved = path.join(resolved, 'index.html');
-            await stat(resolved);
-          }
-        }
-      } catch {
-        try {
-          await stat(`${resolved}.html`);
-          resolved = `${resolved}.html`;
-        } catch {
-          errors.push(`${path.relative(dist, file)}: broken link "${raw}"`);
-          continue;
-        }
+      resolved = await findFile(resolved);
+      if (!resolved) {
+        errors.push(`${path.relative(dist, file)}: broken link "${raw}"`);
+        continue;
       }
       if (fragment && resolved.endsWith('.html')) {
         const target = pages.get(resolved);
