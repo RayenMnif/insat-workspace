@@ -15,7 +15,7 @@ import {
   studySeconds,
   totalStats,
 } from '../src/scripts/timer-core.js';
-import { EMOTES, characterState, isDay, isRainy, isTired, season, studyStretch, touchEmote } from '../src/scripts/study-character.js';
+import { EMOTES, VIEWS, characterState, isDay, isRainy, isTired, nextView, season, studyStretch, touchEmote } from '../src/scripts/study-character.js';
 import { STUDY_CHARACTER } from '../src/templates/study-character.mjs';
 
 test('formatTime handles minutes and hours', () => {
@@ -139,6 +139,16 @@ test('the study scene turns to night at sunset, earlier in winter than in summer
 
 test('every emote of the study character is drawn', () => {
   for (const name of Object.values(EMOTES).flat()) assert.ok(STUDY_CHARACTER.includes(`data-emote-art="${name}"`), name);
+});
+
+test('the window goes from day to sunset to night, and round again', () => {
+  assert.deepEqual(VIEWS.map(nextView), ['sunset', 'night', 'day']);
+});
+
+test('every object of the study scene that can be clicked has a labelled button and a hover cue', () => {
+  const buttons = [...STUDY_CHARACTER.matchAll(/aria-label="([^"]+)" style="[^"]+" data-study-object="([^"]+)"/g)];
+  assert.deepEqual(buttons.map((match) => match[2]), ['window', 'lamp', 'laptop', 'mug', 'plant', 'book']);
+  for (const [, , name] of buttons) assert.ok(STUDY_CHARACTER.includes(`data-cue="${name}"`), name);
 });
 
 test('touching the study character quickly many times makes it dizzy, then angry', () => {

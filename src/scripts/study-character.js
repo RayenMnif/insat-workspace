@@ -2,6 +2,7 @@ import { makeIcon } from './search-ui.js';
 
 const HIDDEN_KEY = 'insat-study-character';
 const LOOK_KEY = 'insat-study-character-look';
+const WINDOW_KEY = 'insat-study-character-window';
 const CHEER_MS = { '': 2400, session: 3600, big: 6000 };
 const EMOTE_MS = 1800;
 
@@ -74,6 +75,14 @@ export function isDay(date) {
   return hoursFromNoon < 6.1 - 1.25 * Math.cos(((month + 0.32) / 12) * 2 * Math.PI);
 }
 
+// The views a click on the window goes through, in the order of a real evening.
+export const VIEWS = ['day', 'sunset', 'night'];
+
+export const nextView = (view) => VIEWS[(VIEWS.indexOf(view) + 1) % VIEWS.length];
+
+// How long each object moves after a click. A little over its animation in main.css.
+const PLAY_MS = { sip: 2700, steam: 2700, laptop: 1500, plant: 1700, book: 1000, face: 2100 };
+
 function load(key) {
   try {
     return localStorage.getItem(key);
@@ -102,6 +111,7 @@ export function initStudyCharacter(root) {
   let quickTouches = 0;
   let touchedAt = 0;
   let stretch = { start: 0, end: 0 };
+  const playing = new Map();
 
   function show(visible) {
     root.classList.toggle('is-off', !visible);
@@ -158,14 +168,68 @@ export function initStudyCharacter(root) {
     touches += 1;
   });
 
+  // Moves one object once. Objects do not wait for each other, and none of this touches the timer.
+  function play(name, restart = true) {
+    const moving = `is-playing-${name}`;
+    if (playing.has(name)) {
+      if (!restart) return;
+      clearTimeout(playing.get(name));
+      root.classList.remove(moving);
+      void touch.offsetWidth;
+    }
+    root.classList.add(moving);
+    playing.set(name, setTimeout(() => {
+      root.classList.remove(moving);
+      playing.delete(name);
+    }, PLAY_MS[name]));
+  }
+
+  const objects = Object.fromEntries([...root.querySelectorAll('[data-study-object]')].map((button) => [button.dataset.studyObject, button]));
+  const view = () => root.dataset.window || (root.classList.contains('is-day') ? 'day' : 'night');
+  // Until someone switches it, the lamp is on at night.
+  const isLampOn = () => (root.dataset.lamp ? root.dataset.lamp === 'on' : view() === 'night');
+  const showLamp = () => objects.lamp.setAttribute('aria-pressed', String(isLampOn()));
+
+  function setView(next) {
+    root.classList.add('is-window-moving');
+    root.dataset.window = next;
+    // A chosen view is always clear, so the sun or the stars can be seen.
+    root.classList.remove('is-raining');
+    save(WINDOW_KEY, next);
+    showLamp();
+  }
+
+  objects.window.addEventListener('click', () => setView(nextView(view())));
+  objects.lamp.addEventListener('click', () => {
+    root.dataset.lamp = isLampOn() ? 'off' : 'on';
+    showLamp();
+  });
+  // While typing, the mug stands on the desk and only steams. Otherwise it is in the hand.
+  objects.mug.addEventListener('click', () => play(root.dataset.state === 'focus' ? 'steam' : 'sip'));
+  objects.laptop.addEventListener('click', () => play('laptop'));
+  objects.book.addEventListener('click', () => play('book'));
+  objects.plant.addEventListener('click', () => play('plant'));
+  touch.addEventListener('click', () => play('face'));
+  // A mouse passing over is enough for these two. A finger only ever taps.
+  for (const [element, name] of [[objects.plant, 'plant'], [touch, 'face']]) {
+    element.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') play(name, false);
+    });
+  }
+
+  // theme.js says when someone switches the theme. Loading a page in the dark theme does not change the view.
+  document.addEventListener('insat-theme-switch', (event) => setView(event.detail === 'dark' ? 'night' : 'day'));
+
+  if (VIEWS.includes(load(WINDOW_KEY))) root.dataset.window = load(WINDOW_KEY);
   if (load(LOOK_KEY) === 'male') setLook('male');
   show(load(HIDDEN_KEY) !== 'hidden');
 
   function followDate() {
     const now = new Date();
     root.classList.toggle('is-day', isDay(now));
-    root.classList.toggle('is-raining', isRainy(now));
+    root.classList.toggle('is-raining', !root.dataset.window && isRainy(now));
     root.dataset.season = season(now);
+    showLamp();
   }
   followDate();
   setInterval(() => {

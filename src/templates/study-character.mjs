@@ -65,6 +65,19 @@ const SEASON_ART = {
 
 const variants = (attribute, art) => Object.entries(art).map(([name, drawing]) => `<g ${attribute}="${name}">${drawing}</g>`).join('');
 
+// What can be clicked in the scene, as [name, label, x, y, width, height] in the drawing's own units.
+// The buttons lie over the drawing, so the keyboard and screen readers reach them too.
+const OBJECTS = [
+  ['window', 'Change the view outside the window', 130, 24, 84, 62],
+  ['lamp', 'Desk lamp', 222, 62, 48, 62],
+  ['laptop', 'Laptop', 150, 88, 44, 38],
+  ['mug', 'Take a sip', 108, 80, 30, 32],
+  ['plant', 'Plant', 272, 92, 30, 26],
+  ['book', 'Book', 268, 118, 36, 22],
+];
+
+const objectButton = ([name, label, x, y, width, height]) => `<button class="study-object" type="button" aria-label="${label}" style="--x:${x};--y:${y};--w:${width};--h:${height}" data-study-object="${name}"></button>`;
+
 // One whole character. Both are always in the page, one on top of the other, so switching only fades between them.
 function person(look) {
   const { sleeve, farSleeve, body, hair, neck } = LOOKS[look];
@@ -97,7 +110,7 @@ function person(look) {
             <path d="M80 102 100 122" stroke="${sleeve}" stroke-width="12" stroke-linecap="round"/>
             <g class="scene-forearm">
               <g class="scene-held-mug">
-                <g class="scene-drink">
+                <g class="scene-drink" data-cue="mug">
                   <g class="scene-steam" fill="none" stroke="#f0e6d2" stroke-width="2" stroke-linecap="round"><path d="M145 97c-3-4 3-6 0-10"/><path d="M151 96c-3-4 3-6 0-10"/></g>
                   <path d="M141 101h14v11a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4z" fill="#a63a34"/>
                 </g>
@@ -112,13 +125,14 @@ function person(look) {
 }
 
 // The study character on the timer page. study-character.js sets data-state to idle, focus or break,
-// data-look to female or male, is-day while the sun is up, and --done to today's focus sessions; main.css poses and animates each part. Seen from the side, so leaning in and sitting back both read clearly.
+// data-look to female or male, is-day while the sun is up, --done to today's focus sessions, data-window and data-lamp once someone picks a view or switches the lamp, and is-playing-<object> while a clicked object moves; main.css poses and animates each part. Seen from the side, so leaning in and sitting back both read clearly.
 export const STUDY_CHARACTER = `<div class="study-character" data-study-character data-state="idle" data-look="female">
   <svg class="study-scene" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="scene-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c27a" stop-opacity="0.5"/><stop offset="1" stop-color="#e9c27a" stop-opacity="0.06"/></linearGradient>
       <radialGradient id="scene-halo"><stop offset="0" stop-color="#e9c27a" stop-opacity="0.32"/><stop offset="1" stop-color="#e9c27a" stop-opacity="0"/></radialGradient>
       <linearGradient id="scene-screen" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#cfe0ea" stop-opacity="0.3"/><stop offset="0.9" stop-color="#cfe0ea" stop-opacity="0"/></linearGradient>
+      <linearGradient id="scene-glow" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#eaf8ff" stop-opacity="0.45"/><stop offset="0.9" stop-color="#eaf8ff" stop-opacity="0"/></linearGradient>
       <linearGradient id="scene-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" ${lit('#0b1522', '#1d2a5c', '#51579a', '#7fb0d2', '#64aadb')}/><stop offset="0.55" ${lit('#14253a', '#54467f', '#d0647c', '#f0d6a8', '#9dcdea')}/><stop offset="1" ${lit('#1d3449', '#c0697a', '#ffb14e', '#ffc56e', '#dceff7')}/></linearGradient>
       <radialGradient id="scene-sun-halo"><stop offset="0" stop-color="#fff0b8" stop-opacity="0.95"/><stop offset="0.3" stop-color="#ffc868" stop-opacity="0.5"/><stop offset="1" stop-color="#ff9a4a" stop-opacity="0"/></radialGradient>
       <radialGradient id="scene-sunlight" gradientUnits="userSpaceOnUse" cx="172" cy="62" r="150"><stop offset="0" stop-color="#ffc27a" stop-opacity="0.75"/><stop offset="0.45" stop-color="#ff9d5c" stop-opacity="0.3"/><stop offset="1" stop-color="#ff8a4a" stop-opacity="0"/></radialGradient>
@@ -132,7 +146,7 @@ export const STUDY_CHARACTER = `<div class="study-character" data-study-characte
       <path d="M-10 182H314V202H-10z" ${lit('#15212b', '#343752', '#8c6262', '#bfa688', '#aebfc9')}/>
       <path class="scene-sunlight" d="M-10 12H314V182H-10z" fill="url(#scene-sunlight)"/>
 
-      <g class="scene-window">
+      <g class="scene-window" data-cue="window">
         <g clip-path="url(#scene-pane)">
           <path d="M130 24h84v47h-84z" fill="url(#scene-sky)"/>
           <g clip-path="url(#scene-above-sea)">
@@ -164,7 +178,8 @@ export const STUDY_CHARACTER = `<div class="study-character" data-study-characte
 
       <g class="scene-lamp-switch"><g class="scene-lamp-light">
         <circle cx="236" cy="92" r="56" fill="url(#scene-halo)"/>
-        <path d="M226 80 250 88 262 126H188z" fill="url(#scene-light)"/>
+        <path d="M226 80 250 88 262 126H156z" fill="url(#scene-light)"/>
+        <ellipse cx="238" cy="85" rx="11" ry="3.5" transform="rotate(18 238 85)" fill="#fff0bd"/>
       </g></g>
 
       <g fill="none" stroke="#3b5161" stroke-linecap="round" stroke-linejoin="round">
@@ -177,31 +192,41 @@ export const STUDY_CHARACTER = `<div class="study-character" data-study-characte
       <path d="M144 130V182M292 130V182" stroke="#6b4f3a" stroke-width="5"/>
       <rect x="126" y="126" width="178" height="6" rx="2" fill="#8a6748"/>
 
-      <rect x="272" y="118" width="30" height="8" rx="1.5" fill="#8f2a28"/>
+      <g data-cue="book"><g class="scene-red-book">
+        <path class="scene-bookmark" d="M273 120.5h-7l1.8 1.7-1.8 1.7h7z" fill="#d8b981"/>
+        <rect x="272" y="118" width="30" height="8" rx="1.5" fill="#8f2a28"/>
+      </g></g>
       <rect class="scene-book" style="--book:1" x="275" y="111" width="25" height="7" rx="1.5" fill="#e9dfcc"/>
       <rect class="scene-book" style="--book:2" x="273" y="104" width="27" height="7" rx="1.5" fill="#ad9261"/>
       <rect class="scene-book" style="--book:3" x="276" y="97" width="24" height="7" rx="1.5" fill="#4f7f9b"/>
       <rect class="scene-book" style="--book:4" x="274" y="90" width="26" height="7" rx="1.5" fill="#7f9b6d"/>
-      <g class="scene-plant">
+      <g class="scene-plant"><g data-cue="plant">
         <g class="scene-leaves">
           <path d="M287 109C287 101 282 98 278 98 278 104 282 109 287 109zM287 109C287 100 292 95 297 95 297 102 293 109 287 109z" fill="#7f9b6d"/>
           <g class="scene-flower"><path d="M287 109V94" stroke="#7f9b6d" stroke-width="1.5"/><path d="M287 89v6M284 92h6" stroke="#e88aa0" stroke-width="3.5" stroke-linecap="round"/><circle cx="287" cy="92" r="1.5" fill="#ffd98a"/></g>
         </g>
         <path d="M281 118V109h12v9z" fill="#b5654a"/>
+      </g></g>
+
+      <g data-cue="lamp">
+        <path d="M252 125h16M260 124 268 96 246 74" fill="none" stroke="#d8b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M238 66 254 72 252 89 224 80z" fill="#d8b981"/>
       </g>
 
-      <g fill="none" stroke="#d8b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M252 125h16M260 124 268 96 246 74"/></g>
-      <path d="M238 66 254 72 252 89 224 80z" fill="#d8b981"/>
-
-      <g class="scene-desk-mug">
+      <g class="scene-desk-mug"><g data-cue="mug">
+        <g class="scene-puff" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M207 107c-4-5 4-8 0-13"/><path d="M212 105c-4-5 4-8 0-13"/><path d="M217 107c-4-5 4-8 0-13"/></g>
         <g class="scene-steam" fill="none" stroke="#f0e6d2" stroke-width="2" stroke-linecap="round"><path d="M209 108c-3-4 3-6 0-10"/><path d="M215 107c-3-4 3-6 0-10"/></g>
         <path d="M218 115h3a3.5 3.5 0 0 1 0 7h-3" fill="none" stroke="#a63a34" stroke-width="2.5"/>
         <path d="M205 112h14v10a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4z" fill="#a63a34"/>
-      </g>
+      </g></g>
 
       <path class="scene-screen-light" d="M181 98 176 121 112 100 118 74z" fill="url(#scene-screen)"/>
-      <path d="M146 124h32" stroke="#9fb0bb" stroke-width="4" stroke-linecap="round"/>
-      <path class="scene-laptop-lid" d="M178 123 187 93" stroke="#c3d0d8" stroke-width="4" stroke-linecap="round"/>
+      <path class="scene-screen-glow" d="M181 98 176 121 112 100 118 74z" fill="url(#scene-glow)"/>
+      <g data-cue="laptop">
+        <path d="M146 124h32" stroke="#9fb0bb" stroke-width="4" stroke-linecap="round"/>
+        <path class="scene-laptop-lid" d="M178 123 187 93" stroke="#c3d0d8" stroke-width="4" stroke-linecap="round"/>
+        <path class="scene-screen-edge" d="M176.5 119 184 94" stroke="#eaf8ff" stroke-width="2" stroke-linecap="round"/>
+      </g>
 
       ${person('female')}
       ${person('male')}
@@ -209,12 +234,18 @@ export const STUDY_CHARACTER = `<div class="study-character" data-study-characte
         <path d="M67 40 73 50 60 45z" fill="#fff"/>
         <circle cx="56" cy="34" r="14" fill="#fff"/>
         <g transform="translate(56 34)">${variants('data-emote-art', EMOTE_ART)}</g>
+      </g>
+      <g class="scene-notes">
+        <path d="M92 36v-8l7-1.6v7.6M92 30.6l7-1.6" fill="none" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M108 40v-8l4 2.6" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M80 34v-8l4 2.6" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </g></g>
       <g class="scene-confetti">${CONFETTI}</g>
       <path class="scene-shade" d="M-10 12H314V202H-10z" fill="url(#scene-shade)"/>
     </g>
   </svg>
   <button class="study-touch" type="button" aria-label="Say hi to the study character" data-study-touch></button>
+  <div class="study-objects">${OBJECTS.map(objectButton).join('')}</div>
   <button class="study-character-toggle" type="button" data-study-toggle>${icon('eye-off')}<span class="visually-hidden">Hide study character</span></button>
   <div class="study-looks" role="group" aria-label="Study character">
     <button type="button" data-study-look="male" aria-pressed="false"><span aria-hidden="true">♂\uFE0E</span> Male</button>

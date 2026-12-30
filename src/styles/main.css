@@ -1401,9 +1401,26 @@ nav > .toc {
   --sun: 1;
 }
 
+/* A view picked by clicking the window wins over the real time of day. */
+.study-character[data-window="day"] {
+  --sun: 1;
+}
+
+.study-character[data-window="sunset"] {
+  --sun: 0.66;
+}
+
+.study-character[data-window="night"] {
+  --sun: 0;
+}
+
 /* Only a page that is open at sunset or sunrise plays it, never a page load. */
 .study-character.is-sun-moving {
   transition: --sun 14s cubic-bezier(0.3, 0.1, 0.7, 0.9);
+}
+
+.study-character.is-window-moving {
+  transition: --sun 1.6s cubic-bezier(0.4, 0, 0.3, 1);
 }
 
 .study-scene {
@@ -1428,8 +1445,50 @@ nav > .toc {
   background: none;
 }
 
+/* Buttons over the objects, placed in the drawing's own units (320 by 180, moved by 8 and -14). */
+.study-objects {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  pointer-events: none;
+}
+
+.study-object {
+  --up: 0;
+  position: absolute;
+  top: calc((var(--y) - 14 - var(--up)) / 180 * 100%);
+  left: calc((var(--x) + 8) / 320 * 100%);
+  width: calc(var(--w) / 320 * 100%);
+  height: calc(var(--h) / 180 * 100%);
+  padding: 0;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  pointer-events: auto;
+}
+
+/* The mug is on the desk while typing, and in the hand otherwise. */
+[data-state="focus"] [data-study-object="mug"] {
+  left: calc(208 / 320 * 100%);
+  top: calc(82 / 180 * 100%);
+  width: calc(26 / 320 * 100%);
+}
+
+/* The plant stands on the pile of books. */
+[data-study-object="plant"] {
+  --up: calc(var(--done, 0) * 7);
+}
+
+/* No coffee before sunset in Ramadan. */
+.is-day[data-season="ramadan"] [data-study-object="mug"] {
+  display: none;
+}
+
 /* Dark on the day scene, light on the night one. */
 .study-touch,
+.study-object,
 .study-character-toggle {
   color: color-mix(in srgb, #263a48 clamp(0%, (var(--sun) - 0.42) * 1000%, 100%), #b9c3ca);
 }
@@ -1461,6 +1520,11 @@ nav > .toc {
   opacity: 1;
 }
 
+.study-object:focus-visible {
+  outline-color: currentColor;
+  outline-offset: 0;
+}
+
 .study-touch:focus-visible,
 .study-character:not(.is-off) .study-character-toggle:focus-visible {
   outline-color: currentColor;
@@ -1469,6 +1533,7 @@ nav > .toc {
 
 .study-character.is-off .study-scene,
 .study-character.is-off .study-touch,
+.study-character.is-off .study-objects,
 .study-character.is-off .study-looks {
   display: none;
 }
@@ -1667,6 +1732,10 @@ nav > .toc {
   opacity: 1;
 }
 
+[data-state="break"] .scene-screen-light {
+  opacity: 0.5;
+}
+
 .scene-lamp-light {
   opacity: 0.6;
 }
@@ -1677,6 +1746,11 @@ nav > .toc {
 
 [data-state="break"] .scene-lamp-light {
   opacity: 0.3;
+}
+
+/* Switched on by hand: always bright enough to see, even by day. */
+[data-lamp="on"] .scene-lamp-light {
+  opacity: 1;
 }
 
 /* Everything below follows --sun: day at 1, golden hour near 0.75, the sun meets the sea near 0.6 and is gone by 0.38,
@@ -1733,10 +1807,13 @@ stop.scene-lit {
 
 .scene-cloud {
   transform: translateX(calc((1 - var(--sun)) * 14px));
+  animation: scene-drift 26s ease-in-out infinite alternate;
 }
 
 .scene-cloud + .scene-cloud {
   transform: translateX(calc((1 - var(--sun)) * -20px));
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
 }
 
 .scene-moon {
@@ -1744,9 +1821,16 @@ stop.scene-lit {
   transform: translateY(calc(min(var(--sun) * 6, 1) * 10px));
 }
 
-/* The stars come out one after another. */
+/* The stars come out one after another, and twinkle. */
 .scene-star {
-  opacity: clamp(0, (var(--star-at, 0.3) - var(--sun)) * 8, 0.75);
+  --shine: clamp(0, (var(--star-at, 0.3) - var(--sun)) * 8, 0.85);
+  opacity: var(--shine);
+  animation: scene-twinkle 3.4s ease-in-out infinite;
+}
+
+.scene-star:nth-child(even) {
+  animation-duration: 4.6s;
+  animation-delay: -2s;
 }
 
 .scene-star:nth-child(2) {
@@ -1767,11 +1851,31 @@ stop.scene-lit {
 
 /* The room gets dark after the sun has set, until the lamp is switched on. */
 .scene-shade {
-  opacity: min(clamp(0, (0.6 - var(--sun)) * 2.6, 1), clamp(0, (var(--sun) - 0.14) * 22, 1));
+  opacity: min(clamp(0, (0.6 - var(--sun)) * 2.6, 1), clamp(0, clamp(0, (var(--sun) - 0.14) * 22, 1) - var(--lamp) * 0.8, 1));
+}
+
+/* The night sky switches the lamp on by itself. A click adds or takes away. */
+@property --lamp {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
 }
 
 .scene-lamp-switch {
-  opacity: clamp(0, (0.185 - var(--sun)) * 22, 1);
+  opacity: clamp(0, clamp(0, (0.185 - var(--sun)) * 22, 1) + var(--lamp), 1);
+}
+
+.scene-lamp-switch,
+.scene-shade {
+  transition: --lamp 450ms ease-out;
+}
+
+[data-lamp="on"] :is(.scene-lamp-switch, .scene-shade) {
+  --lamp: 1;
+}
+
+[data-lamp="off"] :is(.scene-lamp-switch, .scene-shade) {
+  --lamp: -1;
 }
 
 .scene-laptop-lid {
@@ -1782,8 +1886,8 @@ stop.scene-lit {
   stroke: color-mix(in srgb, #fff calc(var(--sun) * 100%), #f0e6d2);
 }
 
-.is-day .scene-pulse {
-  stroke: #830709;
+.scene-pulse {
+  stroke: color-mix(in srgb, #830709 calc(var(--sun) * 100%), #d8b981);
 }
 
 .scene-hand-near,
@@ -2078,6 +2182,211 @@ stop.scene-lit {
 
 [data-party="big"] .scene-bubble {
   animation-duration: 6s;
+}
+
+/* Objects that can be clicked. Each one grows and lights up a little under the mouse.
+   Their movements use rotate, translate and scale, so they add to the poses above, which use transform. */
+[data-cue] {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: scale 200ms ease, filter 200ms ease;
+}
+
+[data-cue="window"] {
+  transform-origin: center;
+}
+
+@media (hover: hover) {
+  .study-object:hover {
+    cursor: pointer;
+  }
+
+  .study-character:has([data-study-object="lamp"]:hover) [data-cue="lamp"],
+  .study-character:has([data-study-object="laptop"]:hover) [data-cue="laptop"],
+  .study-character:has([data-study-object="mug"]:hover) [data-cue="mug"],
+  .study-character:has([data-study-object="plant"]:hover) [data-cue="plant"],
+  .study-character:has([data-study-object="book"]:hover) [data-cue="book"] {
+    scale: 1.07;
+    filter: brightness(1.12);
+  }
+
+  .study-character:has([data-study-object="window"]:hover) [data-cue="window"] {
+    scale: 1.02;
+    filter: brightness(1.06);
+  }
+
+  /* Brighter when the light is low, a little dimmer when it is full. */
+  .study-character:has([data-study-object="lamp"]:hover) .scene-lamp-light {
+    opacity: 0.8;
+    transition-duration: 250ms;
+  }
+
+  .study-character:has([data-study-object="laptop"]:hover) :is(.scene-screen-glow, .scene-screen-edge) {
+    opacity: 0.45;
+  }
+}
+
+.scene-screen-glow,
+.scene-screen-edge {
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+[data-state="focus"] .scene-screen-edge {
+  opacity: 0.7;
+}
+
+.is-playing-laptop :is(.scene-screen-glow, .scene-screen-edge) {
+  animation: scene-screen-glow 1.4s ease-in-out;
+}
+
+.scene-puff {
+  stroke: color-mix(in srgb, #fff calc(var(--sun) * 100%), #f0e6d2);
+}
+
+.scene-puff path,
+.scene-notes path {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.is-playing-steam .scene-puff path {
+  animation: scene-puff 1.9s ease-out both;
+}
+
+.is-playing-steam .scene-puff path:nth-child(2) {
+  animation-delay: 300ms;
+}
+
+.is-playing-steam .scene-puff path:nth-child(3) {
+  animation-delay: 600ms;
+}
+
+/* A sip: the arm folds up to the mouth, and the mug tips. A finished session needs the arms, so it wins. */
+.is-playing-sip:not(.is-cheering) .scene-arm {
+  animation: scene-sip-arm 2.6s ease-in-out;
+}
+
+.is-playing-sip:not(.is-cheering) .scene-forearm {
+  animation: scene-sip-forearm 2.6s ease-in-out;
+}
+
+.is-playing-sip:not(.is-cheering) .scene-held-mug {
+  animation: scene-sip-mug 2.6s ease-in-out;
+}
+
+.is-playing-plant .scene-leaves {
+  animation: scene-sway 1.6s ease-in-out;
+}
+
+.is-playing-book .scene-red-book {
+  animation: scene-nudge 900ms ease-in-out;
+}
+
+.scene-bookmark {
+  transform-origin: 273px 122px;
+}
+
+.is-playing-book .scene-bookmark {
+  animation: scene-bookmark 900ms ease-in-out;
+}
+
+.is-playing-face:not(.is-tired) .scene-eye-open {
+  animation: scene-quick-blink 500ms ease-in-out;
+}
+
+.scene-mouth {
+  transform-origin: 101px 77px;
+}
+
+.is-playing-face:not(.is-tired, [data-emote="angry"]) .scene-mouth {
+  animation: scene-smile 900ms ease-in-out;
+}
+
+/* Music from the headphones, while working. */
+.scene-notes {
+  stroke: color-mix(in srgb, #263a48 clamp(0%, (var(--sun) - 0.42) * 1000%, 100%), #f0e6d2);
+}
+
+.is-playing-face[data-state="focus"] .scene-notes path {
+  animation: scene-note 1.5s ease-out both;
+}
+
+.is-playing-face[data-state="focus"] .scene-notes path:nth-child(2) {
+  animation-delay: 250ms;
+}
+
+.is-playing-face[data-state="focus"] .scene-notes path:nth-child(3) {
+  animation-delay: 500ms;
+}
+
+@keyframes scene-twinkle {
+  50% { opacity: calc(var(--shine) * 0.35); }
+}
+
+@keyframes scene-drift {
+  from { translate: -5px; }
+  to { translate: 7px; }
+}
+
+@keyframes scene-screen-glow {
+  30% { opacity: 1; }
+  55% { opacity: 0.5; }
+  75% { opacity: 0.9; }
+}
+
+@keyframes scene-puff {
+  0% { opacity: 0; translate: 0 5px; }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; translate: 0 -13px; scale: 1.15; }
+}
+
+@keyframes scene-sip-arm {
+  32%, 62% { transform: rotate(22deg); }
+}
+
+@keyframes scene-sip-forearm {
+  32%, 62% { transform: rotate(-76deg); }
+}
+
+@keyframes scene-sip-mug {
+  32% { transform: rotate(46deg); }
+  46%, 58% { transform: rotate(30deg); }
+}
+
+@keyframes scene-sway {
+  15% { rotate: 9deg; }
+  35% { rotate: -7deg; }
+  55% { rotate: 5deg; }
+  75% { rotate: -2.5deg; }
+}
+
+@keyframes scene-nudge {
+  30% { translate: -2.5px; }
+  60% { translate: 1px; }
+}
+
+@keyframes scene-bookmark {
+  20% { rotate: 22deg; }
+  45% { rotate: -18deg; }
+  70% { rotate: 9deg; }
+}
+
+@keyframes scene-quick-blink {
+  25%, 75% { transform: scaleY(0.1); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes scene-smile {
+  35% { translate: 0 -1px; scale: 1.35 1.6; }
+  70% { translate: 0; scale: 1.15 1.2; }
+}
+
+@keyframes scene-note {
+  0% { opacity: 0; translate: -4px 8px; scale: 0.6; }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; translate: 5px -12px; rotate: 10deg; }
 }
 
 @keyframes scene-breathe {

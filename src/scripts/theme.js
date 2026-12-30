@@ -44,6 +44,8 @@
     button.addEventListener('click', () => {
       theme = theme === 'dark' ? 'light' : 'dark';
       animate(() => applyTheme(theme));
+      // The study character's window follows.
+      document.dispatchEvent(new CustomEvent('insat-theme-switch', { detail: theme }));
       try {
         localStorage.setItem(key, theme);
       } catch {

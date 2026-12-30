@@ -22,7 +22,9 @@ function setup(saved = null, storageBlocked = false) {
     setItem: (key, value) => { saved = value; },
     removeItem: () => { saved = null; },
   };
+  const switches = [];
   const document = {
+    dispatchEvent: (event) => { switches.push(event.detail); },
     documentElement: {
       setAttribute: (key, value) => attributes.set(key, value),
       removeAttribute: (key) => attributes.delete(key),
@@ -35,6 +37,7 @@ function setup(saved = null, storageBlocked = false) {
     },
   };
   const context = {
+    CustomEvent,
     document,
     window: { addEventListener: (name, handler) => { windowEvents[name] = handler; } },
     get localStorage() {
@@ -44,7 +47,7 @@ function setup(saved = null, storageBlocked = false) {
   };
   runInNewContext(script, context);
   events.DOMContentLoaded();
-  return { attributes, events, windowEvents, button, meta, saved: () => saved };
+  return { attributes, events, windowEvents, button, meta, switches, saved: () => saved };
 }
 
 test('theme defaults to light and toggles with the icon button', () => {
@@ -69,6 +72,15 @@ test('saved dark theme is restored', () => {
   const state = setup('dark');
   assert.equal(state.attributes.get('data-theme'), 'dark');
   assert.equal(state.button.attributes['aria-pressed'], 'true');
+});
+
+test('only a click on the theme button tells the study character', () => {
+  const state = setup('dark');
+  state.windowEvents.pageshow();
+  assert.deepEqual(state.switches, []);
+  state.events.click();
+  state.events.click();
+  assert.deepEqual(state.switches, ['light', 'dark']);
 });
 
 test('page restore reapplies the saved theme over stale markup', () => {
