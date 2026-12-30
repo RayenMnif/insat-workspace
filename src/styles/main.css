@@ -1391,6 +1391,10 @@ nav > .toc {
   position: relative;
   max-width: 24rem;
   margin: 1.75rem auto 0;
+  /* No text cursor on the character, even with the browser’s caret browsing (F7) on. */
+  caret-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .study-character.is-day {
