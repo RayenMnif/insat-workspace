@@ -38,10 +38,10 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --accent: #f0857e;
-  --accent-strong: #f7aaa4;
-  --button: #a8242a;
-  --button-hover: #bd3138;
+  --accent: #ff4f4f;
+  --accent-strong: #ff7672;
+  --button: #830709;
+  --button-hover: #9c1c22;
   --olive: #a3c48f;
   --heading: #f1f4f6;
   --paper: #14191d;
@@ -51,7 +51,7 @@
   --border: #303a42;
   --border-strong: #6f7e89;
   --focus: #d8b981;
-  --selection: rgba(240, 133, 126, 0.28);
+  --selection: rgba(255, 79, 79, 0.28);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
