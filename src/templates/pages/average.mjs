@@ -1,4 +1,5 @@
 import { esc, pageHeader } from '../components.mjs';
+import { icon } from '../icons.mjs';
 import { layout, pageScript, webAppLd } from '../layout.mjs';
 import { fieldYears, singleYear, subjectSemester, yearName } from './workspace.mjs';
 
@@ -138,7 +139,7 @@ export function averagePage({ site, fields = [], mpiSubjects = [], grading = {} 
       ${yearBars}
       <p class="meta">Coefficients are filled in for ${esc(new Intl.ListFormat('en', { type: 'conjunction' }).format(gradedNames))}. Enter your DS, TP and exam marks where they are shown, or type the subject mark directly. Tick TP if the subject has one. For other programs, coefficients start at 1, so enter your own. Subjects without a mark are ignored. Your marks are saved in this browser only.</p>
       ${panels}
-      <button class="btn btn-secondary" type="button" data-average-reset>Reset marks</button>
+      <button class="btn btn-secondary" type="button" data-average-reset>${icon('refresh')}Reset marks</button>
     </section>
 
     <aside class="average-result" data-bottom-bar aria-labelledby="average-result-title">
