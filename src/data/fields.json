@@ -244,7 +244,34 @@
       }
     }
   },
-  { "id": "ch", "name": "CH", "nameFr": "Chimie industrielle", "group": "engineering", "description": "Industrial Chemical Engineering" },
+  { "id": "ch", "name": "CH", "nameFr": "Chimie industrielle", "group": "engineering", "description": "Industrial Chemical Engineering",
+    "libraries": {
+      "2": {
+        "drives": [
+          {"title":"CH2 drive - SD (2023-2024)","url":"https://drive.google.com/drive/folders/1beMIE5k-Q24ufV0aNrSrvFonk9Lrt7Qg?usp=drive_link"},
+          {"title":"CH2 2019/2020","url":"https://drive.google.com/drive/folders/1engr_Fo0aS2CViPTsERfr2X-yNg8ml0N"}
+        ]
+      },
+      "3": {
+        "drives": [
+          {"title":"CH3-SD(2024-2025)","url":"https://drive.google.com/drive/folders/1b_BrS5SGoaZ1qVknAtZKt6_t0cvd4VL7?usp=drive_link"},
+          {"title":"CH3 2020/2021","url":"https://drive.google.com/drive/folders/13F3KrQWKhd_XkGGBdFlnoKTSskt2A9K8"}
+        ]
+      },
+      "4": {
+        "drives": [
+          {"title":"CH4-SD(2025-2026)","url":"https://drive.google.com/drive/folders/1w7IW4qHHgASMfwmqdF94IL1fx6xGzPap?usp=drive_link"},
+          {"title":"CH4_26/27","url":"https://drive.google.com/drive/folders/1DVpTLo4FqkrPgsv6wHXXz0XKhIMYVixh?usp=drive_link"},
+          {"title":"CH4 21-22","url":"https://drive.google.com/drive/folders/15G134TrRQrSc7tU0ZSmu8lfA7zn2hjm1"}
+        ]
+      },
+      "5": {
+        "drives": [
+          {"title":"CH5 22-23","url":"https://drive.google.com/drive/folders/1vzEHrBRbi5FIAwJnTNao1VKCmflpt87l"}
+        ]
+      }
+    }
+  },
   { "id": "bio", "name": "BIO", "nameFr": "Biologie industrielle", "group": "engineering", "description": "Industrial Biological Engineering",
     "subjects": [
       {"title":"Biochimie métabolique","year":2,"semester":1},
