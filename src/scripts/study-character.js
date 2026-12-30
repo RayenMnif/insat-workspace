@@ -10,6 +10,14 @@ export function characterState({ pomodoro = false, mode = 'work', countdown = fa
   return countdown || free ? 'focus' : 'idle';
 }
 
+// shortcut: sunrise and sunset are for Tunis, within about 20 minutes, read on the device's clock. Use real coordinates if that ever matters.
+export function isDay(date) {
+  const month = date.getMonth() + date.getDate() / 31;
+  const hoursFromNoon = Math.abs(date.getHours() + date.getMinutes() / 60 - 12.3);
+  // Half the day's length: 4.85 hours at the winter solstice, 7.35 at the summer one.
+  return hoursFromNoon < 6.1 - 1.25 * Math.cos(((month + 0.32) / 12) * 2 * Math.PI);
+}
+
 function load(key) {
   try {
     return localStorage.getItem(key);
@@ -73,6 +81,13 @@ export function initStudyCharacter(root) {
 
   if (load(LOOK_KEY) === 'male') setLook('male');
   show(load(HIDDEN_KEY) !== 'hidden');
+
+  const followSun = () => root.classList.toggle('is-day', isDay(new Date()));
+  followSun();
+  setInterval(() => {
+    root.classList.add('is-sun-moving');
+    followSun();
+  }, 60_000);
 
   function cheer() {
     // A timer often ends in a background tab: wait until someone can see it.

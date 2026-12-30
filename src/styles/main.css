@@ -1378,11 +1378,28 @@ nav > .toc {
   font-weight: 600;
 }
 
+/* How high the sun is, from 0 at night to 1 by day. */
+@property --sun {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 /* Study character: data-state poses it, and only transforms and opacity move. */
 .study-character {
+  --sun: 0;
   position: relative;
   max-width: 24rem;
   margin: 1.75rem auto 0;
+}
+
+.study-character.is-day {
+  --sun: 1;
+}
+
+/* Only a page that is open at sunset or sunrise plays it, never a page load. */
+.study-character.is-sun-moving {
+  transition: --sun 14s cubic-bezier(0.3, 0.1, 0.7, 0.9);
 }
 
 .study-scene {
@@ -1407,7 +1424,7 @@ nav > .toc {
   border: 0;
   border-radius: 0.5rem;
   background: none;
-  color: #b9c3ca;
+  color: color-mix(in srgb, #263a48 clamp(0%, (var(--sun) - 0.42) * 1000%, 100%), #b9c3ca);
   font-size: 0.875rem;
   opacity: 0.65;
 }
@@ -1422,7 +1439,7 @@ nav > .toc {
 }
 
 .study-character:not(.is-off) .study-character-toggle:focus-visible {
-  outline-color: #d8b981;
+  outline-color: currentColor;
   outline-offset: -4px;
 }
 
@@ -1637,6 +1654,113 @@ nav > .toc {
   opacity: 0.3;
 }
 
+/* Everything below follows --sun: day at 1, golden hour near 0.75, the sun meets the sea near 0.6 and is gone by 0.38,
+   blue hour near 0.2, night at 0. A sunrise is the same way back. */
+.scene-lit {
+  --lit: color-mix(in srgb, var(--light-4) clamp(0%, (var(--sun) - 0.78) * 460%, 100%),
+    color-mix(in srgb, var(--light-3) clamp(0%, (var(--sun) - 0.52) * 380%, 100%),
+    color-mix(in srgb, var(--light-2) clamp(0%, (var(--sun) - 0.22) * 360%, 100%),
+    color-mix(in srgb, var(--light-1) clamp(0%, var(--sun) * 500%, 100%), var(--light-0)))));
+}
+
+path.scene-lit {
+  fill: var(--lit);
+}
+
+rect.scene-lit {
+  stroke: var(--lit);
+}
+
+stop.scene-lit {
+  stop-color: var(--lit);
+}
+
+/* A low sun looks bigger, and pushes golden light into the room. */
+.scene-sun {
+  transform: translateY(calc((1 - var(--sun)) * 68px)) scale(calc(1.3 - var(--sun) * 0.3));
+  transform-origin: 186px 40px;
+}
+
+.scene-sun-halo {
+  opacity: min(clamp(0.35, (1 - var(--sun)) * 3, 1), var(--sun) * 3.5);
+}
+
+.scene-sunlight {
+  opacity: min(clamp(0, (1 - var(--sun)) * 3, 1), clamp(0, (var(--sun) - 0.2) * 3.2, 1));
+}
+
+.scene-glitter {
+  opacity: min(clamp(0, (0.95 - var(--sun)) * 3, 0.9), clamp(0, (var(--sun) - 0.3) * 6, 1));
+}
+
+.scene-glitter path {
+  transform-origin: 188px 0;
+  animation: scene-glitter 1.6s ease-in-out infinite alternate;
+}
+
+.scene-glitter path:nth-child(even) {
+  animation-delay: -1.1s;
+}
+
+.scene-clouds {
+  opacity: clamp(0.25, var(--sun) * 4, 0.92);
+}
+
+.scene-cloud {
+  transform: translateX(calc((1 - var(--sun)) * 14px));
+}
+
+.scene-cloud + .scene-cloud {
+  transform: translateX(calc((1 - var(--sun)) * -20px));
+}
+
+.scene-moon {
+  opacity: clamp(0, 0.9 - var(--sun) * 6, 0.9);
+  transform: translateY(calc(min(var(--sun) * 6, 1) * 10px));
+}
+
+/* The stars come out one after another. */
+.scene-star {
+  opacity: clamp(0, (var(--star-at, 0.3) - var(--sun)) * 8, 0.75);
+}
+
+.scene-star:nth-child(2) {
+  --star-at: 0.24;
+}
+
+.scene-star:nth-child(3) {
+  --star-at: 0.19;
+}
+
+.scene-star:nth-child(4) {
+  --star-at: 0.15;
+}
+
+.scene-star:nth-child(5) {
+  --star-at: 0.11;
+}
+
+/* The room gets dark after the sun has set, until the lamp is switched on. */
+.scene-shade {
+  opacity: min(clamp(0, (0.6 - var(--sun)) * 2.6, 1), clamp(0, (var(--sun) - 0.14) * 22, 1));
+}
+
+.scene-lamp-switch {
+  opacity: clamp(0, (0.185 - var(--sun)) * 22, 1);
+}
+
+.scene-laptop-lid {
+  stroke: color-mix(in srgb, #7d919d clamp(0%, (var(--sun) - 0.4) * 400%, 100%), #c3d0d8);
+}
+
+.scene-steam {
+  stroke: color-mix(in srgb, #fff calc(var(--sun) * 100%), #f0e6d2);
+}
+
+.is-day .scene-pulse {
+  stroke: #830709;
+}
+
 .scene-hand-near,
 .scene-hand-far {
   animation: scene-type 0.5s ease-in-out infinite alternate;
@@ -1709,6 +1833,11 @@ nav > .toc {
   0% { opacity: 0; transform: translateY(4px); }
   45% { opacity: 0.6; }
   100% { opacity: 0; transform: translateY(-7px); }
+}
+
+@keyframes scene-glitter {
+  from { transform: scaleX(0.6); }
+  to { transform: scaleX(1.1); }
 }
 
 @keyframes scene-pulse {

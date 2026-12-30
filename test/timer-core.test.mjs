@@ -15,7 +15,7 @@ import {
   studySeconds,
   totalStats,
 } from '../src/scripts/timer-core.js';
-import { characterState } from '../src/scripts/study-character.js';
+import { characterState, isDay } from '../src/scripts/study-character.js';
 
 test('formatTime handles minutes and hours', () => {
   assert.equal(formatTime(1500), '25:00');
@@ -123,4 +123,15 @@ test('the study character works while time counts, rests on breaks and idles oth
   assert.equal(characterState({ pomodoro: true, mode: 'long' }), 'break');
   assert.equal(characterState({ countdown: true, mode: 'short' }), 'focus');
   assert.equal(characterState({ free: true, mode: 'long' }), 'focus');
+});
+
+test('the study scene turns to night at sunset, earlier in winter than in summer', () => {
+  assert.equal(isDay(new Date(2026, 11, 21, 6, 45)), false);
+  assert.equal(isDay(new Date(2026, 11, 21, 8, 0)), true);
+  assert.equal(isDay(new Date(2026, 11, 21, 16, 45)), true);
+  assert.equal(isDay(new Date(2026, 11, 21, 17, 30)), false);
+  assert.equal(isDay(new Date(2026, 5, 21, 5, 30)), true);
+  assert.equal(isDay(new Date(2026, 5, 21, 19, 15)), true);
+  assert.equal(isDay(new Date(2026, 5, 21, 20, 0)), false);
+  assert.equal(isDay(new Date(2026, 5, 21, 0, 0)), false);
 });

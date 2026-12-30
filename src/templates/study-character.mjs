@@ -19,6 +19,9 @@ const LOOKS = {
   },
 };
 
+// One colour for each light of the day: night, blue hour, sunset, golden hour, day. main.css blends them as the sun moves.
+const lit = (...colors) => `class="scene-lit" style="${colors.map((color, i) => `--light-${i}:${color}`).join(';')}"`;
+
 // One whole character. Both are always in the page, one on top of the other, so switching only fades between them.
 function person(look) {
   const { sleeve, body, hair, neck } = LOOKS[look];
@@ -56,30 +59,54 @@ function person(look) {
 }
 
 // The study character on the timer page. study-character.js sets data-state to idle, focus or break,
-// and data-look to female or male; main.css poses and animates each part. Seen from the side, so leaning in and sitting back both read clearly.
+// data-look to female or male, and is-day while the sun is up; main.css poses and animates each part. Seen from the side, so leaning in and sitting back both read clearly.
 export const STUDY_CHARACTER = `<div class="study-character" data-study-character data-state="idle" data-look="female">
   <svg class="study-scene" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="scene-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c27a" stop-opacity="0.5"/><stop offset="1" stop-color="#e9c27a" stop-opacity="0.06"/></linearGradient>
       <radialGradient id="scene-halo"><stop offset="0" stop-color="#e9c27a" stop-opacity="0.32"/><stop offset="1" stop-color="#e9c27a" stop-opacity="0"/></radialGradient>
       <linearGradient id="scene-screen" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#cfe0ea" stop-opacity="0.3"/><stop offset="0.9" stop-color="#cfe0ea" stop-opacity="0"/></linearGradient>
+      <linearGradient id="scene-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" ${lit('#0b1522', '#1d2a5c', '#51579a', '#7fb0d2', '#64aadb')}/><stop offset="0.55" ${lit('#14253a', '#54467f', '#d0647c', '#f0d6a8', '#9dcdea')}/><stop offset="1" ${lit('#1d3449', '#c0697a', '#ffb14e', '#ffc56e', '#dceff7')}/></linearGradient>
+      <radialGradient id="scene-sun-halo"><stop offset="0" stop-color="#fff0b8" stop-opacity="0.95"/><stop offset="0.3" stop-color="#ffc868" stop-opacity="0.5"/><stop offset="1" stop-color="#ff9a4a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="scene-sunlight" gradientUnits="userSpaceOnUse" cx="172" cy="62" r="150"><stop offset="0" stop-color="#ffc27a" stop-opacity="0.75"/><stop offset="0.45" stop-color="#ff9d5c" stop-opacity="0.3"/><stop offset="1" stop-color="#ff8a4a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="scene-shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c1f45" stop-opacity="0.45"/><stop offset="0.5" stop-color="#1c1f45" stop-opacity="0.2"/><stop offset="1" stop-color="#1c1f45" stop-opacity="0.45"/></linearGradient>
+      <clipPath id="scene-pane"><rect x="130" y="24" width="84" height="62" rx="4"/></clipPath>
+      <clipPath id="scene-above-sea"><path d="M130 24h84v46h-84z"/></clipPath>
     </defs>
     <rect width="320" height="180" fill="#1b2a36"/>
     <g transform="translate(8 -14)">
-      <path d="M-8 182H312V200H-8z" fill="#15212b"/>
+      <path d="M-10 12H314V202H-10z" ${lit('#1b2a36', '#454a69', '#b98579', '#e6d0b0', '#cfdde4')}/>
+      <path d="M-10 182H314V202H-10z" ${lit('#15212b', '#343752', '#8c6262', '#bfa688', '#aebfc9')}/>
+      <path class="scene-sunlight" d="M-10 12H314V182H-10z" fill="url(#scene-sunlight)"/>
 
       <g class="scene-window">
-        <rect x="134" y="32" width="58" height="50" rx="4" fill="#121c25" stroke="#3b5161" stroke-width="3"/>
-        <path d="M175 45a9 9 0 1 0 6 13 8 8 0 0 1-6-13z" fill="#f0e6d2" opacity="0.85"/>
-        <path d="M145 46h.01M153 62h.01M147 71h.01M161 42h.01" stroke="#f0e6d2" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+        <g clip-path="url(#scene-pane)">
+          <path d="M130 24h84v47h-84z" fill="url(#scene-sky)"/>
+          <g clip-path="url(#scene-above-sea)">
+            <g fill="none" stroke="#f0e6d2" stroke-width="1.8" stroke-linecap="round"><path class="scene-star" d="M168 34h.01"/><path class="scene-star" d="M141 38h.01"/><path class="scene-star" d="M156 51h.01"/><path class="scene-star" d="M205 57h.01"/><path class="scene-star" d="M144 60h.01"/></g>
+            <path class="scene-moon" d="M190 34a9 9 0 1 0 6 13 8 8 0 0 1-6-13z" fill="#f0e6d2"/>
+            <g class="scene-sun">
+              <circle class="scene-sun-halo" cx="186" cy="40" r="38" fill="url(#scene-sun-halo)"/>
+              <path d="M177 40a9 9 0 1 0 18 0a9 9 0 1 0-18 0z" ${lit('#f2452e', '#f2452e', '#ff7138', '#ffc14d', '#ffdc74')}/>
+            </g>
+          </g>
+          <g class="scene-clouds">
+            <g class="scene-cloud"><path d="M136 55a4 4 0 0 1 1-8 7 7 0 0 1 13-2 5 5 0 0 1 8 3 3.5 3.5 0 0 1 1 7z" ${lit('#25304a', '#5d4a7a', '#f0826f', '#ffe3b5', '#ffffff')}/></g>
+            <g class="scene-cloud"><path d="M166 34a2.5 2.5 0 0 1 0-5h5a5 5 0 0 1 9-1 3 3 0 0 1 4 1h3a2.5 2.5 0 0 1 0 5z" ${lit('#25304a', '#544a80', '#e2748a', '#ffecc9', '#ffffff')}/></g>
+          </g>
+          <path d="M130 70h84v17h-84z" ${lit('#0c1927', '#2c3260', '#96566f', '#94aeb0', '#4f9cc4')}/>
+          <g class="scene-glitter" fill="none" stroke="#ffd48a" stroke-width="1.6" stroke-linecap="round"><path d="M178 72.5h22"/><path d="M182 76h15"/><path d="M178 79.5h19"/><path d="M185 83h11"/></g>
+          <path d="M130 73c8-7 15-9 22-6 5 2 8 3 11 4v3h-33z" ${lit('#0a121c', '#1f1c3a', '#3a2b4c', '#7d8f6a', '#7f9f6c')}/>
+        </g>
+        <rect x="130" y="24" width="84" height="62" rx="4" fill="none" stroke-width="3" ${lit('#3b5161', '#77718f', '#e3b9a4', '#f7ecd8', '#f7f4ec')}/>
       </g>
 
       <circle class="scene-pulse" cx="86" cy="72" r="34" fill="none" stroke="#d8b981" stroke-width="2"/>
 
-      <g class="scene-lamp-light">
+      <g class="scene-lamp-switch"><g class="scene-lamp-light">
         <circle cx="236" cy="92" r="56" fill="url(#scene-halo)"/>
         <path d="M226 80 250 88 262 126H188z" fill="url(#scene-light)"/>
-      </g>
+      </g></g>
 
       <g fill="none" stroke="#3b5161" stroke-linecap="round" stroke-linejoin="round">
         <path d="M46 94 54 152H98" stroke-width="7"/>
@@ -108,10 +135,11 @@ export const STUDY_CHARACTER = `<div class="study-character" data-study-characte
 
       <path class="scene-screen-light" d="M181 98 176 121 112 100 118 74z" fill="url(#scene-screen)"/>
       <path d="M146 124h32" stroke="#9fb0bb" stroke-width="4" stroke-linecap="round"/>
-      <path d="M178 123 187 93" stroke="#c3d0d8" stroke-width="4" stroke-linecap="round"/>
+      <path class="scene-laptop-lid" d="M178 123 187 93" stroke="#c3d0d8" stroke-width="4" stroke-linecap="round"/>
 
       ${person('female')}
       ${person('male')}
+      <path class="scene-shade" d="M-10 12H314V202H-10z" fill="url(#scene-shade)"/>
     </g>
   </svg>
   <button class="study-character-toggle" type="button" data-study-toggle>${icon('eye-off')}<span class="visually-hidden">Hide study character</span></button>
