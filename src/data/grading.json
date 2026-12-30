@@ -78,5 +78,31 @@
     { "title": "Anglais", "year": 2, "semester": 2, "coefficient": 1.5, "weights": { "DS": 0.3, "Exam": 0.7 } },
     { "title": "Droit de l'Homme", "year": 2, "semester": 2, "coefficient": 1.5, "weights": { "DS": 0.3, "Exam": 0.7 }, "savedAs": "Droit" },
     { "title": "Gestion", "year": 2, "semester": 2, "coefficient": 1.5, "weights": { "DS": 0.3, "Exam": 0.7 } }
+  ],
+  "iia": [
+    { "title": "Mathématiques du signal", "year": 2, "semester": 1, "coefficient": 3, "weights": { "DS": 0.3, "Exam": 0.7 } },
+    { "title": "Probabilités et statistiques", "year": 2, "semester": 1, "coefficient": 3, "weights": { "DS": 0.3, "Exam": 0.7 } },
+    { "title": "Système d’exploitation", "year": 2, "semester": 1, "coefficient": 3, "weights": { "DS": 0.3, "Exam": 0.7 } },
+    { "title": "Programmation orientée objet", "year": 2, "semester": 1, "coefficient": 3, "weights": { "DS": 0.25, "TP": 0.25, "Exam": 0.5 } },
+    { "title": "Architecture des ordinateurs", "year": 2, "semester": 1, "coefficient": 2, "weights": { "DS": 0.3, "Exam": 0.7 } },
+    { "title": "Français", "year": 2, "semester": 1, "coefficient": 1.5, "weights": { "DS": 0.3, "Exam": 0.7 } },
+    { "title": "Anglais", "year": 2, "semester": 1, "coefficient": 1.5, "weights": { "DS": 0.3, "Exam": 0.7 } },
+    { "title": "Comptabilité", "year": 2, "semester": 1, "coefficient": 1.5, "weights": { "DS": 0.3, "Exam": 0.7 } },
+    { "title": "Mécanique des solides indéformables", "year": 2, "semester": 1, "coefficient": 2.5, "weights": { "DS": 0.25, "TP": 0.25, "Exam": 0.5 } },
+    { "title": "Électrotechnique", "year": 2, "semester": 1, "coefficient": 3, "weights": { "DS": 0.25, "TP": 0.25, "Exam": 0.5 } },
+    { "title": "Automatique", "year": 2, "semester": 1, "coefficient": 3, "weights": { "DS": 0.25, "TP": 0.25, "Exam": 0.5 } },
+    { "title": "Électronique", "year": 2, "semester": 1, "coefficient": 3, "weights": { "DS": 0.25, "TP": 0.25, "Exam": 0.5 } },
+    { "title": "Analyse", "year": 2, "semester": 2, "coefficient": 3, "weights": { "DS": 0.3, "Exam": 0.7 } },
+    { "title": "Algèbre", "year": 2, "semester": 2, "coefficient": 3, "weights": { "DS": 0.3, "Exam": 0.7 } },
+    { "title": "Réseaux", "year": 2, "semester": 2, "coefficient": 2.5, "weights": { "DS": 0.3, "Exam": 0.7 } },
+    { "title": "Microprocesseurs", "year": 2, "semester": 2, "coefficient": 3, "weights": { "DS": 0.25, "TP": 0.25, "Exam": 0.5 } },
+    { "title": "Gestion", "year": 2, "semester": 2, "coefficient": 1.5, "weights": { "DS": 0.3, "Exam": 0.7 } },
+    { "title": "Anglais", "year": 2, "semester": 2, "coefficient": 1.5, "weights": { "DS": 0.3, "Exam": 0.7 } },
+    { "title": "Droit", "year": 2, "semester": 2, "coefficient": 1.5, "weights": { "DS": 0.3, "Exam": 0.7 } },
+    { "title": "Traitement du signal", "year": 2, "semester": 2, "coefficient": 2, "weights": { "DS": 0.3, "Exam": 0.7 } },
+    { "title": "Automatique", "year": 2, "semester": 2, "coefficient": 3, "weights": { "DS": 0.25, "TP": 0.25, "Exam": 0.5 }, "savedAs": "Automatique continue" },
+    { "title": "Électronique de puissance", "year": 2, "semester": 2, "coefficient": 3, "weights": { "DS": 0.25, "TP": 0.25, "Exam": 0.5 } },
+    { "title": "Capteurs et actionneurs", "year": 2, "semester": 2, "coefficient": 3, "weights": { "DS": 0.25, "TP": 0.25, "Exam": 0.5 } },
+    { "title": "Électricité industrielle", "year": 2, "semester": 2, "coefficient": 3, "weights": { "DS": 0.25, "TP": 0.25, "Exam": 0.5 } }
   ]
 }

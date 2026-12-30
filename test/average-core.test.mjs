@@ -147,7 +147,7 @@ test('six MPI subjects have a TP checkbox and the others keep fixed weights', as
 test('official programs total 30 per semester, with complete weights and known saved names', async () => {
   const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
   const [grading, fields] = [await read('grading'), await read('fields')];
-  const counts = { gl: [12, 12], rt: [13, 13], imi: [12, 12] };
+  const counts = { gl: [12, 12], rt: [13, 13], imi: [12, 12], iia: [12, 12] };
   assert.deepEqual(Object.keys(grading), Object.keys(counts));
   for (const [id, subjects] of Object.entries(grading)) {
     const known = fields.find((field) => field.id === id).subjects || [];
