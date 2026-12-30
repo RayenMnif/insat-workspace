@@ -15,7 +15,8 @@ import {
   studySeconds,
   totalStats,
 } from '../src/scripts/timer-core.js';
-import { characterState, isDay } from '../src/scripts/study-character.js';
+import { EMOTES, characterState, isDay } from '../src/scripts/study-character.js';
+import { STUDY_CHARACTER } from '../src/templates/study-character.mjs';
 
 test('formatTime handles minutes and hours', () => {
   assert.equal(formatTime(1500), '25:00');
@@ -134,4 +135,8 @@ test('the study scene turns to night at sunset, earlier in winter than in summer
   assert.equal(isDay(new Date(2026, 5, 21, 19, 15)), true);
   assert.equal(isDay(new Date(2026, 5, 21, 20, 0)), false);
   assert.equal(isDay(new Date(2026, 5, 21, 0, 0)), false);
+});
+
+test('every emote of the study character is drawn', () => {
+  for (const name of Object.values(EMOTES).flat()) assert.ok(STUDY_CHARACTER.includes(`data-emote-art="${name}"`), name);
 });

@@ -1410,6 +1410,26 @@ nav > .toc {
   border-radius: 0.5rem;
 }
 
+/* Lies over the character. Percentages of the width, so it follows the scene at any size. */
+.study-touch {
+  position: absolute;
+  top: 0;
+  left: 15%;
+  width: 34%;
+  margin-top: 6%;
+  padding: 0;
+  aspect-ratio: 11 / 15;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+}
+
+/* Dark on the day scene, light on the night one. */
+.study-touch,
+.study-character-toggle {
+  color: color-mix(in srgb, #263a48 clamp(0%, (var(--sun) - 0.42) * 1000%, 100%), #b9c3ca);
+}
+
 .study-character-toggle {
   position: absolute;
   top: 0;
@@ -1424,7 +1444,6 @@ nav > .toc {
   border: 0;
   border-radius: 0.5rem;
   background: none;
-  color: color-mix(in srgb, #263a48 clamp(0%, (var(--sun) - 0.42) * 1000%, 100%), #b9c3ca);
   font-size: 0.875rem;
   opacity: 0.65;
 }
@@ -1438,12 +1457,14 @@ nav > .toc {
   opacity: 1;
 }
 
+.study-touch:focus-visible,
 .study-character:not(.is-off) .study-character-toggle:focus-visible {
   outline-color: currentColor;
   outline-offset: -4px;
 }
 
 .study-character.is-off .study-scene,
+.study-character.is-off .study-touch,
 .study-character.is-off .study-looks {
   display: none;
 }
@@ -1549,7 +1570,7 @@ nav > .toc {
   initial-value: 0;
 }
 
-.scene-look {
+.study-scene {
   --scene-move: 900ms cubic-bezier(0.45, 0, 0.2, 1);
 }
 
@@ -1789,6 +1810,80 @@ stop.scene-lit {
   opacity: 1;
 }
 
+/* Touched: a bubble pops up beside the head, with a face to match. */
+.scene-bubble,
+.scene-mouth-open {
+  opacity: 0;
+}
+
+.scene-bubble {
+  transform-origin: 73px 50px;
+}
+
+.scene-emote {
+  display: none;
+}
+
+[data-emote] .scene-bubble {
+  opacity: 1;
+  animation: scene-bubble 1.8s ease-out both;
+}
+
+[data-emote="heart"] [data-emote-art="heart"],
+[data-emote="star"] [data-emote-art="star"],
+[data-emote="note"] [data-emote-art="note"],
+[data-emote="flame"] [data-emote-art="flame"],
+[data-emote="bulb"] [data-emote-art="bulb"],
+[data-emote="zzz"] [data-emote-art="zzz"] {
+  display: inline;
+}
+
+[data-emote] .scene-bounce {
+  animation: scene-hop 0.5s ease-out;
+}
+
+[data-emote] .scene-eye-open,
+[data-emote] .scene-eye-closed {
+  transition: none;
+}
+
+/* Happy: eyes closed the other way up. */
+[data-emote] .scene-eye-open {
+  opacity: 0;
+}
+
+[data-emote] .scene-eye-closed {
+  opacity: 1;
+  transform: scaleY(-1);
+  transform-origin: 99px 65px;
+}
+
+[data-emote] .scene-blush {
+  opacity: 0.65;
+}
+
+[data-emote="zzz"] .scene-eye-closed {
+  transform: none;
+}
+
+/* Wide awake: big eyes and an open mouth. */
+[data-emote="bulb"] .scene-eye-open,
+[data-emote="flame"] .scene-eye-open {
+  opacity: 1;
+  transform: scale(1.35);
+  animation: none;
+}
+
+[data-emote="bulb"] .scene-eye-closed,
+[data-emote="flame"] .scene-eye-closed,
+[data-emote="bulb"] .scene-mouth {
+  opacity: 0;
+}
+
+[data-emote="bulb"] .scene-mouth-open {
+  opacity: 1;
+}
+
 .scene-steam path {
   opacity: 0.45;
   animation: scene-steam 5s ease-in-out infinite;
@@ -1833,6 +1928,18 @@ stop.scene-lit {
   0% { opacity: 0; transform: translateY(4px); }
   45% { opacity: 0.6; }
   100% { opacity: 0; transform: translateY(-7px); }
+}
+
+@keyframes scene-bubble {
+  0% { opacity: 0; transform: scale(0.2); }
+  12% { opacity: 1; transform: scale(1.12); }
+  20%, 82% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-5px); }
+}
+
+@keyframes scene-hop {
+  35% { transform: translateY(-4px); }
+  70% { transform: translateY(1px); }
 }
 
 @keyframes scene-glitter {

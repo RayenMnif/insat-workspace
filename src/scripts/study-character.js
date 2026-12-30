@@ -3,6 +3,14 @@ import { makeIcon } from './search-ui.js';
 const HIDDEN_KEY = 'insat-study-character';
 const LOOK_KEY = 'insat-study-character-look';
 const CHEER_MS = 2400;
+const EMOTE_MS = 1800;
+
+// What a touch brings out in each state, in turn. The drawings are in study-character.mjs.
+export const EMOTES = {
+  idle: ['heart', 'star', 'note'],
+  focus: ['flame', 'bulb', 'star'],
+  break: ['note', 'zzz', 'heart'],
+};
 
 // What the character does while the timers are in this state. Only one timer runs at a time.
 export function characterState({ pomodoro = false, mode = 'work', countdown = false, free = false }) {
@@ -39,7 +47,10 @@ export function initStudyCharacter(root) {
   if (!root) return { setState() {}, cheer() {} };
   const toggle = root.querySelector('[data-study-toggle]');
   const looks = [...root.querySelectorAll('[data-study-look]')];
+  const touch = root.querySelector('[data-study-touch]');
   let cheerTimeout = null;
+  let emoteTimeout = null;
+  let touches = 0;
 
   function show(visible) {
     root.classList.toggle('is-off', !visible);
@@ -77,6 +88,17 @@ export function initStudyCharacter(root) {
     const visible = root.classList.contains('is-off');
     show(visible);
     save(HIDDEN_KEY, visible ? '' : 'hidden');
+  });
+
+  touch.addEventListener('click', () => {
+    const emotes = EMOTES[root.dataset.state];
+    delete root.dataset.emote;
+    // Lets a quick second touch start the animation again.
+    void touch.offsetWidth;
+    root.dataset.emote = emotes[touches % emotes.length];
+    touches += 1;
+    clearTimeout(emoteTimeout);
+    emoteTimeout = setTimeout(() => delete root.dataset.emote, EMOTE_MS);
   });
 
   if (load(LOOK_KEY) === 'male') setLook('male');

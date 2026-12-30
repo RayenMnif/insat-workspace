@@ -22,6 +22,16 @@ const LOOKS = {
 // One colour for each light of the day: night, blue hour, sunset, golden hour, day. main.css blends them as the sun moves.
 const lit = (...colors) => `class="scene-lit" style="${colors.map((color, i) => `--light-${i}:${color}`).join(';')}"`;
 
+// Drawn around 0,0 in the bubble. study-character.js picks one by name.
+const EMOTE_ART = {
+  heart: '<path d="M0 7C-9 1-8-6-4-6-2-6 0-4 0-3 0-4 2-6 4-6 8-6 9 1 0 7z" fill="#d8433b"/>',
+  star: '<path d="M0-8 2.3-2.6 8-2 3.7 1.9 5 7.6 0 4.6-5 7.6-3.7 1.9-8-2-2.3-2.6z" fill="#f0b429"/>',
+  note: '<path d="M-2 5V-5L6-7V3" fill="none" stroke="#263a48" stroke-width="2" stroke-linejoin="round"/><ellipse cx="-4" cy="5" rx="3" ry="2.3" fill="#263a48"/><ellipse cx="4" cy="3" rx="3" ry="2.3" fill="#263a48"/>',
+  flame: '<path d="M0-8C1-4 6-2 6 2A6 6 0 0 1-6 2C-6-1-4-2-3-4-2-2-1-2 0-8z" fill="#ee6a2c"/><path d="M0 0C1 2 3 3 3 5A3 3 0 0 1-3 5C-3 3-1 2 0 0z" fill="#ffc857"/>',
+  bulb: '<path d="M-2.5 2.3A5 5 0 1 1 2.5 2.3V4h-5z" fill="#f0b429"/><path d="M-2 6.5h4" stroke="#55616b" stroke-width="2" stroke-linecap="round"/>',
+  zzz: '<path d="M-7-1h6L-7 6h6M1-7h5L1-1h5" fill="none" stroke="#4c6b86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+
 // One whole character. Both are always in the page, one on top of the other, so switching only fades between them.
 function person(look) {
   const { sleeve, body, hair, neck } = LOOKS[look];
@@ -33,10 +43,11 @@ function person(look) {
             <circle cx="87" cy="64" r="20" fill="#e3b591"/>
             <path d="M105 63c4 3 4 6 0 7z" fill="#e3b591"/>
             ${hair}
-            <circle cx="97" cy="72" r="3.5" fill="#c4574a" opacity="0.35"/>
+            <circle class="scene-blush" cx="97" cy="72" r="3.5" fill="#c4574a" opacity="0.35"/>
             <ellipse class="scene-eye-open" cx="99" cy="64" rx="1.9" ry="2.6" fill="#2b1d18"/>
             <path class="scene-eye-closed" d="M95.5 64.5c1.5 2 5 2 6.5 0" fill="none" stroke="#2b1d18" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M98 77c2 1 4 .5 5-1" fill="none" stroke="#8c4a3a" stroke-width="1.6" stroke-linecap="round"/>
+            <path class="scene-mouth" d="M98 77c2 1 4 .5 5-1" fill="none" stroke="#8c4a3a" stroke-width="1.6" stroke-linecap="round"/>
+            <ellipse class="scene-mouth-open" cx="101" cy="77" rx="2.2" ry="2.8" fill="#8c4a3a"/>
             <path d="M81 64C76 50 76 44 82 40" fill="none" stroke="#e9dfcc" stroke-width="4" stroke-linecap="round"/>
             <rect x="74" y="56" width="13" height="19" rx="6" fill="#a63a34"/>
             <rect x="78" y="60.5" width="5" height="10" rx="2.5" fill="#c9605a"/>
@@ -139,9 +150,15 @@ export const STUDY_CHARACTER = `<div class="study-character" data-study-characte
 
       ${person('female')}
       ${person('male')}
+      <g class="scene-lean"><g class="scene-bubble">
+        <path d="M67 40 73 50 60 45z" fill="#fff"/>
+        <circle cx="56" cy="34" r="14" fill="#fff"/>
+        <g transform="translate(56 34)">${Object.entries(EMOTE_ART).map(([name, art]) => `<g class="scene-emote" data-emote-art="${name}">${art}</g>`).join('')}</g>
+      </g></g>
       <path class="scene-shade" d="M-10 12H314V202H-10z" fill="url(#scene-shade)"/>
     </g>
   </svg>
+  <button class="study-touch" type="button" aria-label="Say hi to the study character" data-study-touch></button>
   <button class="study-character-toggle" type="button" data-study-toggle>${icon('eye-off')}<span class="visually-hidden">Hide study character</span></button>
   <div class="study-looks" role="group" aria-label="Study character">
     <button type="button" data-study-look="male" aria-pressed="false"><span aria-hidden="true">♂\uFE0E</span> Male</button>

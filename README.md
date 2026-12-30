@@ -71,7 +71,7 @@ If you would like to help look after your program's pages or review contribution
 
 - **Search** across every program, subject, link, video and drive. It ignores accents and tolerates small typos. Press `/` or `Ctrl`/`Cmd` + `K` to open it.
 - **Favorites**: star a drive to find it again on the homepage.
-- **Study timer** with Pomodoro, countdown and free modes, plus focus stats. It keeps running if you reload or leave the page. A small study character (male or female) follows the timer, works in daylight or at night depending on the hour, and can be hidden.
+- **Study timer** with Pomodoro, countdown and free modes, plus focus stats. It keeps running if you reload or leave the page. A small study character (male or female) follows the timer, works in daylight or at night depending on the hour, reacts when touched, and can be hidden.
 - **Grade calculator** for your weighted average, per semester and overall. Switch between the years of a program. Coefficients and DS/TP/exam weights are built in for MPI, GL2, RT2 and IMI2. Some MPI subjects let you switch the TP on or off.
 - **Light and dark themes.**
 
