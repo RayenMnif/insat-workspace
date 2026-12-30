@@ -15,7 +15,7 @@ import {
   studySeconds,
   totalStats,
 } from '../src/scripts/timer-core.js';
-import { EMOTES, characterState, isDay } from '../src/scripts/study-character.js';
+import { EMOTES, characterState, isDay, isRainy, isTired, season, studyStretch, touchEmote } from '../src/scripts/study-character.js';
 import { STUDY_CHARACTER } from '../src/templates/study-character.mjs';
 
 test('formatTime handles minutes and hours', () => {
@@ -139,4 +139,37 @@ test('the study scene turns to night at sunset, earlier in winter than in summer
 
 test('every emote of the study character is drawn', () => {
   for (const name of Object.values(EMOTES).flat()) assert.ok(STUDY_CHARACTER.includes(`data-emote-art="${name}"`), name);
+});
+
+test('touching the study character quickly many times makes it dizzy, then angry', () => {
+  assert.equal(touchEmote('idle', 0, 1), 'heart');
+  assert.equal(touchEmote('idle', 4, 4), 'star');
+  assert.equal(touchEmote('idle', 5, 5), 'dizzy');
+  assert.equal(touchEmote('focus', 12, 10), 'angry');
+});
+
+test('the study character gets tired after 50 minutes without a real rest', () => {
+  const minute = 60_000;
+  const none = { start: 0, end: 0 };
+  const at = (n) => 1_800_000_000_000 + n * minute;
+  assert.equal(isTired(studyStretch(none, at(0), at(49))), false);
+  assert.equal(isTired(studyStretch(none, at(0), at(50))), true);
+  const session = studyStretch(none, at(0), at(25));
+  assert.equal(isTired(studyStretch(session, at(26), at(51))), true, 'a skipped break is not a rest');
+  assert.equal(isTired(studyStretch(session, at(30), at(55))), false, 'a short break is');
+});
+
+test('the study scene knows Ramadan, both Eids and the exam weeks', () => {
+  assert.equal(season(new Date(2027, 1, 20)), 'ramadan');
+  assert.equal(season(new Date(2027, 2, 10)), 'eid');
+  assert.equal(season(new Date(2027, 4, 17)), 'eid');
+  assert.equal(season(new Date(2027, 0, 10)), 'exams');
+  assert.equal(season(new Date(2027, 5, 15)), 'exams');
+  assert.equal(season(new Date(2027, 8, 20)), '');
+});
+
+test('it rains on some days of the study scene, but never in summer', () => {
+  const days = Array.from({ length: 365 }, (_, i) => new Date(2027, 0, 1 + i)).filter(isRainy);
+  assert.ok(days.length > 40 && days.length < 100, String(days.length));
+  assert.ok(days.every((day) => day.getMonth() < 5 || day.getMonth() > 7));
 });

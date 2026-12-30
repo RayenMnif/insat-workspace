@@ -157,15 +157,20 @@ function initTimer() {
     return true;
   }
 
-  function flash(el) {
+  function flash(el, party) {
     el.classList.remove('is-complete');
     void el.offsetWidth;
     el.classList.add('is-complete');
-    character.cheer();
+    character.cheer(party);
   }
 
   function updateTitle() {
-    character.setState(characterState({ pomodoro: pomoRunning, mode: pomoMode, countdown: countdownRunning, free: freeRunning }));
+    const runStartedAt = pomoRunning
+      ? pomoEndAt - pomoRemaining * 1000
+      : countdownRunning
+        ? countdownEndAt - countdownRemaining * 1000
+        : freeStartAt;
+    character.setState(characterState({ pomodoro: pomoRunning, mode: pomoMode, countdown: countdownRunning, free: freeRunning }), runStartedAt);
     if (pomoRunning) {
       const seconds = Math.ceil(Math.max(0, pomoEndAt - Date.now()) / 1000);
       document.title = `${formatTime(seconds)} · ${POMODORO_MODES[pomoMode].label} · ${baseTitle}`;
@@ -190,6 +195,7 @@ function initTimer() {
     const now = new Date();
     const today = dayStats(stats, now);
     const total = totalStats(stats);
+    character.setSessions(today.sessions);
     statTodaySessions.textContent = String(today.sessions);
     statTodayFocus.textContent = formatDuration(studySeconds(today));
     statTodayCountdowns.textContent = String(today.countdowns);
@@ -400,7 +406,7 @@ function initTimer() {
     pomoRemaining = POMODORO_MODES[pomoMode].seconds;
     saveTimers();
     if (finishedMode === 'work') record({ date, sessions: 1, focusSeconds });
-    flash(pomoTime);
+    flash(pomoTime, finishedMode !== 'work' ? '' : pomoMode === 'long' ? 'big' : 'session');
     alertEnd(pomoMessage.textContent, pomoEndAt);
     renderPomodoro();
   }
@@ -502,7 +508,7 @@ function initTimer() {
     saveTimers();
     record({ date: new Date(countdownEndAt), countdowns: 1, countdownSeconds: seconds });
     countdownMessage.textContent = 'Time’s up!';
-    flash(countdownTime);
+    flash(countdownTime, 'session');
     alertEnd(countdownMessage.textContent, countdownEndAt);
     renderCountdown();
   }
@@ -641,4 +647,6 @@ function initTimer() {
   if (tabs.some((tab) => tab.dataset.timerTab === saved?.tab)) selectTab(saved.tab, false);
   applyTimers(saved || normalizeTimerState(null));
   renderStats();
+  // A page left open past midnight starts the new day.
+  setInterval(renderStats, 60_000);
 }

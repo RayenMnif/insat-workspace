@@ -2,7 +2,7 @@ import { makeIcon } from './search-ui.js';
 
 const HIDDEN_KEY = 'insat-study-character';
 const LOOK_KEY = 'insat-study-character-look';
-const CHEER_MS = 2400;
+const CHEER_MS = { '': 2400, session: 3600, big: 6000 };
 const EMOTE_MS = 1800;
 
 // What a touch brings out in each state, in turn. The drawings are in study-character.mjs.
@@ -10,7 +10,55 @@ export const EMOTES = {
   idle: ['heart', 'star', 'note'],
   focus: ['flame', 'bulb', 'star'],
   break: ['note', 'zzz', 'heart'],
+  tired: ['zzz', 'drop'],
+  pestered: ['dizzy', 'angry'],
+  big: ['trophy'],
 };
+
+// Two touches this close together count as quick.
+const QUICK_MS = 700;
+
+export function touchEmote(mood, touches, quickTouches) {
+  if (quickTouches >= 10) return 'angry';
+  if (quickTouches >= 5) return 'dizzy';
+  return EMOTES[mood][touches % EMOTES[mood].length];
+}
+
+const TIRED_MS = 50 * 60_000;
+// A little under the short break, so taking one always counts as rest.
+const REST_MS = 4 * 60_000;
+
+// Study runs with no real rest between them count as one stretch.
+// shortcut: after a reload only the timer that is running counts. Save the stretch if that is ever noticed.
+export function studyStretch({ start, end }, runStartedAt, now) {
+  return { start: runStartedAt - end >= REST_MS ? runStartedAt : start, end: now };
+}
+
+export const isTired = ({ start, end }) => end - start >= TIRED_MS;
+
+const hijri = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric' });
+// A browser without this calendar would answer with the usual months instead.
+const hasHijri = hijri.resolvedOptions().calendar.startsWith('islamic');
+
+// shortcut: Ramadan and Eid follow the computed calendar, which can be a day off the announced one.
+// Exam weeks are a guess: all of January, and 15 May to 15 June. Change them here when INSAT's dates differ.
+export function season(date) {
+  if (hasHijri) {
+    const parts = Object.fromEntries(hijri.formatToParts(date).map(({ type, value }) => [type, Number(value)]));
+    if (parts.month === 9) return 'ramadan';
+    if ((parts.month === 10 && parts.day <= 3) || (parts.month === 12 && parts.day >= 10 && parts.day <= 12)) return 'eid';
+  }
+  const day = (date.getMonth() + 1) * 100 + date.getDate();
+  return day < 200 || (day >= 515 && day <= 615) ? 'exams' : '';
+}
+
+// shortcut: made-up weather, the same all day for everyone, and never in summer. Real weather needs an outside service.
+export function isRainy(date) {
+  const month = date.getMonth();
+  if (month >= 5 && month <= 7) return false;
+  const roll = Math.abs(Math.sin(date.getFullYear() * 372 + month * 31 + date.getDate()) * 10_000) % 1;
+  return roll < 0.25;
+}
 
 // What the character does while the timers are in this state. Only one timer runs at a time.
 export function characterState({ pomodoro = false, mode = 'work', countdown = false, free = false }) {
@@ -44,13 +92,16 @@ function save(key, value) {
 }
 
 export function initStudyCharacter(root) {
-  if (!root) return { setState() {}, cheer() {} };
+  if (!root) return { setState() {}, setSessions() {}, cheer() {} };
   const toggle = root.querySelector('[data-study-toggle]');
   const looks = [...root.querySelectorAll('[data-study-look]')];
   const touch = root.querySelector('[data-study-touch]');
   let cheerTimeout = null;
   let emoteTimeout = null;
   let touches = 0;
+  let quickTouches = 0;
+  let touchedAt = 0;
+  let stretch = { start: 0, end: 0 };
 
   function show(visible) {
     root.classList.toggle('is-off', !visible);
@@ -90,42 +141,66 @@ export function initStudyCharacter(root) {
     save(HIDDEN_KEY, visible ? '' : 'hidden');
   });
 
-  touch.addEventListener('click', () => {
-    const emotes = EMOTES[root.dataset.state];
+  function react(emote, ms) {
     delete root.dataset.emote;
     // Lets a quick second touch start the animation again.
     void touch.offsetWidth;
-    root.dataset.emote = emotes[touches % emotes.length];
-    touches += 1;
+    root.dataset.emote = emote;
     clearTimeout(emoteTimeout);
-    emoteTimeout = setTimeout(() => delete root.dataset.emote, EMOTE_MS);
+    emoteTimeout = setTimeout(() => delete root.dataset.emote, ms);
+  }
+
+  touch.addEventListener('click', () => {
+    const now = Date.now();
+    quickTouches = now - touchedAt < QUICK_MS ? quickTouches + 1 : 1;
+    touchedAt = now;
+    react(touchEmote(root.classList.contains('is-tired') ? 'tired' : root.dataset.state, touches, quickTouches), EMOTE_MS);
+    touches += 1;
   });
 
   if (load(LOOK_KEY) === 'male') setLook('male');
   show(load(HIDDEN_KEY) !== 'hidden');
 
-  const followSun = () => root.classList.toggle('is-day', isDay(new Date()));
-  followSun();
+  function followDate() {
+    const now = new Date();
+    root.classList.toggle('is-day', isDay(now));
+    root.classList.toggle('is-raining', isRainy(now));
+    root.dataset.season = season(now);
+  }
+  followDate();
   setInterval(() => {
     root.classList.add('is-sun-moving');
-    followSun();
+    followDate();
   }, 60_000);
 
-  function cheer() {
+  // party: '' for a small bounce, 'session' for arms up and confetti, 'big' for the fourth session.
+  function cheer(party = '') {
     // A timer often ends in a background tab: wait until someone can see it.
     if (document.hidden) {
-      document.addEventListener('visibilitychange', cheer, { once: true });
+      document.addEventListener('visibilitychange', () => cheer(party), { once: true });
       return;
     }
     clearTimeout(cheerTimeout);
     root.classList.add('is-cheering');
-    cheerTimeout = setTimeout(() => root.classList.remove('is-cheering'), CHEER_MS);
+    root.dataset.party = party;
+    if (party === 'big') react(EMOTES.big[0], CHEER_MS.big);
+    cheerTimeout = setTimeout(() => {
+      root.classList.remove('is-cheering');
+      root.dataset.party = '';
+    }, CHEER_MS[party]);
   }
 
   return {
     // Runs on every tick, so the page is only touched when the state changes.
-    setState(state) {
+    setState(state, runStartedAt) {
       if (root.dataset.state !== state) root.dataset.state = state;
+      if (state === 'focus') stretch = studyStretch(stretch, runStartedAt, Date.now());
+      const tired = state === 'focus' && isTired(stretch);
+      if (root.classList.contains('is-tired') !== tired) root.classList.toggle('is-tired', tired);
+    },
+    // Each of today's focus sessions puts a book on the desk, up to a full pile of four.
+    setSessions(sessions) {
+      root.style.setProperty('--done', Math.min(sessions, 4));
     },
     cheer,
   };

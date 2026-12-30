@@ -3,6 +3,7 @@ import { icon } from './icons.mjs';
 const LOOKS = {
   female: {
     sleeve: '#e0d3ba',
+    farSleeve: '#bfb08f',
     body: `<path d="M57 147C51 124 54 92 77 88 99 88 104 112 102 146 102 154 97 158 89 158H69C62 158 58 154 57 147z" fill="#cdbd9f"/>
       <path d="M58 149c12 4 31 4 43 0" fill="none" stroke="#b3a283" stroke-width="2" stroke-linecap="round"/>`,
     hair: `<path d="M103 51C99 37 82 35 71 42 56 51 56 77 61 92 68 98 79 95 82 86L82 60C90 60 98 57 103 51z" fill="#7a4e3a"/>
@@ -11,9 +12,10 @@ const LOOKS = {
   },
   male: {
     sleeve: '#6b8898',
+    farSleeve: '#4a6574',
     body: `<path d="M60 148C55 124 57 92 78 88 97 88 101 112 99 146 99 153 95 157 88 157H70C64 157 61 154 60 148z" fill="#54707f"/>`,
     hair: `<path d="M104 56C104 51 100 53 97 52 93 57 87 55 83 60L81 72 76 77C69 75 65 67 65 59 62 53 66 49 68 47 67 41 74 41 76 41 78 35 84 38 86 39 90 34 95 38 95 41 102 39 103 44 102 46 107 48 106 53 104 56z" fill="#5a3f31"/>
-      <path d="M95.5 58.5l6-.5" stroke="#5a3f31" stroke-width="2" stroke-linecap="round"/>`,
+      <path class="scene-brow-calm" d="M95.5 58.5l6-.5" stroke="#5a3f31" stroke-width="2" stroke-linecap="round"/>`,
     neck: `<path d="M60 99C56 86 66 81 75 86L94 90C93 98 86 97 82 97 76 104 65 106 60 99z" fill="#456070"/>
       <path d="M93 96l1 10" stroke="#e9dfcc" stroke-width="1.8" stroke-linecap="round"/>`,
   },
@@ -30,13 +32,48 @@ const EMOTE_ART = {
   flame: '<path d="M0-8C1-4 6-2 6 2A6 6 0 0 1-6 2C-6-1-4-2-3-4-2-2-1-2 0-8z" fill="#ee6a2c"/><path d="M0 0C1 2 3 3 3 5A3 3 0 0 1-3 5C-3 3-1 2 0 0z" fill="#ffc857"/>',
   bulb: '<path d="M-2.5 2.3A5 5 0 1 1 2.5 2.3V4h-5z" fill="#f0b429"/><path d="M-2 6.5h4" stroke="#55616b" stroke-width="2" stroke-linecap="round"/>',
   zzz: '<path d="M-7-1h6L-7 6h6M1-7h5L1-1h5" fill="none" stroke="#4c6b86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  drop: '<path d="M0-8C4-2 6 0 6 3A6 6 0 0 1-6 3C-6 0-4-2 0-8z" fill="#5aa5d6"/><path d="M-3 3a3 3 0 0 0 2 3" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
+  dizzy: '<path d="M0 0a2 2 0 0 1 3 1.5 3.8 3.8 0 0 1-7 0A5.5 5.5 0 0 1 6-1.5 7 7 0 0 1-1 7.5" fill="none" stroke="#8a5fb0" stroke-width="2" stroke-linecap="round"/>',
+  angry: '<path d="M-7-2.5h4.5V-7M2.5-7v4.5H7M7 2.5H2.5V7M-2.5 7V2.5H-7" fill="none" stroke="#d8433b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  trophy: '<path d="M-5-5h-3c0 4 2 5 4 5M5-5h3c0 4-2 5-4 5" fill="none" stroke="#d89a1c" stroke-width="1.5"/><path d="M-5-7H5v4a5 5 0 0 1-10 0z" fill="#f0b429"/><path d="M0 1v4M-3.5 6.5h7" stroke="#d89a1c" stroke-width="2.4" stroke-linecap="round"/>',
 };
+
+const PARTY_COLORS = ['#d8433b', '#f0b429', '#4f9cc4', '#7f9b6d', '#e88aa0', '#f7f4ec'];
+
+// The first 18 pieces fall after any session, all of them after the fourth.
+const CONFETTI = Array.from({ length: 40 }, (_, i) => `<rect x="${(i * 67) % 300}" y="2" width="4" height="7" rx="1" fill="${PARTY_COLORS[i % 6]}" style="--wait:${((i * 37) % 100) / 80}s;--spin:${300 + ((i * 97) % 500)}deg"/>`).join('');
+
+const EID_FLAGS = Array.from({ length: 12 }, (_, i) => {
+  const along = ((i % 3) + 1) / 4;
+  const x = -10 + Math.floor(i / 3) * 81 + along * 81;
+  return `<path d="M${(x - 4).toFixed(1)} ${(14 + along * (1 - along) * 28).toFixed(1)}h8l-4 8z" fill="${PARTY_COLORS[i % 5]}"/>`;
+}).join('');
+
+// Hung on the wall for part of the year. study-character.js picks one by date.
+const SEASON_ART = {
+  ramadan: `<path d="M245 12v12" stroke="#b08a45" stroke-width="1.5"/>
+        <circle class="scene-lantern-glow" cx="245" cy="38" r="30" fill="url(#scene-halo)"/>
+        <path d="M239 31l6-8 6 8zM239 46h12v3h-12z" fill="#c79a4b"/>
+        <path d="M239 31h12l2 7.5-2 7.5h-12l-2-7.5z" fill="#a63a34"/>
+        <path d="M242 42v-5.5a3 3 0 0 1 6 0V42z" fill="#ffd98a"/>`,
+  eid: `<path d="M-10 14${'q40.5 14 81 0'.repeat(4)}" fill="none" stroke="#b08a45" stroke-width="1.2"/>${EID_FLAGS}`,
+  exams: `<rect x="231" y="28" width="26" height="27" rx="2" fill="#f7f4ec"/>
+        <path d="M231 35v-5a2 2 0 0 1 2-2h22a2 2 0 0 1 2 2v5z" fill="#a63a34"/>
+        <path d="M236 40h16M236 45h16M236 50h16" stroke="#9fb0bb" stroke-width="2" stroke-dasharray="2 2.67"/>
+        <circle cx="246.3" cy="45" r="3.6" fill="none" stroke="#d8433b" stroke-width="1.5"/>`,
+};
+
+const variants = (attribute, art) => Object.entries(art).map(([name, drawing]) => `<g ${attribute}="${name}">${drawing}</g>`).join('');
 
 // One whole character. Both are always in the page, one on top of the other, so switching only fades between them.
 function person(look) {
-  const { sleeve, body, hair, neck } = LOOKS[look];
+  const { sleeve, farSleeve, body, hair, neck } = LOOKS[look];
   return `<g class="scene-look scene-look-${look}" data-look-layer="${look}">
         <g class="scene-bounce"><g class="scene-lean"><g class="scene-breathe">
+          <g class="scene-arm-far">
+            <path d="M84 102 113 92 128 60" fill="none" stroke="${farSleeve}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="131" cy="52" r="5" fill="#cf9d7a"/>
+          </g>
           ${body}
           <g class="scene-head">
             <path d="M76 76h14v14a7 7 0 0 1-14 0z" fill="#cf9d7a"/>
@@ -46,6 +83,8 @@ function person(look) {
             <circle class="scene-blush" cx="97" cy="72" r="3.5" fill="#c4574a" opacity="0.35"/>
             <ellipse class="scene-eye-open" cx="99" cy="64" rx="1.9" ry="2.6" fill="#2b1d18"/>
             <path class="scene-eye-closed" d="M95.5 64.5c1.5 2 5 2 6.5 0" fill="none" stroke="#2b1d18" stroke-width="1.8" stroke-linecap="round"/>
+            <path class="scene-eye-dizzy" d="M96.5 61.5l5 5M101.5 61.5l-5 5" stroke="#2b1d18" stroke-width="1.8" stroke-linecap="round"/>
+            <path class="scene-brow-angry" d="M94.5 57l7.5 3.5" stroke="#2b1d18" stroke-width="2" stroke-linecap="round"/>
             <path class="scene-mouth" d="M98 77c2 1 4 .5 5-1" fill="none" stroke="#8c4a3a" stroke-width="1.6" stroke-linecap="round"/>
             <ellipse class="scene-mouth-open" cx="101" cy="77" rx="2.2" ry="2.8" fill="#8c4a3a"/>
             <path d="M81 64C76 50 76 44 82 40" fill="none" stroke="#e9dfcc" stroke-width="4" stroke-linecap="round"/>
@@ -58,8 +97,11 @@ function person(look) {
             <path d="M80 102 100 122" stroke="${sleeve}" stroke-width="12" stroke-linecap="round"/>
             <g class="scene-forearm">
               <g class="scene-held-mug">
-                <g class="scene-steam" fill="none" stroke="#f0e6d2" stroke-width="2" stroke-linecap="round"><path d="M145 97c-3-4 3-6 0-10"/><path d="M151 96c-3-4 3-6 0-10"/></g>
-                <path d="M141 101h14v11a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4z" fill="#a63a34"/>
+                <g class="scene-drink">
+                  <g class="scene-steam" fill="none" stroke="#f0e6d2" stroke-width="2" stroke-linecap="round"><path d="M145 97c-3-4 3-6 0-10"/><path d="M151 96c-3-4 3-6 0-10"/></g>
+                  <path d="M141 101h14v11a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4z" fill="#a63a34"/>
+                </g>
+                <g class="scene-held-book"><rect x="139" y="92" width="16" height="22" rx="1.5" fill="#3f6f8f"/><path d="M143 97h8M143 101h5" stroke="#e9dfcc" stroke-width="1.5" stroke-linecap="round"/></g>
               </g>
               <path d="M100 122 134 112" stroke="${sleeve}" stroke-width="12" stroke-linecap="round"/>
               <circle class="scene-hand-near" cx="142" cy="110" r="5.5" fill="#e3b591"/>
@@ -70,7 +112,7 @@ function person(look) {
 }
 
 // The study character on the timer page. study-character.js sets data-state to idle, focus or break,
-// data-look to female or male, and is-day while the sun is up; main.css poses and animates each part. Seen from the side, so leaning in and sitting back both read clearly.
+// data-look to female or male, is-day while the sun is up, and --done to today's focus sessions; main.css poses and animates each part. Seen from the side, so leaning in and sitting back both read clearly.
 export const STUDY_CHARACTER = `<div class="study-character" data-study-character data-state="idle" data-look="female">
   <svg class="study-scene" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
     <defs>
@@ -108,9 +150,15 @@ export const STUDY_CHARACTER = `<div class="study-character" data-study-characte
           <path d="M130 70h84v17h-84z" ${lit('#0c1927', '#2c3260', '#96566f', '#94aeb0', '#4f9cc4')}/>
           <g class="scene-glitter" fill="none" stroke="#ffd48a" stroke-width="1.6" stroke-linecap="round"><path d="M178 72.5h22"/><path d="M182 76h15"/><path d="M178 79.5h19"/><path d="M185 83h11"/></g>
           <path d="M130 73c8-7 15-9 22-6 5 2 8 3 11 4v3h-33z" ${lit('#0a121c', '#1f1c3a', '#3a2b4c', '#7d8f6a', '#7f9f6c')}/>
+          <g class="scene-rain">
+            <g opacity="0.7"><path d="M130 24h84v62h-84z" ${lit('#131f2c', '#3a4560', '#7f7686', '#9aa0a4', '#93a4b1')}/></g>
+            <g transform="translate(0 24) skewX(-12)"><path class="scene-raindrops" d="M136-18V66M145-27V66M154-14V66M163-24V66M172-20V66M181-29V66M190-16V66M199-25V66M208-19V66M217-28V66M226-15V66" fill="none" stroke="#dbe7ef" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="5 13" opacity="0.7"/></g>
+          </g>
         </g>
         <rect x="130" y="24" width="84" height="62" rx="4" fill="none" stroke-width="3" ${lit('#3b5161', '#77718f', '#e3b9a4', '#f7ecd8', '#f7f4ec')}/>
       </g>
+
+      ${variants('data-season-art', SEASON_ART)}
 
       <circle class="scene-pulse" cx="86" cy="72" r="34" fill="none" stroke="#d8b981" stroke-width="2"/>
 
@@ -130,10 +178,17 @@ export const STUDY_CHARACTER = `<div class="study-character" data-study-characte
       <rect x="126" y="126" width="178" height="6" rx="2" fill="#8a6748"/>
 
       <rect x="272" y="118" width="30" height="8" rx="1.5" fill="#8f2a28"/>
-      <rect x="275" y="111" width="25" height="7" rx="1.5" fill="#e9dfcc"/>
-      <rect x="273" y="104" width="27" height="7" rx="1.5" fill="#ad9261"/>
-      <path d="M281 104V95h12v9z" fill="#b5654a"/>
-      <path d="M287 95C287 87 282 84 278 84 278 90 282 95 287 95zM287 95C287 86 292 81 297 81 297 88 293 95 287 95z" fill="#7f9b6d"/>
+      <rect class="scene-book" style="--book:1" x="275" y="111" width="25" height="7" rx="1.5" fill="#e9dfcc"/>
+      <rect class="scene-book" style="--book:2" x="273" y="104" width="27" height="7" rx="1.5" fill="#ad9261"/>
+      <rect class="scene-book" style="--book:3" x="276" y="97" width="24" height="7" rx="1.5" fill="#4f7f9b"/>
+      <rect class="scene-book" style="--book:4" x="274" y="90" width="26" height="7" rx="1.5" fill="#7f9b6d"/>
+      <g class="scene-plant">
+        <g class="scene-leaves">
+          <path d="M287 109C287 101 282 98 278 98 278 104 282 109 287 109zM287 109C287 100 292 95 297 95 297 102 293 109 287 109z" fill="#7f9b6d"/>
+          <g class="scene-flower"><path d="M287 109V94" stroke="#7f9b6d" stroke-width="1.5"/><path d="M287 89v6M284 92h6" stroke="#e88aa0" stroke-width="3.5" stroke-linecap="round"/><circle cx="287" cy="92" r="1.5" fill="#ffd98a"/></g>
+        </g>
+        <path d="M281 118V109h12v9z" fill="#b5654a"/>
+      </g>
 
       <g fill="none" stroke="#d8b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M252 125h16M260 124 268 96 246 74"/></g>
       <path d="M238 66 254 72 252 89 224 80z" fill="#d8b981"/>
@@ -153,8 +208,9 @@ export const STUDY_CHARACTER = `<div class="study-character" data-study-characte
       <g class="scene-lean"><g class="scene-bubble">
         <path d="M67 40 73 50 60 45z" fill="#fff"/>
         <circle cx="56" cy="34" r="14" fill="#fff"/>
-        <g transform="translate(56 34)">${Object.entries(EMOTE_ART).map(([name, art]) => `<g class="scene-emote" data-emote-art="${name}">${art}</g>`).join('')}</g>
+        <g transform="translate(56 34)">${variants('data-emote-art', EMOTE_ART)}</g>
       </g></g>
+      <g class="scene-confetti">${CONFETTI}</g>
       <path class="scene-shade" d="M-10 12H314V202H-10z" fill="url(#scene-shade)"/>
     </g>
   </svg>
