@@ -100,7 +100,16 @@
       }
     }
   },
-  { "id": "rt", "name": "RT", "nameFr": "Réseaux informatiques et télécommunications", "group": "engineering", "description": "ICT Engineering" },
+  { "id": "rt", "name": "RT", "nameFr": "Réseaux informatiques et télécommunications", "group": "engineering", "description": "ICT Engineering",
+    "libraries": {
+      "2": {
+        "drives": [
+          {"title":"RT2 2025/2026 Mohamed Ammous","url":"https://drive.google.com/drive/folders/1Mko74463C0Z3g4ZCrSaYz5ogrt5I-3za"},
+          {"title":"RT2 2024/2025 (Rayen Hanafi) heeeeeeee","url":"https://drive.google.com/drive/folders/1_FBnV_eIPdl8joTYitQMPFqXGrzQ31h3"}
+        ]
+      }
+    }
+  },
   { "id": "iia", "name": "IIA", "nameFr": "Informatique industrielle et automatique", "group": "engineering", "description": "Industrial Informatics and Automation",
     "subjects": [
       {"title":"Architecture des ordinateurs","year":2,"semester":1,"tags":["ADO"]},
@@ -171,7 +180,8 @@
           {"title":"Malek Ben Youssef IIA2-->IIA5","url":"https://drive.google.com/drive/folders/1TH0Ku1vlKuHG48b7VeP7FsPovtRO-UrC"},
           {"title":"iia2 ghofrane Sedraoui","url":"https://drive.google.com/drive/folders/1a7UAFK7D_9xlLJ4eh25KbZ4llsAcImC1"},
           {"title":"IIA2 2021-2022 Semestre 2 Amina et Dorra","url":"https://drive.google.com/drive/folders/17WIgsnHiYsAcXMYt3WXrMK_wDjEo8GiG"},
-          {"title":"IIA 2 2020-2021","url":"https://drive.google.com/drive/folders/1W-BSvvL5Hn5vQVDk_U9ELbVkF-Z2k4_q"}
+          {"title":"IIA 2 2020-2021","url":"https://drive.google.com/drive/folders/1W-BSvvL5Hn5vQVDk_U9ELbVkF-Z2k4_q"},
+          {"title":"DS & Examens","url":"https://drive.google.com/drive/folders/1AAWBKw6YLJUFAz3lKX0hcnaLvPHoxgJe"}
         ]
       },
       "3": {

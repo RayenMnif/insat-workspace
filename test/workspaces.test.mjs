@@ -71,16 +71,16 @@ test('GL2 subjects are grouped by semester', () => {
 
 test('pages without content are not indexed', () => {
   const gl = fields.find((item) => item.id === 'gl');
-  const rt = fields.find((item) => item.id === 'rt');
+  const empty = { ...gl, subjects: undefined, libraries: undefined };
   assert.deepEqual(contentYears(gl), [2]);
   assert.deepEqual(yearSections(gl, 2), ['drives', 'videos']);
-  assert.deepEqual(contentYears(rt), []);
+  assert.deepEqual(contentYears(empty), []);
   const indexed = /content="index, follow/;
   const hidden = /content="noindex, follow"/;
   assert.match(fieldPage({ site, field: gl }), indexed);
   assert.match(fieldYearPage({ site, field: gl, year: 2 }), indexed);
   assert.match(fieldSectionPage({ site, field: gl, year: 2, section: 'drives' }), indexed);
-  assert.match(fieldPage({ site, field: rt }), hidden);
+  assert.match(fieldPage({ site, field: empty }), hidden);
   assert.match(fieldYearPage({ site, field: gl, year: 3 }), hidden);
   assert.match(fieldSectionPage({ site, field: gl, year: 2, section: 'resources' }), hidden);
 });
