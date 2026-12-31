@@ -105,6 +105,37 @@
     }
   },
   { "id": "rt", "name": "RT", "nameFr": "Réseaux informatiques et télécommunications", "group": "engineering", "description": "ICT Engineering",
+    "subjects": [
+      {"title":"Optimisation non linéaire","year":3,"semester":1},
+      {"title":"Recherche opérationnelle et théorie des graphes","year":3,"semester":1,"tags":["RO"]},
+      {"title":"Statistiques pour l’ingénieur","year":3,"semester":1},
+      {"title":"Unix : administration système et réseau","year":3,"semester":1,"tags":["Linux"]},
+      {"title":"Analyse et conception des logiciels","year":3,"semester":1,"tags":["UML"]},
+      {"title":"Smart Device","year":3,"semester":1},
+      {"title":"Circuit RF","year":3,"semester":1},
+      {"title":"Introduction aux systèmes de transmission numériques","year":3,"semester":1},
+      {"title":"Réseaux IP","year":3,"semester":1},
+      {"title":"Réseaux locaux sans fil","year":3,"semester":1},
+      {"title":"Anglais","year":3,"semester":1},
+      {"title":"Arabe","year":3,"semester":1},
+      {"title":"Théorie des organisations","year":3,"semester":1,"tags":["Sociologie"]},
+      {"title":"Commerce international","year":3,"semester":1},
+      {"title":"Analyse numérique matricielle","year":3,"semester":2},
+      {"title":"Analyse des données","year":3,"semester":2},
+      {"title":"Processus stochastiques et files d’attente","year":3,"semester":2},
+      {"title":"Logique formelle","year":3,"semester":2},
+      {"title":"Administration de bases de données","year":3,"semester":2},
+      {"title":"Technologies de développement Java EE","year":3,"semester":2,"tags":["JEE"]},
+      {"title":"Signaux et systèmes","year":3,"semester":2},
+      {"title":"Réseaux radio-mobiles cellulaires","year":3,"semester":2},
+      {"title":"Administration et surveillance des réseaux","year":3,"semester":2},
+      {"title":"Sécurité des réseaux","year":3,"semester":2},
+      {"title":"Ingénierie des protocoles","year":3,"semester":2},
+      {"title":"Anglais","year":3,"semester":2},
+      {"title":"Marketing","year":3,"semester":2},
+      {"title":"Français","year":3,"semester":2},
+      {"title":"Projet personnel professionnel","year":3,"semester":2,"tags":["PPP"]}
+    ],
     "libraries": {
       "2": {
         "drives": [
@@ -119,6 +150,9 @@
       "3": {
         "drives": [
           {"title":"RT3 2026/2027 Mohamed Ammous (S1)","url":"https://drive.google.com/drive/folders/1zSh9oUC1zUamWEC3_7Lk6cOrPCp2oh6g"},
+          {"title":"Support Examen Sem1 RT3_19-20","url":"https://drive.google.com/drive/folders/1YRk_N1LuA1b-ha_cx9jS-RIxQfa4eu0A"},
+          {"title":"RT3 2021-2022","url":"https://drive.google.com/drive/folders/1_TKlhSRlYLELSCU1RCaW1M9AjQ8YZaaC"},
+          {"title":"RT3(2022)","url":"https://drive.google.com/drive/folders/1xGZ_zBMB06jBqC-JNLx6nQk654RrpAx0"},
           {"title":"RT3 23/24 alimiheb","url":"https://drive.google.com/drive/folders/1GSu10xm3qju_xT0zmh-t21qz1xdr18w1"},
           {"title":"RT3 24/25 Rayen Abid","url":"https://drive.google.com/drive/folders/1YZDgorq_BiX5AGQpjOCzg10FHl5FlXnI"},
           {"title":"RT3 22/23 Chaima Raach" , "url":"https://drive.google.com/drive/folders/1M4dlz9qmAa-FFmYC7UN36GKBoeXLtSd8"}

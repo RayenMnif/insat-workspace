@@ -150,15 +150,15 @@ test('official programs total 30 per semester, with complete weights and known s
   // Subjects per semester. Fifth years have no second-semester subjects.
   const counts = {
     gl: { 2: [12, 12], 3: [15, 13], 4: [14, 13], 5: [15, 0] },
-    rt: { 2: [13, 13], 3: [15, 14], 4: [14, 14], 5: [12, 0] },
+    rt: { 2: [13, 13], 3: [14, 15], 4: [14, 14], 5: [12, 0] },
     imi: { 2: [12, 12], 3: [14, 14], 4: [14, 13], 5: [13, 0] },
     iia: { 2: [12, 12], 3: [13, 14], 4: [14, 13], 5: [14, 0] },
     ch: { 2: [10, 9], 3: [11, 14], 4: [11, 9], 5: [12, 0] },
     cba: { 1: [10, 11] },
     bio: { 2: [11, 11], 3: [14, 14], 4: [13, 13], 5: [12, 0] },
   };
-  // The plan itself totals 29 for RT4, and Français has moved to the first semester of CH2 and BIO2 since it was published.
-  const totals = { rt4: [30, 29], ch2: [31.5, 28.5], bio2: [31.5, 28.5] };
+  // The plans themselves total 31.5 for the second semester of RT3 (2023–2024) and 29 for RT4, and Français has moved to the first semester of CH2 and BIO2 since it was published.
+  const totals = { rt3: [30, 31.5], rt4: [30, 29], ch2: [31.5, 28.5], bio2: [31.5, 28.5] };
   assert.deepEqual(Object.keys(grading), Object.keys(counts));
   for (const [id, subjects] of Object.entries(grading)) {
     const known = fields.find((field) => field.id === id).subjects || [];
