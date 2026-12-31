@@ -4,9 +4,6 @@
 
 **Courses, past exams, videos and shared drives for INSAT students, sorted by program and subject.**
 
-[![Tests](https://github.com/RayenMnif/insat-workspace/actions/workflows/ci.yml/badge.svg)](https://github.com/RayenMnif/insat-workspace/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-830709)](LICENSE)
-
 [Open the site](https://insat-workspace.vercel.app/) · [Share a drive](https://github.com/RayenMnif/insat-workspace/issues/new?template=add-drive.yml) · [Report a problem](https://github.com/RayenMnif/insat-workspace/issues/new?template=contact.yml) · [Contribute](CONTRIBUTING.md)
 
 <a href="https://insat-workspace.vercel.app/">
