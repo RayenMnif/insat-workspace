@@ -10,7 +10,9 @@ const EMOTE_MS = 1800;
 export const EMOTES = {
   idle: ['heart', 'star', 'note'],
   focus: ['flame', 'bulb', 'star'],
+  paused: ['bulb', 'note', 'heart'],
   break: ['note', 'zzz', 'heart'],
+  nap: ['zzz', 'heart'],
   tired: ['zzz', 'drop'],
   pestered: ['dizzy', 'angry'],
   big: ['trophy'],
@@ -62,10 +64,14 @@ export function isRainy(date) {
 }
 
 // What the character does while the timers are in this state. Only one timer runs at a time.
-export function characterState({ pomodoro = false, mode = 'work', countdown = false, free = false }) {
-  if (pomodoro) return mode === 'work' ? 'focus' : 'break';
-  return countdown || free ? 'focus' : 'idle';
+export function characterState({ pomodoro = false, mode = 'work', countdown = false, free = false, paused = false }) {
+  if (pomodoro) return { work: 'focus', short: 'break', long: 'nap' }[mode];
+  if (countdown || free) return 'focus';
+  return paused ? 'paused' : 'idle';
 }
+
+// The written pages on the desk: one from the start of a session, five in its last fifth.
+export const pageCount = (done, total) => (done > 0 ? Math.min(5, Math.ceil((done / total) * 5)) : 0);
 
 // shortcut: sunrise and sunset are for Tunis, within about 20 minutes, read on the device's clock. Use real coordinates if that ever matters.
 export function isDay(date) {
@@ -101,7 +107,7 @@ function save(key, value) {
 }
 
 export function initStudyCharacter(root) {
-  if (!root) return { setState() {}, setSessions() {}, cheer() {} };
+  if (!root) return { setState() {}, setSessions() {}, setStreak() {}, cheer() {} };
   const toggle = root.querySelector('[data-study-toggle]');
   const looks = [...root.querySelectorAll('[data-study-look]')];
   const touch = root.querySelector('[data-study-touch]');
@@ -110,6 +116,7 @@ export function initStudyCharacter(root) {
   let touches = 0;
   let quickTouches = 0;
   let touchedAt = 0;
+  let shownPages = 0;
   let stretch = { start: 0, end: 0 };
   const playing = new Map();
 
@@ -204,8 +211,8 @@ export function initStudyCharacter(root) {
     root.dataset.lamp = isLampOn() ? 'off' : 'on';
     showLamp();
   });
-  // While typing, the mug stands on the desk and only steams. Otherwise it is in the hand.
-  objects.mug.addEventListener('click', () => play(root.dataset.state === 'focus' ? 'steam' : 'sip'));
+  // The mug is in the hand when idle or on a short break. Otherwise it stands on the desk and only steams.
+  objects.mug.addEventListener('click', () => play(['idle', 'break'].includes(root.dataset.state) ? 'sip' : 'steam'));
   objects.laptop.addEventListener('click', () => play('laptop'));
   objects.book.addEventListener('click', () => play('book'));
   objects.plant.addEventListener('click', () => play('plant'));
@@ -256,15 +263,21 @@ export function initStudyCharacter(root) {
 
   return {
     // Runs on every tick, so the page is only touched when the state changes.
-    setState(state, runStartedAt) {
+    setState(state, runStartedAt, pages) {
       if (root.dataset.state !== state) root.dataset.state = state;
       if (state === 'focus') stretch = studyStretch(stretch, runStartedAt, Date.now());
       const tired = state === 'focus' && isTired(stretch);
       if (root.classList.contains('is-tired') !== tired) root.classList.toggle('is-tired', tired);
+      if (shownPages !== pages) root.style.setProperty('--pages', pages);
+      shownPages = pages;
     },
     // Each of today's focus sessions puts a book on the desk, up to a full pile of four.
     setSessions(sessions) {
       root.style.setProperty('--done', Math.min(sessions, 4));
+    },
+    // Each day in a row adds a tally mark on the wall. There is room for 30.
+    setStreak(days) {
+      root.style.setProperty('--streak', Math.min(days, 30));
     },
     cheer,
   };

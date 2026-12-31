@@ -74,6 +74,7 @@ export function timerPage({ site }) {
         <div class="timer-stat"><dt>Focus sessions today</dt><dd data-stat-today-sessions>0</dd></div>
         <div class="timer-stat"><dt>Focus time today</dt><dd data-stat-today-focus>0s</dd></div>
         <div class="timer-stat"><dt>Countdowns today</dt><dd data-stat-today-countdowns>0</dd></div>
+        <div class="timer-stat"><dt>Days in a row</dt><dd data-stat-streak>0</dd></div>
         <div class="timer-stat"><dt>Total focus time</dt><dd data-stat-total-focus>0s</dd></div>
       </dl>
       <h3>Focus time, last 7 days</h3>

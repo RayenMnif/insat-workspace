@@ -13,9 +13,10 @@ import {
   normalizeTimerState,
   recentDays,
   studySeconds,
+  studyStreak,
   totalStats,
 } from '../src/scripts/timer-core.js';
-import { EMOTES, VIEWS, characterState, isDay, isRainy, isTired, nextView, season, studyStretch, touchEmote } from '../src/scripts/study-character.js';
+import { EMOTES, VIEWS, characterState, isDay, isRainy, isTired, nextView, pageCount, season, studyStretch, touchEmote } from '../src/scripts/study-character.js';
 import { STUDY_CHARACTER } from '../src/templates/study-character.mjs';
 
 test('formatTime handles minutes and hours', () => {
@@ -121,9 +122,27 @@ test('the study character works while time counts, rests on breaks and idles oth
   assert.equal(characterState({ mode: 'short' }), 'idle');
   assert.equal(characterState({ pomodoro: true, mode: 'work' }), 'focus');
   assert.equal(characterState({ pomodoro: true, mode: 'short' }), 'break');
-  assert.equal(characterState({ pomodoro: true, mode: 'long' }), 'break');
+  assert.equal(characterState({ pomodoro: true, mode: 'long' }), 'nap');
   assert.equal(characterState({ countdown: true, mode: 'short' }), 'focus');
   assert.equal(characterState({ free: true, mode: 'long' }), 'focus');
+  assert.equal(characterState({ paused: true }), 'paused');
+  assert.equal(characterState({ free: true, paused: true }), 'focus');
+});
+
+test('pages pile up from the start of a session to its last fifth', () => {
+  assert.deepEqual([0, 1, 300, 301, 1499, 9000].map((done) => pageCount(done, 1500)), [0, 1, 1, 2, 5, 5]);
+  assert.equal(pageCount(0, 0), 0);
+});
+
+test('studyStreak counts days in a row, and today only once it has study time', () => {
+  const now = new Date(2027, 0, 2, 9);
+  const stats = emptyStats();
+  assert.equal(studyStreak(stats, now), 0);
+  for (const day of [28, 30, 31, 32]) addStudyTime(stats, { date: new Date(2026, 11, day), focusSeconds: 60 });
+  assert.equal(studyStreak(stats, now), 3);
+  addStudyTime(stats, { date: now, countdownSeconds: 60 });
+  assert.equal(studyStreak(stats, now), 4);
+  assert.equal(studyStreak(stats, new Date(2027, 0, 4)), 0);
 });
 
 test('the study scene turns to night at sunset, earlier in winter than in summer', () => {

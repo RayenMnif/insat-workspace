@@ -49,6 +49,20 @@ const EID_FLAGS = Array.from({ length: 12 }, (_, i) => {
   return `<path d="M${(x - 4).toFixed(1)} ${(14 + along * (1 - along) * 28).toFixed(1)}h8l-4 8z" fill="${PARTY_COLORS[i % 5]}"/>`;
 }).join('');
 
+// Days in a row, scratched into the wall like a prisoner's count: four lines, and the fifth across them. Room for 30.
+const TALLY = Array.from({ length: 30 }, (_, i) => {
+  const line = i % 5;
+  const group = Math.floor(i / 5);
+  const x = 1 + (group % 2) * 22 + line * 4;
+  const y = 32 + Math.floor(group / 2) * 18;
+  // Uneven on purpose, as if made by hand.
+  const wobble = ((i * 7) % 5) / 2 - 1;
+  const path = line < 4 ? `M${x + wobble / 2} ${y + wobble}L${x - wobble / 2} ${y + 12 - wobble / 2}` : `M${x - 19} ${y + 9 + wobble}L${x - 1} ${y + 2 - wobble}`;
+  return `<path class="scene-tally" style="--day:${i + 1}" d="${path}" pathLength="1"/>`;
+}).join('');
+
+const PAGES = Array.from({ length: 5 }, (_, i) => `<rect class="scene-page" style="--page:${i + 1}" x="${225 + [0, 1.5, -0.5, 1, 0][i]}" y="${123 - i * 3}" width="22" height="3" rx="0.5" fill="#f7f4ec" stroke="#9fb0bb" stroke-width="0.6"/>`).join('');
+
 // Hung on the wall for part of the year. study-character.js picks one by date.
 const SEASON_ART = {
   ramadan: `<path d="M245 12v12" stroke="#b08a45" stroke-width="1.5"/>
@@ -91,10 +105,10 @@ function person(look) {
           <g class="scene-head">
             <path d="M76 76h14v14a7 7 0 0 1-14 0z" fill="#cf9d7a"/>
             <circle cx="87" cy="64" r="20" fill="#e3b591"/>
-            <path d="M105 63c4 3 4 6 0 7z" fill="#e3b591"/>
+            <path class="scene-nose" d="M105 63c4 3 4 6 0 7z" fill="#e3b591"/>
             ${hair}
             <circle class="scene-blush" cx="97" cy="72" r="3.5" fill="#c4574a" opacity="0.35"/>
-            <ellipse class="scene-eye-open" cx="99" cy="64" rx="1.9" ry="2.6" fill="#2b1d18"/>
+            <g class="scene-eye-open" fill="#2b1d18"><ellipse class="scene-eye-front" cx="99" cy="64" rx="1.9" ry="2.6"/><ellipse class="scene-eye-side" cx="91.5" cy="64" rx="1.9" ry="2.6"/></g>
             <path class="scene-eye-closed" d="M95.5 64.5c1.5 2 5 2 6.5 0" fill="none" stroke="#2b1d18" stroke-width="1.8" stroke-linecap="round"/>
             <path class="scene-eye-dizzy" d="M96.5 61.5l5 5M101.5 61.5l-5 5" stroke="#2b1d18" stroke-width="1.8" stroke-linecap="round"/>
             <path class="scene-brow-angry" d="M94.5 57l7.5 3.5" stroke="#2b1d18" stroke-width="2" stroke-linecap="round"/>
@@ -124,8 +138,8 @@ function person(look) {
       </g>`;
 }
 
-// The study character on the timer page. study-character.js sets data-state to idle, focus or break,
-// data-look to female or male, is-day while the sun is up, --done to today's focus sessions, data-window and data-lamp once someone picks a view or switches the lamp, and is-playing-<object> while a clicked object moves; main.css poses and animates each part. Seen from the side, so leaning in and sitting back both read clearly.
+// The study character on the timer page. study-character.js sets data-state to idle, focus, paused, break or nap (the long break),
+// data-look to female or male, is-day while the sun is up, --done to today's focus sessions, --pages to how far the session is, --streak to the days in a row, data-window and data-lamp once someone picks a view or switches the lamp, and is-playing-<object> while a clicked object moves; main.css poses and animates each part. Seen from the side, so leaning in and sitting back both read clearly.
 export const STUDY_CHARACTER = `<div class="study-character" data-study-character data-state="idle" data-look="female">
   <svg class="study-scene" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
     <defs>
@@ -173,6 +187,7 @@ export const STUDY_CHARACTER = `<div class="study-character" data-study-characte
       </g>
 
       ${variants('data-season-art', SEASON_ART)}
+      <g fill="none" stroke-width="1.6" stroke-linecap="round">${TALLY}</g>
 
       <circle class="scene-pulse" cx="86" cy="72" r="34" fill="none" stroke="#d8b981" stroke-width="2"/>
 
@@ -213,6 +228,8 @@ export const STUDY_CHARACTER = `<div class="study-character" data-study-characte
         <path d="M238 66 254 72 252 89 224 80z" fill="#d8b981"/>
       </g>
 
+      ${PAGES}
+
       <g class="scene-desk-mug"><g data-cue="mug">
         <g class="scene-puff" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M207 107c-4-5 4-8 0-13"/><path d="M212 105c-4-5 4-8 0-13"/><path d="M217 107c-4-5 4-8 0-13"/></g>
         <g class="scene-steam" fill="none" stroke="#f0e6d2" stroke-width="2" stroke-linecap="round"><path d="M209 108c-3-4 3-6 0-10"/><path d="M215 107c-3-4 3-6 0-10"/></g>
@@ -240,6 +257,7 @@ export const STUDY_CHARACTER = `<div class="study-character" data-study-characte
         <path d="M108 40v-8l4 2.6" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M80 34v-8l4 2.6" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </g></g>
+      <g class="scene-snore" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M152 78h5l-5 6h5"/><path d="M161 65h6l-6 7h6"/><path d="M172 50h7l-7 8h7"/></g>
       <g class="scene-confetti">${CONFETTI}</g>
       <path class="scene-shade" d="M-10 12H314V202H-10z" fill="url(#scene-shade)"/>
     </g>

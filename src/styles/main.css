@@ -1506,8 +1506,8 @@ nav > .toc {
   pointer-events: auto;
 }
 
-/* The mug is on the desk while typing, and in the hand otherwise. */
-[data-state="focus"] [data-study-object="mug"] {
+/* The mug is in the hand when idle or on a short break, and on the desk otherwise. */
+:is([data-state="focus"], [data-state="paused"], [data-state="nap"]) [data-study-object="mug"] {
   left: calc(208 / 320 * 100%);
   top: calc(82 / 180 * 100%);
   width: calc(26 / 320 * 100%);
@@ -1704,9 +1704,19 @@ nav > .toc {
   transform: rotate(-8deg);
 }
 
+/* The long break: asleep on one arm on the desk. */
+[data-state="nap"] .scene-lean {
+  transform: rotate(40deg);
+}
+
 .scene-head {
   transform-origin: 82px 86px;
+  transition: rotate var(--scene-move);
   animation: scene-bob 1.7s ease-in-out infinite;
+}
+
+[data-state="nap"] .scene-head {
+  rotate: 12deg;
 }
 
 /* One arm with a shoulder and an elbow. It is drawn typing, and turns to hold the mug. */
@@ -1739,7 +1749,24 @@ nav > .toc {
   transform: none;
 }
 
-[data-state="focus"] .scene-held-mug {
+/* Paused: sitting up, with a hand still on the keyboard. */
+[data-state="paused"] .scene-arm {
+  transform: rotate(8deg);
+}
+
+[data-state="paused"] .scene-forearm {
+  transform: none;
+}
+
+[data-state="nap"] .scene-arm {
+  transform: rotate(-77deg);
+}
+
+[data-state="nap"] .scene-forearm {
+  transform: rotate(55deg);
+}
+
+:is([data-state="focus"], [data-state="paused"], [data-state="nap"]) .scene-held-mug {
   opacity: 0;
   transition-delay: 0ms, 200ms;
 }
@@ -1750,7 +1777,7 @@ nav > .toc {
   transition: opacity 350ms ease 100ms;
 }
 
-[data-state="focus"] .scene-desk-mug,
+:is([data-state="focus"], [data-state="paused"], [data-state="nap"]) .scene-desk-mug,
 [data-state="focus"] .scene-hand-far {
   opacity: 1;
   transition-delay: 450ms;
@@ -1765,7 +1792,7 @@ nav > .toc {
   opacity: 0;
 }
 
-[data-state="focus"] .scene-screen-light {
+:is([data-state="focus"], [data-state="paused"]) .scene-screen-light {
   opacity: 1;
 }
 
@@ -1781,7 +1808,7 @@ nav > .toc {
   opacity: 1;
 }
 
-[data-state="break"] .scene-lamp-light {
+:is([data-state="break"], [data-state="nap"]) .scene-lamp-light {
   opacity: 0.3;
 }
 
@@ -1947,12 +1974,62 @@ stop.scene-lit {
 }
 
 .scene-eye-closed,
-[data-state="break"] .scene-eye-open {
+:is([data-state="break"], [data-state="nap"]) .scene-eye-open {
   opacity: 0;
 }
 
-[data-state="break"] .scene-eye-closed {
+:is([data-state="break"], [data-state="nap"]) .scene-eye-closed {
   opacity: 1;
+}
+
+/* Paused: the face turns from the laptop to you. A touch or a party needs the usual face back. */
+.scene-eye-side {
+  opacity: 0;
+}
+
+.scene-eye-front,
+.scene-eye-side,
+.scene-nose {
+  transition: opacity 300ms ease, translate 300ms ease;
+}
+
+[data-state="paused"]:not([data-emote], .is-cheering) .scene-eye-side {
+  opacity: 1;
+}
+
+[data-state="paused"]:not([data-emote], .is-cheering) .scene-eye-front {
+  translate: 1px;
+}
+
+[data-state="paused"]:not([data-emote], .is-cheering) .scene-nose {
+  opacity: 0;
+}
+
+[data-state="paused"]:not([data-emote], .is-cheering) .scene-mouth {
+  translate: -4px;
+}
+
+.scene-snore {
+  stroke: color-mix(in srgb, #263a48 clamp(0%, (var(--sun) - 0.42) * 1000%, 100%), #f0e6d2);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+[data-state="nap"]:not([data-emote]) .scene-snore {
+  opacity: 0.8;
+  transition-delay: 900ms;
+}
+
+.scene-snore path {
+  animation: scene-snore 4.5s ease-in-out infinite;
+}
+
+.scene-snore path:nth-child(2) {
+  animation-delay: 500ms;
+}
+
+.scene-snore path:nth-child(3) {
+  animation-delay: 1s;
 }
 
 /* Fifty minutes without a rest: heavy eyes, and now and then a yawn and a rub of the eyes. */
@@ -1992,6 +2069,10 @@ stop.scene-lit {
 
 .scene-bubble {
   transform-origin: 73px 50px;
+}
+
+[data-state="nap"] .scene-bubble {
+  rotate: -40deg;
 }
 
 [data-emote-art],
@@ -2099,6 +2180,26 @@ stop.scene-lit {
   transform: translateY(calc((1 - var(--there)) * -16px));
 }
 
+/* How far the session is, and the days in a row. */
+.scene-page {
+  --there: clamp(0, var(--pages, 0) - var(--page) + 1, 1);
+}
+
+/* Each mark is drawn in one stroke. */
+.scene-tally {
+  --there: clamp(0, var(--streak, 0) - var(--day) + 1, 1);
+  stroke: color-mix(in srgb, #4c5f6c clamp(0%, (var(--sun) - 0.42) * 1000%, 100%), #a9b6be);
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(1 - var(--there));
+  opacity: var(--there);
+  transition: stroke-dashoffset 500ms ease-out, opacity 100ms ease;
+}
+
+.scene-page {
+  opacity: var(--there);
+  transform: translateY(calc((1 - var(--there)) * -8px));
+}
+
 .scene-plant {
   transform: translateY(calc(var(--done, 0) * -7px));
 }
@@ -2113,6 +2214,7 @@ stop.scene-lit {
 }
 
 .scene-book,
+.scene-page,
 .scene-plant,
 .scene-leaves,
 .scene-flower {
@@ -2269,7 +2371,7 @@ stop.scene-lit {
   transition: opacity 250ms ease;
 }
 
-[data-state="focus"] .scene-screen-edge {
+:is([data-state="focus"], [data-state="paused"]) .scene-screen-edge {
   opacity: 0.7;
 }
 
@@ -2424,6 +2526,12 @@ stop.scene-lit {
   0% { opacity: 0; translate: -4px 8px; scale: 0.6; }
   25% { opacity: 0.95; }
   100% { opacity: 0; translate: 5px -12px; rotate: 10deg; }
+}
+
+@keyframes scene-snore {
+  0% { opacity: 0; translate: -2px 4px; }
+  30%, 60% { opacity: 1; translate: 0; }
+  85%, 100% { opacity: 0; translate: 2px -4px; }
 }
 
 @keyframes scene-breathe {

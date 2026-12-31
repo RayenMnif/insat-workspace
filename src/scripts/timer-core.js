@@ -93,6 +93,15 @@ export function totalStats(stats) {
   );
 }
 
+// Days in a row with study time. A day without any yet does not end the row until it is over.
+export function studyStreak(stats, now = new Date()) {
+  const studied = (daysAgo) => studySeconds(dayStats(stats, new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo))) > 0;
+  const latest = studied(0) ? 0 : 1;
+  let days = 0;
+  while (studied(latest + days)) days += 1;
+  return days;
+}
+
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function recentDays(stats, count = 7, now = new Date()) {
