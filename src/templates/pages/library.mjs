@@ -208,7 +208,7 @@ export function drivesPage({ site, drives }) {
     .map((item) => group({ id: `archive-${item.id}`, title: item.title, heading: 3, note: pluralize(item.items.length, 'link'), body: driveLinkList(item.items) }))
     .join('\n');
 
-  const body = `${mpiHeader({ section: 'drives', title: 'MPI shared drives', lead: 'Google Drive and MEGA folders shared by MPI students over the years.' })}
+  const body = `${mpiHeader({ section: 'drives', title: 'MPI shared drives', lead: 'Google Drive and MEGA folders from MPI students.' })}
 <div class="container page-body">
 ${favoritesSection()}
 ${groups}

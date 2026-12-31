@@ -259,7 +259,7 @@ h3 {
 
 /* Moving between pages: the header stays, the menu line slides, and the content fades in the direction of travel.
    The page head switches this on, because browsers decide before this file has loaded on a slow connection.
-   page-transition.js adds the types: page for any page change, then forward or back along the menu. */
+   page-transition.js adds the types: tab between the tabs of a workspace, page for any other change, then forward or back. */
 .site-header {
   view-transition-name: site-header;
 }
@@ -288,6 +288,7 @@ h3 {
 }
 
 ::view-transition-group(menu-line),
+::view-transition-group(tab-line),
 ::view-transition-group(site-nav),
 ::view-transition-group(theme-toggle) {
   animation-duration: 220ms;
@@ -295,7 +296,9 @@ h3 {
 }
 
 ::view-transition-old(menu-line),
-::view-transition-new(menu-line) {
+::view-transition-new(menu-line),
+::view-transition-old(tab-line),
+::view-transition-new(tab-line) {
   width: 100%;
   height: 100%;
 }
@@ -324,6 +327,33 @@ h3 {
 
 :root:active-view-transition-type(page)::view-transition-new(root) {
   animation: page-in 200ms var(--ease-out) both;
+  mix-blend-mode: normal;
+}
+
+/* Between the tabs of a workspace the page header stays too: its line slides and only the content below moves. */
+:root:active-view-transition-type(tab) .page-body {
+  view-transition-name: tab-panel;
+}
+
+:root:active-view-transition-type(tab) .tabs a[aria-current]::before {
+  view-transition-name: tab-line;
+}
+
+:root:active-view-transition-type(tab):active-view-transition-type(forward) {
+  --page-shift: 32px;
+}
+
+:root:active-view-transition-type(tab):active-view-transition-type(back) {
+  --page-shift: -32px;
+}
+
+::view-transition-old(tab-panel) {
+  animation: page-out 100ms var(--ease-out) both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(tab-panel) {
+  animation: page-in 260ms var(--ease-out) both;
   mix-blend-mode: normal;
 }
 
@@ -830,6 +860,7 @@ h3 {
 }
 
 .tabs a {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -848,8 +879,14 @@ h3 {
 .tabs a[aria-current] {
   background: var(--paper);
   border-color: var(--border);
-  border-top-color: var(--accent);
   color: var(--accent);
+}
+
+.tabs a[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset: -3px -1px auto;
+  border-top: 3px solid var(--accent);
 }
 
 /* Content blocks: heading on the left, content on the right */
