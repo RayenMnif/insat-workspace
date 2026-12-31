@@ -72,7 +72,7 @@ If you would like to help look after your program's pages or review contribution
 - **Search** across every program, subject, link, video and drive. It ignores accents and tolerates small typos. Press `/` or `Ctrl`/`Cmd` + `K` to open it.
 - **Favorites**: star a drive to find it again on the homepage.
 - **Study timer** with Pomodoro, countdown and free modes, plus focus stats. It keeps running if you reload or leave the page. A small study character (male or female) follows the timer, works in daylight or at night depending on the hour, reacts when touched, celebrates finished sessions, and can be hidden. Each focus session of the day adds a book to its desk. The window (day, sunset or night), lamp, mug, laptop, plant and book all react to a click.
-- **Grade calculator** for your weighted average, per semester and overall. Switch between the years of a program. Coefficients and DS/TP/exam weights are built in for MPI, GL2, RT2 and IMI2. Some MPI subjects let you switch the TP on or off.
+- **Grade calculator** for your weighted average, per semester and overall. Switch between the years of a program. Coefficients and DS/TP/exam weights are built in for every program and year. Some MPI subjects let you switch the TP on or off.
 - **Light and dark themes.**
 
 Favorites, marks, timer stats and the theme stay in your browser.
@@ -84,7 +84,7 @@ All content is JSON in `src/data/`. Search, page counts and the sitemap update o
 | File | Contains |
 | --- | --- |
 | `fields.json` | All programs, and the content of every program except MPI |
-| `grading.json` | Calculator subjects, coefficients and weights for GL2, RT2 and IMI2 |
+| `grading.json` | Calculator subjects, coefficients and weights for every program except MPI |
 | `drives.json` | MPI shared drives, by year, and the archive |
 | `subjects.json` | MPI subjects and their links |
 | `videos.json` | MPI videos and playlists |

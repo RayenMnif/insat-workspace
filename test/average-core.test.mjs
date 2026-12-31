@@ -147,19 +147,31 @@ test('six MPI subjects have a TP checkbox and the others keep fixed weights', as
 test('official programs total 30 per semester, with complete weights and known saved names', async () => {
   const read = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
   const [grading, fields] = [await read('grading'), await read('fields')];
-  const counts = { gl: [12, 12], rt: [13, 13], imi: [12, 12], iia: [12, 12] };
+  // Subjects per semester. Fifth years have no second-semester subjects.
+  const counts = {
+    gl: { 2: [12, 12], 3: [15, 13], 4: [14, 13], 5: [15, 0] },
+    rt: { 2: [13, 13], 3: [15, 14], 4: [14, 14], 5: [12, 0] },
+    imi: { 2: [12, 12], 3: [14, 14], 4: [14, 13], 5: [13, 0] },
+    iia: { 2: [12, 12], 3: [13, 14], 4: [14, 13], 5: [14, 0] },
+    ch: { 2: [10, 9], 3: [11, 14], 4: [11, 9], 5: [12, 0] },
+    cba: { 1: [10, 11] },
+    bio: { 2: [11, 11], 3: [14, 14], 4: [13, 13], 5: [12, 0] },
+  };
+  // The plan itself totals 29 for RT4, and Français has moved to the first semester of CH2 and BIO2 since it was published.
+  const totals = { rt4: [30, 29], ch2: [31.5, 28.5], bio2: [31.5, 28.5] };
   assert.deepEqual(Object.keys(grading), Object.keys(counts));
   for (const [id, subjects] of Object.entries(grading)) {
     const known = fields.find((field) => field.id === id).subjects || [];
-    for (const semester of [1, 2]) {
-      const rows = subjects.filter((subject) => subject.semester === semester);
-      assert.equal(rows.length, counts[id][semester - 1]);
-      assert.equal(rows.reduce((sum, subject) => sum + subject.coefficient, 0), 30, `${id} semester ${semester}`);
+    assert.deepEqual([...new Set(subjects.map((subject) => String(subject.year)))], Object.keys(counts[id]));
+    for (const [year, semester] of Object.keys(counts[id]).flatMap((year) => [[Number(year), 1], [Number(year), 2]])) {
+      const rows = subjects.filter((subject) => subject.year === year && subject.semester === semester);
+      assert.equal(rows.length, counts[id][year][semester - 1]);
+      if (rows.length) assert.equal(rows.reduce((sum, subject) => sum + subject.coefficient, 0), totals[`${id}${year}`]?.[semester - 1] ?? 30, `${id}${year} semester ${semester}`);
       assert.equal(new Set(rows.map((subject) => subject.savedAs || subject.title)).size, rows.length);
       // Every subject the calculator listed before must still find its saved marks.
       const keys = rows.map((subject) => subject.savedAs || subject.title);
-      for (const old of known.filter((subject) => subject.year === 2 && subject.semester === semester)) assert.ok(keys.includes(old.title), `${id}: ${old.title}`);
+      for (const old of known.filter((subject) => subject.year === year && subject.semester === semester)) assert.ok(keys.includes(old.title), `${id}: ${old.title}`);
     }
-    for (const { weights } of subjects) assert.equal(Object.values(weights).reduce((sum, weight) => sum + weight, 0), 1);
+    for (const { weights } of subjects.filter((subject) => subject.weights)) assert.equal(Object.values(weights).reduce((sum, weight) => sum + weight, 0), 1);
   }
 });

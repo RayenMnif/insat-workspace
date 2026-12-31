@@ -73,7 +73,6 @@ export function averagePage({ site, fields = [], mpiSubjects = [], grading = {} 
       ? mpiCalculatorSubjects(mpiSubjects)
       : [...(grading[field.id] || []), ...(field.subjects || []).filter((subject) => !grading[field.id]?.some(({ year }) => year === subject.year))],
   }));
-  const gradedNames = programs.filter((field) => field.id === 'mpi' || grading[field.id]).map((field) => (grading[field.id] ? yearName(field, grading[field.id][0].year) : field.name));
   const defaultId = programs.find((field) => field.subjects.length > 0)?.id || programs[0]?.id || '';
   const options = programs
     .map(
@@ -137,7 +136,7 @@ export function averagePage({ site, fields = [], mpiSubjects = [], grading = {} 
         </select>
       </label>
       ${yearBars}
-      <p class="meta">Coefficients are filled in for ${esc(new Intl.ListFormat('en', { type: 'conjunction' }).format(gradedNames))}. Enter your DS, TP and exam marks where they are shown, or type the subject mark directly. Tick TP if the subject has one. For other programs, coefficients start at 1, so enter your own. Subjects without a mark are ignored. Your marks are saved in this browser only.</p>
+      <p class="meta">Coefficients are filled in for every program. Some years follow the 2022–2023 plan d’études, so check them against your current one and edit any that changed. Enter your DS, TP and exam marks where they are shown, or type the subject mark directly. Tick TP if the subject has one. Subjects without a mark are ignored. Your marks are saved in this browser only.</p>
       ${panels}
       <button class="btn btn-secondary" type="button" data-average-reset>${icon('refresh')}Reset marks</button>
     </section>
@@ -159,7 +158,7 @@ export function averagePage({ site, fields = [], mpiSubjects = [], grading = {} 
   <noscript><p class="meta">The calculator needs JavaScript to run.</p></noscript>
 </div>`;
 
-  const description = 'Calculate your weighted average out of 20 at INSAT (calcul de moyenne), for MPI, CBA, GL, RT, IIA, IMI or BIO: enter each mark and its coefficient.';
+  const description = 'Calculate your weighted average out of 20 at INSAT (calcul de moyenne), for MPI, CBA, GL, RT, IIA, IMI, CH or BIO: enter each mark and its coefficient.';
   return layout({
     site,
     baseUrl: site.url,
