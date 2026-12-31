@@ -2686,31 +2686,36 @@ stop.scene-lit {
   margin-top: 1.75rem;
 }
 
-/* Year switch under the program menu, drawn like the timer tabs: one line slides under the chosen year. */
+/* Year switch under the program menu: an oval highlight slides to the chosen year. */
 .average-years {
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   margin-block: 1.25rem 1rem;
-  border-bottom: 1px solid var(--border);
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
 }
 
-.average-years::after {
+.average-years::before {
   content: "";
   position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: calc(100% / 4);
-  height: 3px;
-  background: var(--accent);
+  inset-block: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 4);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
   transform: translateX(calc(var(--year-index, 0) * 100%));
   transition: transform 220ms var(--ease-out);
 }
 
 .average-years button {
+  position: relative;
   min-height: 2.75rem;
   padding: 0;
   border: 0;
+  border-radius: 999px;
   background: none;
   font-size: 0.9375rem;
   font-weight: 600;
