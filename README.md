@@ -10,10 +10,7 @@
 [Open the site](https://insat-workspace.vercel.app/) · [Share a drive](https://github.com/RayenMnif/insat-workspace/issues/new?template=add-drive.yml) · [Report a problem](https://github.com/RayenMnif/insat-workspace/issues/new?template=contact.yml) · [Contribute](CONTRIBUTING.md)
 
 <a href="https://insat-workspace.vercel.app/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.webp">
-    <img src="docs/images/home-light.webp" width="820" alt="The INSAT Workspace homepage: a search bar, then the list of programs with the number of shared drives in each">
-  </picture>
+  <img src="docs/images/home-light.webp" width="820" alt="The INSAT Workspace homepage: a search bar, then the list of programs with the number of shared drives in each">
 </a>
 
 </div>
