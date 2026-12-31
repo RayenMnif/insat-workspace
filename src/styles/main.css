@@ -1482,6 +1482,15 @@ nav > .toc {
   background: none;
 }
 
+/* Asleep, the head lies in front of the window and the laptop, so its button does too. */
+[data-state="nap"] .study-touch {
+  z-index: 1;
+  left: 19%;
+  width: 35%;
+  margin-top: 17%;
+  aspect-ratio: 5 / 4;
+}
+
 /* Buttons over the objects, placed in the drawing's own units (320 by 180, moved by 8 and -14). */
 .study-objects {
   position: absolute;
@@ -2006,7 +2015,7 @@ stop.scene-lit {
 }
 
 [data-state="paused"]:not([data-emote], .is-cheering) .scene-mouth {
-  translate: -4px;
+  transform: translateX(-4px);
 }
 
 .scene-snore {
@@ -2180,22 +2189,9 @@ stop.scene-lit {
   transform: translateY(calc((1 - var(--there)) * -16px));
 }
 
-/* How far the session is, and the days in a row. */
+/* How far the session is. */
 .scene-page {
   --there: clamp(0, var(--pages, 0) - var(--page) + 1, 1);
-}
-
-/* Each mark is drawn in one stroke. */
-.scene-tally {
-  --there: clamp(0, var(--streak, 0) - var(--day) + 1, 1);
-  stroke: color-mix(in srgb, #4c5f6c clamp(0%, (var(--sun) - 0.42) * 1000%, 100%), #a9b6be);
-  stroke-dasharray: 1 2;
-  stroke-dashoffset: calc(1 - var(--there));
-  opacity: var(--there);
-  transition: stroke-dashoffset 500ms ease-out, opacity 100ms ease;
-}
-
-.scene-page {
   opacity: var(--there);
   transform: translateY(calc((1 - var(--there)) * -8px));
 }

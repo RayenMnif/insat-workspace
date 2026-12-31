@@ -12,8 +12,8 @@ import {
   normalizeStats,
   normalizeTimerState,
   recentDays,
+  studyProgress,
   studySeconds,
-  studyStreak,
   totalStats,
 } from './timer-core.js';
 import { makeIcon } from './search-ui.js';
@@ -53,7 +53,6 @@ const notifyMessage = document.querySelector('[data-timer-notify-message]');
 const statTodaySessions = document.querySelector('[data-stat-today-sessions]');
 const statTodayFocus = document.querySelector('[data-stat-today-focus]');
 const statTodayCountdowns = document.querySelector('[data-stat-today-countdowns]');
-const statStreak = document.querySelector('[data-stat-streak]');
 const statTotalFocus = document.querySelector('[data-stat-total-focus]');
 const statsChart = document.querySelector('[data-stats-chart]');
 const statsEmpty = document.querySelector('[data-stats-empty]');
@@ -98,15 +97,16 @@ function initTimer() {
     }
   }
 
+  const timerState = () => ({
+    tab: tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.dataset.timerTab,
+    pomodoro: { mode: pomoMode, remaining: pomoRemaining, endAt: pomoRunning ? pomoEndAt : 0 },
+    countdown: { total: countdownTotal, remaining: countdownRemaining, endAt: countdownRunning ? countdownEndAt : 0 },
+    free: { elapsedMs: freeElapsedMs, startAt: freeRunning ? freeStartAt : 0 },
+  });
+
   function saveTimers() {
-    const state = {
-      tab: openTab(),
-      pomodoro: { mode: pomoMode, remaining: pomoRemaining, endAt: pomoRunning ? pomoEndAt : 0 },
-      countdown: { total: countdownTotal, remaining: countdownRemaining, endAt: countdownRunning ? countdownEndAt : 0 },
-      free: { elapsedMs: freeElapsedMs, startAt: freeRunning ? freeStartAt : 0 },
-    };
     try {
-      localStorage.setItem(TIMER_KEY, JSON.stringify(state));
+      localStorage.setItem(TIMER_KEY, JSON.stringify(timerState()));
     } catch {
       // Timers still run on this page if storage is unavailable.
     }
@@ -166,23 +166,8 @@ function initTimer() {
     character.cheer(party);
   }
 
-  const openTab = () => tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.dataset.timerTab;
-
-  // Seconds studied out of the session's length, for the running timer or else the one in the open tab.
-  function studyProgress() {
-    const name = pomoRunning ? 'pomodoro' : countdownRunning ? 'countdown' : freeRunning ? 'free' : openTab();
-    if (name === 'free') return [(freeElapsedMs + (freeRunning ? Date.now() - freeStartAt : 0)) / 1000, POMODORO_MODES.work.seconds];
-    if (name === 'countdown') {
-      const left = countdownRunning ? (countdownEndAt - Date.now()) / 1000 : countdownRemaining;
-      return [left > 0 ? countdownTotal - left : 0, countdownTotal];
-    }
-    const total = POMODORO_MODES.work.seconds;
-    if (pomoMode !== 'work') return [0, total];
-    return [total - (pomoRunning ? (pomoEndAt - Date.now()) / 1000 : pomoRemaining), total];
-  }
-
   function updateTitle() {
-    const [done, total] = studyProgress();
+    const [done, total] = studyProgress(timerState());
     const runStartedAt = pomoRunning
       ? pomoEndAt - pomoRemaining * 1000
       : countdownRunning
@@ -214,10 +199,7 @@ function initTimer() {
     const now = new Date();
     const today = dayStats(stats, now);
     const total = totalStats(stats);
-    const streak = studyStreak(stats, now);
     character.setSessions(today.sessions);
-    character.setStreak(streak);
-    statStreak.textContent = String(streak);
     statTodaySessions.textContent = String(today.sessions);
     statTodayFocus.textContent = formatDuration(studySeconds(today));
     statTodayCountdowns.textContent = String(today.countdowns);

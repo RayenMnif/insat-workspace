@@ -107,7 +107,7 @@ function save(key, value) {
 }
 
 export function initStudyCharacter(root) {
-  if (!root) return { setState() {}, setSessions() {}, setStreak() {}, cheer() {} };
+  if (!root) return { setState() {}, setSessions() {}, cheer() {} };
   const toggle = root.querySelector('[data-study-toggle]');
   const looks = [...root.querySelectorAll('[data-study-look]')];
   const touch = root.querySelector('[data-study-touch]');
@@ -263,7 +263,9 @@ export function initStudyCharacter(root) {
 
   return {
     // Runs on every tick, so the page is only touched when the state changes.
-    setState(state, runStartedAt, pages) {
+    setState(timerState, runStartedAt, pages) {
+      // The party comes first: the nap starts once it is over.
+      const state = timerState === 'nap' && root.classList.contains('is-cheering') ? 'idle' : timerState;
       if (root.dataset.state !== state) root.dataset.state = state;
       if (state === 'focus') stretch = studyStretch(stretch, runStartedAt, Date.now());
       const tired = state === 'focus' && isTired(stretch);
@@ -274,10 +276,6 @@ export function initStudyCharacter(root) {
     // Each of today's focus sessions puts a book on the desk, up to a full pile of four.
     setSessions(sessions) {
       root.style.setProperty('--done', Math.min(sessions, 4));
-    },
-    // Each day in a row adds a tally mark on the wall. There is room for 30.
-    setStreak(days) {
-      root.style.setProperty('--streak', Math.min(days, 30));
     },
     cheer,
   };

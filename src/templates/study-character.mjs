@@ -49,18 +49,6 @@ const EID_FLAGS = Array.from({ length: 12 }, (_, i) => {
   return `<path d="M${(x - 4).toFixed(1)} ${(14 + along * (1 - along) * 28).toFixed(1)}h8l-4 8z" fill="${PARTY_COLORS[i % 5]}"/>`;
 }).join('');
 
-// Days in a row, scratched into the wall like a prisoner's count: four lines, and the fifth across them. Room for 30.
-const TALLY = Array.from({ length: 30 }, (_, i) => {
-  const line = i % 5;
-  const group = Math.floor(i / 5);
-  const x = 1 + (group % 2) * 22 + line * 4;
-  const y = 32 + Math.floor(group / 2) * 18;
-  // Uneven on purpose, as if made by hand.
-  const wobble = ((i * 7) % 5) / 2 - 1;
-  const path = line < 4 ? `M${x + wobble / 2} ${y + wobble}L${x - wobble / 2} ${y + 12 - wobble / 2}` : `M${x - 19} ${y + 9 + wobble}L${x - 1} ${y + 2 - wobble}`;
-  return `<path class="scene-tally" style="--day:${i + 1}" d="${path}" pathLength="1"/>`;
-}).join('');
-
 const PAGES = Array.from({ length: 5 }, (_, i) => `<rect class="scene-page" style="--page:${i + 1}" x="${225 + [0, 1.5, -0.5, 1, 0][i]}" y="${123 - i * 3}" width="22" height="3" rx="0.5" fill="#f7f4ec" stroke="#9fb0bb" stroke-width="0.6"/>`).join('');
 
 // Hung on the wall for part of the year. study-character.js picks one by date.
@@ -139,7 +127,7 @@ function person(look) {
 }
 
 // The study character on the timer page. study-character.js sets data-state to idle, focus, paused, break or nap (the long break),
-// data-look to female or male, is-day while the sun is up, --done to today's focus sessions, --pages to how far the session is, --streak to the days in a row, data-window and data-lamp once someone picks a view or switches the lamp, and is-playing-<object> while a clicked object moves; main.css poses and animates each part. Seen from the side, so leaning in and sitting back both read clearly.
+// data-look to female or male, is-day while the sun is up, --done to today's focus sessions, --pages to how far the session is, data-window and data-lamp once someone picks a view or switches the lamp, and is-playing-<object> while a clicked object moves; main.css poses and animates each part. Seen from the side, so leaning in and sitting back both read clearly.
 export const STUDY_CHARACTER = `<div class="study-character" data-study-character data-state="idle" data-look="female">
   <svg class="study-scene" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
     <defs>
@@ -187,7 +175,6 @@ export const STUDY_CHARACTER = `<div class="study-character" data-study-characte
       </g>
 
       ${variants('data-season-art', SEASON_ART)}
-      <g fill="none" stroke-width="1.6" stroke-linecap="round">${TALLY}</g>
 
       <circle class="scene-pulse" cx="86" cy="72" r="34" fill="none" stroke="#d8b981" stroke-width="2"/>
 

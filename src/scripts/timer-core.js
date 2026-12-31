@@ -93,15 +93,6 @@ export function totalStats(stats) {
   );
 }
 
-// Days in a row with study time. A day without any yet does not end the row until it is over.
-export function studyStreak(stats, now = new Date()) {
-  const studied = (daysAgo) => studySeconds(dayStats(stats, new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo))) > 0;
-  const latest = studied(0) ? 0 : 1;
-  let days = 0;
-  while (studied(latest + days)) days += 1;
-  return days;
-}
-
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function recentDays(stats, count = 7, now = new Date()) {
@@ -126,6 +117,17 @@ export function countdownSeconds(hours, minutes, seconds) {
 }
 
 const within = (value, max, fallback) => (Number.isFinite(value) && value >= 0 && value <= max ? value : fallback);
+
+// Seconds studied out of the session's length, for the running timer or else the one in the open tab.
+export function studyProgress({ tab, pomodoro, countdown, free }, now = Date.now()) {
+  const name = pomodoro.endAt ? 'pomodoro' : countdown.endAt ? 'countdown' : free.startAt ? 'free' : tab;
+  const left = ({ remaining, endAt }) => (endAt ? (endAt - now) / 1000 : remaining);
+  const session = POMODORO_MODES.work.seconds;
+  if (name === 'free') return [(free.elapsedMs + (free.startAt ? now - free.startAt : 0)) / 1000, session];
+  // A finished countdown has nothing left, and is not a paused one.
+  if (name === 'countdown') return [left(countdown) > 0 ? countdown.total - left(countdown) : 0, countdown.total];
+  return [pomodoro.mode === 'work' ? session - left(pomodoro) : 0, session];
+}
 
 // Times are epoch milliseconds; 0 means the timer is not running.
 export function normalizeTimerState(raw, now = Date.now()) {

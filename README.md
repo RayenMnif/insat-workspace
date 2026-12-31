@@ -71,7 +71,7 @@ If you would like to help look after your program's pages or review contribution
 
 - **Search** across every program, subject, link, video and drive. It ignores accents and tolerates small typos. Press `/` or `Ctrl`/`Cmd` + `K` to open it.
 - **Favorites**: star a drive to find it again on the homepage.
-- **Study timer** with Pomodoro, countdown and free modes, plus focus stats. It keeps running if you reload or leave the page. A small study character (male or female) follows the timer, works in daylight or at night depending on the hour, reacts when touched, celebrates finished sessions, and can be hidden. It looks up when you pause, and naps through the long break. Pages pile up as a session goes on, each focus session of the day adds a book to its desk, and each day in a row adds a tally mark on the wall, up to 30. The window (day, sunset or night), lamp, mug, laptop, plant and book all react to a click.
+- **Study timer** with Pomodoro, countdown and free modes, plus focus stats. It keeps running if you reload or leave the page. A small study character (male or female) follows the timer, works in daylight or at night depending on the hour, reacts when touched, celebrates finished sessions, and can be hidden. It looks up when you pause, and naps through the long break. Pages pile up as a session goes on, and each focus session of the day adds a book to its desk. The window (day, sunset or night), lamp, mug, laptop, plant and book all react to a click.
 - **Grade calculator** for your weighted average, per semester and overall. Switch between the years of a program. Coefficients and DS/TP/exam weights are built in for every program and year. Some MPI subjects let you switch the TP on or off.
 - **Light and dark themes.**
 

@@ -12,8 +12,8 @@ import {
   normalizeStats,
   normalizeTimerState,
   recentDays,
+  studyProgress,
   studySeconds,
-  studyStreak,
   totalStats,
 } from '../src/scripts/timer-core.js';
 import { EMOTES, VIEWS, characterState, isDay, isRainy, isTired, nextView, pageCount, season, studyStretch, touchEmote } from '../src/scripts/study-character.js';
@@ -134,15 +134,18 @@ test('pages pile up from the start of a session to its last fifth', () => {
   assert.equal(pageCount(0, 0), 0);
 });
 
-test('studyStreak counts days in a row, and today only once it has study time', () => {
-  const now = new Date(2027, 0, 2, 9);
-  const stats = emptyStats();
-  assert.equal(studyStreak(stats, now), 0);
-  for (const day of [28, 30, 31, 32]) addStudyTime(stats, { date: new Date(2026, 11, day), focusSeconds: 60 });
-  assert.equal(studyStreak(stats, now), 3);
-  addStudyTime(stats, { date: now, countdownSeconds: 60 });
-  assert.equal(studyStreak(stats, now), 4);
-  assert.equal(studyStreak(stats, new Date(2027, 0, 4)), 0);
+test('studyProgress follows the running timer, or else the one in the open tab', () => {
+  const now = 1_800_000_000_000;
+  const progress = (raw) => studyProgress(normalizeTimerState(raw, now), now);
+  const paused = { mode: 'work', remaining: 1200 };
+  assert.deepEqual(progress({ tab: 'pomodoro' }), [0, 1500]);
+  assert.deepEqual(progress({ tab: 'pomodoro', pomodoro: paused }), [300, 1500]);
+  assert.deepEqual(progress({ tab: 'free', pomodoro: paused }), [0, 1500]);
+  assert.deepEqual(progress({ tab: 'free', pomodoro: { ...paused, endAt: now + 600_000 } }), [900, 1500]);
+  assert.deepEqual(progress({ tab: 'pomodoro', pomodoro: { mode: 'short', remaining: 100 } }), [0, 1500]);
+  assert.deepEqual(progress({ tab: 'countdown', countdown: { total: 60, remaining: 20 } }), [40, 60]);
+  assert.deepEqual(progress({ tab: 'countdown', countdown: { total: 60, remaining: 0 } }), [0, 60], 'finished, not paused');
+  assert.deepEqual(progress({ tab: 'pomodoro', free: { elapsedMs: 5000, startAt: now - 5000 } }), [10, 1500]);
 });
 
 test('the study scene turns to night at sunset, earlier in winter than in summer', () => {
