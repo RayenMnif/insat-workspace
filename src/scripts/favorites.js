@@ -26,6 +26,12 @@ import { makeIcon } from './search-ui.js';
     }
   }
 
+  function labelStar(button, title, active) {
+    button.setAttribute('aria-pressed', String(active));
+    button.setAttribute('aria-label', `${active ? 'Remove' : 'Add'} ${title} ${active ? 'from' : 'to'} favorites`);
+    button.title = active ? 'Remove from favorites' : 'Add to favorites';
+  }
+
   function makeStarButton(url, title, active) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -33,9 +39,7 @@ import { makeIcon } from './search-ui.js';
     button.dataset.favoriteToggle = '';
     button.dataset.favoriteUrl = url;
     button.dataset.favoriteTitle = title;
-    button.setAttribute('aria-pressed', String(active));
-    button.setAttribute('aria-label', `${active ? 'Remove' : 'Add'} ${title} ${active ? 'from' : 'to'} favorites`);
-    button.title = active ? 'Remove from favorites' : 'Add to favorites';
+    labelStar(button, title, active);
     button.append(makeIcon('star'));
     return button;
   }
@@ -48,9 +52,7 @@ import { makeIcon } from './search-ui.js';
       const title = row.dataset.favoriteTitle || 'drive';
       const active = Boolean(favorites[url]);
       button.hidden = false;
-      button.setAttribute('aria-pressed', String(active));
-      button.setAttribute('aria-label', `${active ? 'Remove' : 'Add'} ${title} ${active ? 'from' : 'to'} favorites`);
-      button.title = active ? 'Remove from favorites' : 'Add to favorites';
+      labelStar(button, title, active);
     }
   }
 

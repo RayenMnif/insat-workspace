@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { buildSearchIndex } from '../scripts/lib/search-index.mjs';
-import { validate } from '../scripts/lib/data.mjs';
+import { validate, validateFields } from '../scripts/lib/data.mjs';
 import { isValidBaseUrl } from '../scripts/lib/url.mjs';
 import { drivesPage, notFoundPage, redirectPage, resourcesPage, subjectPage } from '../src/templates/index.mjs';
 
@@ -140,4 +140,17 @@ test('videos appear on the subjects they name, and unknown subjects are rejected
   const broken = structuredClone(data);
   broken.videos.items[0].subjects = ['no-such-subject'];
   assert.throws(() => validate(site, broken), /unknown "subjects"/);
+});
+
+test('invalid links in the other workspaces are rejected', async () => {
+  const fields = await read('fields.json');
+  assert.doesNotThrow(() => validateFields(fields));
+  for (const link of [null, { title: ' ', url: 'https://example.test/' }, { title: 'Course', url: 'javascript:alert(1)' }]) {
+    const withLibrary = structuredClone(fields);
+    withLibrary.find((field) => field.id === 'gl').libraries = { 2: { drives: [link] } };
+    assert.throws(() => validateFields(withLibrary), /Invalid drives library for gl/);
+    const withSubject = structuredClone(fields);
+    withSubject.find((field) => field.id === 'gl').subjects = [{ title: 'Subject', year: 2, links: [link] }];
+    assert.throws(() => validateFields(withSubject), /Invalid subject in gl/);
+  }
 });

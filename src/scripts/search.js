@@ -1,5 +1,5 @@
 import { findCloseMatches, findMatches } from './search-core.js';
-import { loadIndex, resultItem } from './search-ui.js';
+import { isSearchShortcut, loadIndex, resultItem } from './search-ui.js';
 
 (function () {
   const form = document.querySelector('[data-search-form]');
@@ -140,6 +140,12 @@ import { loadIndex, resultItem } from './search-ui.js';
       render();
     });
   }
+
+  document.addEventListener('keydown', (event) => {
+    if (!isSearchShortcut(event)) return;
+    event.preventDefault();
+    input.focus();
+  });
 
   const initial = new URLSearchParams(window.location.search).get('q') || '';
   input.value = initial;

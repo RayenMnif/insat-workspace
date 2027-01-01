@@ -61,7 +61,7 @@ Scripts are standard JavaScript modules. Logic lives in `*-core.js` files that n
 
 The search index is downloaded only when someone searches.
 
-When you add a script, add its name to the list in `copyAssets()` in `build.mjs`. If a page loads it, also list what it imports in `SCRIPT_IMPORTS` in [`layout.mjs`](../src/templates/layout.mjs). A test checks that second list.
+The build copies every file in `src/scripts/`. When a page loads a new script, list what it imports in `SCRIPT_IMPORTS` in [`layout.mjs`](../src/templates/layout.mjs). A test checks that list.
 
 ### Data saved in the browser
 

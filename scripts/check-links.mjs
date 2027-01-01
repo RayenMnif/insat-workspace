@@ -20,9 +20,13 @@ for (const file of ['subjects.json', 'links.json', 'videos.json', 'drives.json',
   collect(await readJson(SRC, file), file);
 }
 
+// YouTube answers 200 even for a removed video or playlist. Its oEmbed service does not, but knows no channels.
+const YOUTUBE = /^https:\/\/(www\.youtube\.com\/(watch|playlist)\?|youtu\.be\/)/;
+
 async function check(url) {
+  const address = YOUTUBE.test(url) ? `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}` : url;
   try {
-    const response = await fetch(url, {
+    const response = await fetch(address, {
       headers: { 'user-agent': 'Mozilla/5.0 (compatible; link-check)' },
       signal: AbortSignal.timeout(20_000),
     });

@@ -14,6 +14,7 @@ export async function readJson(srcDir, relPath) {
 }
 
 const isHttpUrl = (value) => typeof value === 'string' && /^https?:\/\//.test(value);
+const isLink = (item) => Boolean(item) && typeof item.title === 'string' && Boolean(item.title.trim()) && isHttpUrl(item.url);
 
 const checkTags = (tags, label) => {
   if (tags === undefined) return;
@@ -74,15 +75,7 @@ export function validate(site, data) {
   const checkItems = (items, label) => {
     if (!Array.isArray(items)) throw new Error(`${label} must be an array of links`);
     for (const item of items) {
-      if (
-        !item ||
-        typeof item.title !== 'string' ||
-        !item.title.trim() ||
-        typeof item.url !== 'string' ||
-        !/^https?:\/\//.test(item.url)
-      ) {
-        throw new Error(`Invalid link in ${label}: ${JSON.stringify(item)}`);
-      }
+      if (!isLink(item)) throw new Error(`Invalid link in ${label}: ${JSON.stringify(item)}`);
     }
   };
   const slugs = new Set();
@@ -169,7 +162,7 @@ export function validateFields(fields) {
         if (!validYear || !library || typeof library !== 'object' || Array.isArray(library)) throw new Error(`Invalid library year for ${field.id}`);
         for (const [type, items] of Object.entries(library)) {
           if (!['videos', 'drives'].includes(type) || !Array.isArray(items) || items.some((item) =>
-            !item || typeof item.title !== 'string' || !item.title.trim() || typeof item.url !== 'string' || !/^https?:\/\//.test(item.url) || (item.semester !== undefined && ![1, 2].includes(item.semester)))) {
+            !isLink(item) || (item.semester !== undefined && ![1, 2].includes(item.semester)))) {
             throw new Error(`Invalid ${type} library for ${field.id} year ${year}`);
           }
         }
@@ -185,16 +178,7 @@ export function validateFields(fields) {
         !validYear ||
         (subject.semester !== undefined && ![1, 2].includes(subject.semester)) ||
         (subject.fullTitle !== undefined && (typeof subject.fullTitle !== 'string' || !subject.fullTitle.trim())) ||
-        (subject.links !== undefined &&
-          (!Array.isArray(subject.links) ||
-            subject.links.some(
-              (link) =>
-                !link ||
-                typeof link.title !== 'string' ||
-                !link.title.trim() ||
-                typeof link.url !== 'string' ||
-                !/^https?:\/\//.test(link.url)
-            )))
+        (subject.links !== undefined && (!Array.isArray(subject.links) || !subject.links.every(isLink)))
       ) {
         throw new Error(`Invalid subject in ${field.id}: ${JSON.stringify(subject)}`);
       }

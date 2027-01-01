@@ -1,5 +1,5 @@
 import { findCloseMatches, findMatches } from './search-core.js';
-import { loadIndex, resultItem } from './search-ui.js';
+import { isSearchShortcut, loadIndex, resultItem } from './search-ui.js';
 
 const toggle = document.querySelector('[data-search-toggle]');
 const panel = document.querySelector('[data-search-panel]');
@@ -141,9 +141,7 @@ function initSiteSearch() {
       setOpen(false);
       return;
     }
-    const target = event.target;
-    const typing = target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
-    if ((event.key === '/' && !typing) || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) {
+    if (isSearchShortcut(event)) {
       event.preventDefault();
       setOpen(true);
     }

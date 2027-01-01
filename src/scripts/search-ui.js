@@ -9,6 +9,12 @@ export function loadIndex(root = '') {
     .then((data) => data.map(indexEntry));
 }
 
+// "/" outside a text field, or Ctrl/Cmd + K anywhere.
+export function isSearchShortcut({ key, ctrlKey, metaKey, target }) {
+  const typing = target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+  return (key === '/' && !typing) || ((ctrlKey || metaKey) && key.toLowerCase() === 'k');
+}
+
 export function makeIcon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'icon');
