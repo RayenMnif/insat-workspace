@@ -1,4 +1,4 @@
-import { GRADES_KEY, LEGACY_MATH_KEY, computeAverage, computeFieldScores, migrateMpiScoreMarks, parseCoefficient, parseGrade, parseSavedGrades, restoreTpMarks } from './average-core.js';
+import { GRADES_KEY, LEGACY_MATH_KEY, computeAverage, computeFieldScores, migrateMpiScoreMarks, parseGrade, parseSavedGrades, restoreTpMarks } from './average-core.js';
 import { slideIn } from './slide.js';
 
 const select = document.querySelector('[data-average-program]');
@@ -16,7 +16,7 @@ if (select && panels.length) {
   const years = Object.fromEntries(yearBars.map((bar) => [bar.dataset.averageYears, bar.querySelector('[aria-pressed="true"]').dataset.averageYearButton]));
   const activePanel = () => panels.find((panel) => !panel.hidden);
 
-  const fields = (row) => ({ note: row.querySelector('[data-average-note]'), coef: row.querySelector('[data-average-coef]'), parts: [...row.querySelectorAll('[data-average-part]')], tp: row.querySelector('[data-average-tp]') });
+  const fields = (row) => ({ note: row.querySelector('[data-average-note]'), coef: row.querySelector('[data-average-coef]').textContent, parts: [...row.querySelectorAll('[data-average-part]')], tp: row.querySelector('[data-average-tp]') });
   const allRows = [...document.querySelectorAll('[data-average-row]')];
   let legacyMath = null;
 
@@ -33,14 +33,12 @@ if (select && panels.length) {
       return;
     }
     for (const row of allRows) {
-      const { note, coef, parts, tp } = fields(row);
+      const { note, parts, tp } = fields(row);
       const values = saved.rows[row.dataset.averageKey];
       const marks = tp ? restoreTpMarks(values, tp.defaultChecked) : values;
       if (tp) tp.checked = marks.hasTp;
       note.value = values ? values.grade : '';
       note.readOnly = false;
-      // Rows saved before the official coefficients were added have no marks in parts, and their coefficient 1 was only the old default.
-      coef.value = values && (values.official || values.parts?.length || values.coefficient !== '1') ? values.coefficient : coef.defaultValue;
       parts.forEach((part, index) => { part.value = marks?.parts?.[index] ?? ''; });
     }
     legacyMath = saved.rows[LEGACY_MATH_KEY] || null;
@@ -56,8 +54,9 @@ if (select && panels.length) {
     const rows = {};
     for (const row of allRows) {
       const { note, coef, parts, tp } = fields(row);
-      if (note.value || coef.value !== coef.defaultValue || parts.some((part) => part.value) || (tp && tp.checked !== tp.defaultChecked)) {
-        rows[row.dataset.averageKey] = { grade: note.value, coefficient: coef.value, parts: parts.map((part) => part.value), ...(tp && { hasTp: tp.checked }), ...(coef.defaultValue !== '1' && { official: true }) };
+      if (note.value || parts.some((part) => part.value) || (tp && tp.checked !== tp.defaultChecked)) {
+        // The coefficient is never read back, but tabs still open on the previous version drop rows without one.
+        rows[row.dataset.averageKey] = { grade: note.value, coefficient: coef, parts: parts.map((part) => part.value), ...(tp && { hasTp: tp.checked }) };
       }
     }
     if (legacyMath) rows[LEGACY_MATH_KEY] = legacyMath;
@@ -69,7 +68,7 @@ if (select && panels.length) {
   }
 
   const averageOf = (container, options) =>
-    computeAverage([...container.querySelectorAll('[data-average-row]')].map((row) => ({ grade: fields(row).note.value, coefficient: fields(row).coef.value })), options);
+    computeAverage([...container.querySelectorAll('[data-average-row]')].map((row) => ({ grade: fields(row).note.value, coefficient: fields(row).coef })), options);
 
   // Without TP, its mark is kept but greyed out and left out of the calculation.
   function applyTp(row) {
@@ -163,17 +162,14 @@ if (select && panels.length) {
       if (value) value.textContent = average === null ? '' : `${average.toFixed(2)}/20`;
     }
     for (const row of panel.querySelectorAll('[data-average-row]')) {
-      const { note, coef } = fields(row);
-      const grade = parseGrade(note.value);
-      note.setAttribute('aria-invalid', String(Number.isNaN(grade)));
-      // A coefficient only counts once its subject has a mark.
-      coef.setAttribute('aria-invalid', String(grade !== null && Number.isNaN(parseCoefficient(coef.value))));
+      const { note } = fields(row);
+      note.setAttribute('aria-invalid', String(Number.isNaN(parseGrade(note.value))));
     }
     const result = averageOf(panel);
     if (result.invalid || panel.querySelector('[data-average-part][aria-invalid="true"]')) {
       showEmpty();
       metaEl.textContent = '';
-      messageEl.textContent = 'Check your marks (0–20) and coefficients (greater than 0).';
+      messageEl.textContent = 'Check your marks (0–20).';
       return;
     }
     if (!result.count) {
@@ -206,7 +202,7 @@ if (select && panels.length) {
   }
 
   document.addEventListener('input', (event) => {
-    if (!event.target.matches('[data-average-note], [data-average-coef], [data-average-part], [data-average-tp]')) return;
+    if (!event.target.matches('[data-average-note], [data-average-part], [data-average-tp]')) return;
     update();
     save();
   });
@@ -216,7 +212,7 @@ if (select && panels.length) {
       const panel = activePanel();
       if (!panel) return;
       const notes = [...panel.querySelectorAll('[data-average-note], [data-average-part]')];
-      if ((notes.some((note) => note.value) || (panel.dataset.averagePanel === 'mpi' && legacyMath)) && !window.confirm('Clear the marks shown here? Your coefficients are kept.')) return;
+      if ((notes.some((note) => note.value) || (panel.dataset.averagePanel === 'mpi' && legacyMath)) && !window.confirm('Clear the marks shown here?')) return;
       for (const note of notes) note.value = '';
       if (panel.dataset.averagePanel === 'mpi') legacyMath = null;
       update();

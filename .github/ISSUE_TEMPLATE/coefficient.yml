@@ -1,0 +1,26 @@
+name: Report a changed coefficient
+description: Tell us when a coefficient in the grade calculator no longer matches your plan d’études.
+title: "[Coefficient] "
+body:
+  - type: input
+    id: year
+    attributes:
+      label: Program and year
+      placeholder: e.g. GL3, semester 1
+    validations:
+      required: true
+  - type: textarea
+    id: changes
+    attributes:
+      label: What changed?
+      description: One subject per line, with the old and the new coefficient.
+      placeholder: "Réseaux IP: 2 → 2.5"
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where did you see it?
+      description: A link to your plan d’études or a photo of it, with its academic year. Issues are public, so hide any personal information.
+    validations:
+      required: false

@@ -1,4 +1,4 @@
-import { esc, pageHeader } from '../components.mjs';
+import { esc, NEW_TAB, newIssueUrl, pageHeader } from '../components.mjs';
 import { icon } from '../icons.mjs';
 import { layout, pageScript, webAppLd } from '../layout.mjs';
 import { fieldYears, singleYear, subjectSemester, yearName } from './workspace.mjs';
@@ -107,7 +107,7 @@ export function averagePage({ site, fields = [], mpiSubjects = [], grading = {} 
           return `<li class="average-row" data-average-row data-average-key="${esc([field.id, label, subject.savedAs || subject.title].join('|'))}">
           <span class="average-subject">${tpToggle ? `<span class="average-title"><strong>${esc(subject.title)}</strong>${tpToggle}</span>` : `<strong>${esc(subject.title)}</strong>`}${parts ? `<span class="average-parts">${parts}</span>` : ''}</span>
           <label class="average-input"><span class="visually-hidden">Mark out of 20 for ${esc(subject.title)}</span><input type="text" inputmode="decimal" autocomplete="off" data-average-note${field.id === 'mpi' && subject.scoreKey ? ` data-score-key="${esc(subject.scoreKey)}"` : ''}></label>
-          <label class="average-input"><span class="visually-hidden">Coefficient for ${esc(subject.title)}</span><input type="text" inputmode="decimal" value="${esc(String(subject.coefficient ?? 1))}" autocomplete="off" data-average-coef></label>
+          <span class="average-coef"><span class="visually-hidden">Coefficient for ${esc(subject.title)}: </span><span data-average-coef>${subject.coefficient ?? 1}</span></span>
         </li>`;
         })
         .join('\n');
@@ -125,7 +125,7 @@ export function averagePage({ site, fields = [], mpiSubjects = [], grading = {} 
     })
     .join('\n');
 
-  const body = `${pageHeader({ title: 'Grade calculator', lead: 'Enter your marks and coefficients to get your weighted average out of 20.' })}
+  const body = `${pageHeader({ title: 'Grade calculator', lead: 'Enter your marks to get your weighted average out of 20.' })}
 <div class="container page-body">
   <div class="average-layout">
     <section class="average-form" aria-label="Marks">
@@ -136,9 +136,12 @@ export function averagePage({ site, fields = [], mpiSubjects = [], grading = {} 
         </select>
       </label>
       ${yearBars}
-      <p class="meta">Coefficients are filled in for every program. Some years follow the 2022–2023 plan d’études, so check them against your current one and edit any that changed. Enter your DS, TP and exam marks where they are shown, or type the subject mark directly. Tick TP if the subject has one. Subjects without a mark are ignored. Your marks are saved in this browser only.</p>
+      <p class="meta">Coefficients are filled in for every program. Some years follow the 2022–2023 plan d’études, so check them against your current one and report any that changed with the button at the bottom. Enter your DS, TP and exam marks where they are shown, or type the subject mark directly. Tick TP if the subject has one. Subjects without a mark are ignored. Your marks are saved in this browser only.</p>
       ${panels}
-      <button class="btn btn-secondary" type="button" data-average-reset>${icon('refresh')}Reset marks</button>
+      <div class="actions">
+        <button class="btn btn-secondary" type="button" data-average-reset>${icon('refresh')}Reset marks</button>
+        <a class="btn btn-secondary" href="${esc(newIssueUrl(site.repoUrl, 'coefficient.yml'))}" target="_blank" rel="noopener noreferrer">${icon('flag')}Report a changed coefficient${NEW_TAB}</a>
+      </div>
     </section>
 
     <aside class="average-result" data-bottom-bar aria-labelledby="average-result-title">
@@ -158,7 +161,7 @@ export function averagePage({ site, fields = [], mpiSubjects = [], grading = {} 
   <noscript><p class="meta">The calculator needs JavaScript to run.</p></noscript>
 </div>`;
 
-  const description = 'Calculate your weighted average out of 20 at INSAT (calcul de moyenne), for MPI, CBA, GL, RT, IIA, IMI, CH or BIO: enter each mark and its coefficient.';
+  const description = 'Calculate your weighted average out of 20 at INSAT (calcul de moyenne), for MPI, CBA, GL, RT, IIA, IMI, CH or BIO: enter your marks, the coefficients are filled in.';
   return layout({
     site,
     baseUrl: site.url,

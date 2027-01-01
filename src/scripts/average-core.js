@@ -104,7 +104,6 @@ export function parseSavedGrades(raw) {
         saved.rows[key] = { grade: row.grade, coefficient: row.coefficient };
         if (Array.isArray(row.parts)) saved.rows[key].parts = row.parts.map(String);
         if (typeof row.hasTp === 'boolean') saved.rows[key].hasTp = row.hasTp;
-        if (row.official === true) saved.rows[key].official = true;
       }
     }
   } catch {

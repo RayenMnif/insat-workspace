@@ -103,7 +103,7 @@ test('drives belong to each program, not the homepage', () => {
   assert.match(fieldPage({ site, field: fields.find((item) => item.id === 'gl') }), /11 drives/);
 });
 
-test('calculator shows GL2 but keeps the keys that saved marks use', () => {
+test('calculator shows GL2, keeps the keys that saved marks use, and locks the coefficients', () => {
   const html = averagePage({ site, fields });
   assert.match(html, /average-group-title">GL2 Semester 1 /);
   assert.match(html, /data-average-key="gl\|Year 2 · Semester 1\|/);
@@ -111,6 +111,8 @@ test('calculator shows GL2 but keeps the keys that saved marks use', () => {
   // Each year is its own panel; MPI and CBA last one year and have no switch.
   assert.equal(html.match(/data-average-panel="iia" data-average-year=/g).length, 4);
   assert.doesNotMatch(html, /data-average-years="(mpi|cba)"/);
+  assert.doesNotMatch(html, /<input[^>]*data-average-coef/);
+  assert.match(html, /issues\/new\?template=coefficient\.yml/);
 });
 
 test('subject titles fit in 70 characters whatever the links mention', () => {

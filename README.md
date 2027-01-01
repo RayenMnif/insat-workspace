@@ -48,7 +48,7 @@ It is free and needs no account. It is made by students of INSAT (Institut Natio
 You can also star drives to find them again on the homepage, and switch to a dark theme. Favorites, marks and timer stats are saved in your browser and never sent anywhere.
 
 > [!NOTE]
-> Some coefficients follow the 2022–2023 plan d’études. Check them against your current one; you can edit them in the calculator.
+> Some coefficients follow the 2022–2023 plan d’études. Check them against your current one; if one changed, [tell us](https://github.com/RayenMnif/insat-workspace/issues/new?template=coefficient.yml).
 
 ## What is covered
 
@@ -73,6 +73,7 @@ You do not need to know how to code.
 | --- | --- |
 | Share a drive | [Fill in the form](https://github.com/RayenMnif/insat-workspace/issues/new?template=add-drive.yml) |
 | Report a dead link or a mistake, or ask a question | [Fill in the form](https://github.com/RayenMnif/insat-workspace/issues/new?template=contact.yml) |
+| Report a changed coefficient | [Fill in the form](https://github.com/RayenMnif/insat-workspace/issues/new?template=coefficient.yml) |
 | Add links yourself, from your browser | [Edit the content](CONTRIBUTING.md#add-links-from-your-browser) |
 | Improve the site | [Work on the code](CONTRIBUTING.md#work-on-the-code) |
 

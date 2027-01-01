@@ -2767,7 +2767,7 @@ stop.scene-lit {
   padding-block: 0.375rem;
 }
 
-/* Line the mark and coefficient fields up with the DS/TP/exam inputs. */
+/* Line the mark and the coefficient up with the DS/TP/exam inputs. */
 .average-row:has(.average-parts) {
   align-items: end;
 }
@@ -2794,6 +2794,13 @@ stop.scene-lit {
 
 .average-row input {
   padding: 0 0.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* As tall as the mark field beside it. */
+.average-coef {
+  line-height: 2.75rem;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -2912,7 +2919,7 @@ stop.scene-lit {
   font-weight: 600;
 }
 
-.average-form > .btn {
+.average-form > .actions {
   margin-top: 2rem;
 }
 

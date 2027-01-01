@@ -69,7 +69,7 @@ There are no accounts, so everything personal stays in `localStorage`:
 
 | Key | Holds |
 | --- | --- |
-| `insat-grades` | Marks, coefficients and the chosen program |
+| `insat-grades` | Marks and the chosen program |
 | `insat-favorite-drives` | Starred drives |
 | `insat-timer-state` | The running or paused timer |
 | `insat-study-stats` | Focus time per day |
